@@ -370,7 +370,11 @@ footer{transition:filter .25s}.attending footer{filter:brightness(.62)}
 #tools #potion[data-suggest] small{color:#f3c9ff}
 @keyframes glowGlass{from{opacity:.55}to{opacity:1;transform:scale(1.23)}}
 /* Hand mirror and illustrated field guide. */
-#tools #mirrorTool:hover img{transform:rotate(11deg) translateY(-4px) scale(1.05)}
+#tools #mirrorTool:hover:not(:disabled) img{transform:rotate(11deg) translateY(-4px) scale(1.05)}
+#tools #mirrorTool:disabled{color:#c6baaa;cursor:default}
+#tools #mirrorTool:disabled div:before{opacity:0}
+#tools #mirrorTool:disabled small{color:#c3b19c}
+@media(max-width:500px){.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.stats div:first-child:nth-last-child(3){grid-column:span 2}}
 #tools #mirrorTool strong{font-size:clamp(1.06rem,min(1.61vw,2.77vh),1.82rem);white-space:nowrap}
 #tools #mirrorTool[data-used] small{color:#ffe0a5}
 #tools #mirrorTool[data-alert] small{color:#ffc9ac}
@@ -497,7 +501,10 @@ dialog.scope{
 .healer-name{display:none;pointer-events:none}
 .treating .healer-name{display:block;position:absolute;z-index:21;left:2.5%;bottom:3.1%;padding:.55em 1.1em;background:linear-gradient(100deg,#081b1bf5,#0d241fee);border-left:3px solid #ecbd58;color:#e3c994;font:normal clamp(.85rem,1.3vw,1.12rem)/1.25 var(--body);box-shadow:0 6px 15px #1009005e;animation:open .3s ease-out}
 .healer-name strong{display:block;font:normal 1.74em/1.1 var(--serif);color:#fff3d4}
-#healerPreview{display:block;margin:18px auto 0;width:min(100%,84dvh);aspect-ratio:1180/760;box-shadow:0 0 0 1px #88572f,0 2px 6px #57342066;border-radius:4px;background:#1a2b24}
+#healerPreview,#maskPreview{display:block;margin:18px auto 0;width:min(100%,84dvh);aspect-ratio:1180/760;box-shadow:0 0 0 1px #88572f,0 2px 6px #57342066;border-radius:4px;background:#1a2b24}
+.gallery.masks img{background:radial-gradient(ellipse at 45% 34%,#b4a07c,#534439 58%,#231c1b);object-fit:contain}
+.gallery.masks button{font-size:clamp(1.05rem,2.1vw,1.36rem);padding-inline:0;display:flex;flex-direction:column;align-items:center}
+.gallery.masks button:hover,.gallery.masks button:focus-visible{outline:2px solid #aa7239;outline-offset:1px}
 @media(max-width:600px){
  .treating .healer-name{top:3%;bottom:auto;left:50%;transform:translateX(-50%);animation:none;text-align:center;min-width:max-content;border:1px solid #bb9459;border-radius:3px}
  .healer-name strong{font-size:1.55em}

@@ -1,5 +1,5 @@
 'use strict';
-const assets=Object.fromEntries([...ids,...ids.filter(x=>x!=='Simona').flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch','Elder','Crone','Goblin','Serpent','OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','WalkElder','WalkCrone','WalkGoblin','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+k+'.webp']));
+const assets=Object.fromEntries([...ids,...ids.filter(x=>x!=='Simona').flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+k+'.webp']));
 const glyphs={
  people:'M4 20a8 7 0 0116 0zM12 3a4 4 0 100 8 4 4 0 000-8zM3 3v18h18V3Z',
  renew:'M16 3H4Q2 3 2 5V19Q2 21 4 21H18Q20 21 20 19V12M6 8H11M6 12H8M10 17L11 13L20 4L23 7L14 16Z',
@@ -29,7 +29,7 @@ const escapeAllowed=()=>view!=='end';
 function panel(k,html,wide=false,keep=false){
  putAwayGlass();
  const scroll=modal.scrollTop;
- if(view==='portrait'||view==='healer')Film.preview();
+ if(view==='portrait'||view==='healer'||view==='unmask')Film.preview();
  view=k;modal.className=wide?'wide':'';
  modal.innerHTML=(escapeAllowed()?closeBtn:'')+html;
  if(!modal.open)modal.showModal();
@@ -47,7 +47,7 @@ async function init(){
   if(saved&&saved.scene.cases.length===shiftSize&&new Set(saved.scene.cases.map(c=>c.id)).size===shiftSize&&saved.scene.cases.every(c=>CAST[c.id]&&c.asked)&&saved.scene.at<=saved.scene.cases.length){
    quiet=!!saved.quiet;
    const old=saved.scene;
-   const inProgress=old.at<shiftSize&&(old.log.length||old.cases[0].asked.length||old.cases[0].casts||old.cases[0].tested);
+   const inProgress=old.at<shiftSize&&(old.log.length||old.cases[0].asked.length||mirrorUsed(old.cases[0])||old.cases[0].tested);
    scene=current||inProgress?old:newShift(old.at===shiftSize?old:null);
    if(!current)save()
   }
@@ -75,7 +75,7 @@ function paintScore(){
  $('steps').innerHTML=scene.cases.map((c,i)=>'<i class="'+(scene.log[i]?'recorded':scene.at===i?'current':'')+'"></i>').join('');
 }
 // Only use clues the player has already seen. A magic scan never gives away a disguise.
-function evidence(c,stock){
+function evidence(c,stock,charges=mirrorLimit){
  const n=c.asked.length,wrong=c.asked.filter(i=>answer(c,i)!==CAST[c.id].facts[i].truth).length;
  const snake=c.asked.some(i=>answer(c,i)===hiss);
  const advice=(key,text)=>({key,text,wrong});
@@ -83,25 +83,39 @@ function evidence(c,stock){
  if(c.tested&&c.mask)return advice('caught','Лиловая капля подтвердила подмену. Вызывайте авроров.');
  if(snake)return advice('caught','Вместо ответа слышно шипение. Вызывайте авроров. Антидот можно сберечь.');
  if(wrong>=2)return advice('caught','С досье расходятся как минимум два ответа. Можно вызывать авроров без антидота.');
- if(!c.casts)return advice('scan',c.tested?'Оборотного зелья нет. Завершите осмотр в зеркале.':'Осмотрите посетителя в зеркале. Проклятие может исказить ответы.');
+ if(!c.casts){
+  if(mirrorUsed(c))return advice('scan','Осмотр не закончен. Вернуться к зеркалу можно без нового заряда.');
+  const cost=charges?'На осмотр уйдёт один заряд. Осталось '+charges+' из '+mirrorLimit+'.':'Зеркало погасло до конца смены.';
+  if(c.tested)return advice('unknown','Облик подлинный. Антидот не выявляет проклятий. '+cost);
+  if(n<3)return advice('ask',(wrong?'Один ответ расходится с досье. ':'')+(n?'Можно задать ещё '+(n===1?'два вопроса. ':'один вопрос. '):'Сначала можно задать три вопроса. ')+cost);
+  if(!wrong)return advice('unknown','Ответы совпали. Это подтверждает личность, но не исключает проклятие. '+cost);
+  if(charges)return advice('scan','Одна ошибка бывает при оговорке, подмене или проклятии. '+cost);
+  return stock?advice('test','Одно расхождение. Зеркало погасло. Антидот поможет проверить только личность.'):
+   advice('empty','Одно расхождение. Заряды и антидот закончились. Решайте по ответам и пропуску.')
+ }
  if(c.tested)return advice('clear','Оборотного зелья нет. Сверьте данные пропуска с досье.');
  if(n<3)return advice('ask',wrong?'Одно расхождение. '+(n===2?'Задайте последний вопрос.':'Задайте ещё два вопроса.')+' Пока поберегите антидот.':n?'Пока ответы совпадают. '+(n===2?'Остался один вопрос.':'Осталось два вопроса.'):'Задайте три вопроса. Антидот понадобится, если только один ответ разойдётся с досье.');
  if(wrong===0)return advice('clear','Все три ответа верны. Антидот не нужен. Осталось сверить пропуск.');
  return stock?advice('test','Одно расхождение из трёх. Это может быть оговорка или подмена. Проверьте облик антидотом.'):advice('empty','Одно расхождение из трёх. Антидот закончился. Сопоставьте ответы и пропуск, прежде чем решать.');
 }
+const clues=c=>evidence(c,scene.phials,mirrorLeft(scene));
+const mirrorButton=(c,style='primary')=>canScan(scene)?btn('scan',mirrorUsed(c)?'К зеркалу':'Зеркало · '+mirrorLeft(scene)+'/'+mirrorLimit,style):'';
 function adviceLine(c){
- const {key,text}=evidence(c,scene.phials);
+ const {key,text}=clues(c);
  return '<div class="clue '+key+'" role="status">'+text+'</div>'
 }
 function nextTool(c){
- const {key}=evidence(c,scene.phials);
- return key==='scan'?btn('scan','Взять зеркало'):key==='test'?btn('antidote','Проверить облик'):key==='heal'?btn('scan','К зеркалу'):null
+ const {key}=clues(c);
+ return key==='scan'||key==='heal'?mirrorButton(c):key==='test'?btn('antidote','Проверить облик'):null
 }
 function updateTools(c){
- const [label]=readSpell(c);
- $('reading').textContent=label;
- $('mirrorTool').toggleAttribute('data-used',!!c.casts);
- const hint=evidence(c,scene.phials);
+ const spent=mirrorUsed(c),available=canScan(scene),left=mirrorLeft(scene);
+ $('mirrorAction').textContent=!available?'Нет зарядов':spent?(c.casts?readSpell(c)[0]:'К зеркалу'):'Взять зеркало';
+ $('reading').textContent=spent?'Без затрат · '+left+'/'+mirrorLimit:left+' из '+mirrorLimit+' на смену';
+ $('mirrorTool').disabled=!available;
+ $('mirrorTool').title=!available?'Заряды восстановятся в следующую смену':spent?'Продолжить осмотр без затрат':'Начать осмотр за один заряд';
+ $('mirrorTool').toggleAttribute('data-used',spent);
+ const hint=clues(c);
  $('mirrorTool').toggleAttribute('data-alert',!!c.casts&&spellResult(c).danger);
  $('potion').toggleAttribute('data-suggest',hint.key==='test');
  $('phials').textContent=c.tested?c.mask?'Есть следы зелья':'Облик подлинный':hint.key==='test'?'Проверить · '+scene.phials:scene.phials+' из 3 на смену';
@@ -164,6 +178,8 @@ function magic(color){
  animate(spell,'cast');
 }
 function scan(){
+ if(!takeMirror(scene))return;
+ save();updateTools(now());
  foley('wand');
  renderMirror(now())
 }
@@ -171,8 +187,8 @@ function potionPrompt(){
  const c=now();
  if(c.tested||!scene.phials)return;
  foley('paper');
- const key=evidence(c,scene.phials).key;
- const back=key==='scan'||key==='heal'?btn('scan','Взять зеркало','secondary'):key==='ask'?btn('questions','К вопросам','secondary'):btn('close','Отложить','secondary');
+ const key=clues(c).key;
+ const back=key==='scan'||key==='heal'?mirrorButton(c,'secondary'):key==='ask'?btn('questions','К вопросам','secondary'):btn('close','Отложить','secondary');
  panel('potion',img('antidote')+title('Применить антидот?','Оборотное зелье')+adviceLine(c)+
  '<p>Лиловая капля выдаст чужой облик. Прозрачная означает, что следов зелья нет. Снять личину могут авроры.</p><p><b>Осталось флаконов за смену — '+scene.phials+' из 3.</b></p>'+actions(back,btn('drink','Дать антидот')))
 }
@@ -212,7 +228,7 @@ function dossier(keep=false){
  '<div class="notice'+(spoken?' said':'')+'" role="status">'+(spoken?v.facts[last].question+' '+answered(c,last):'Сравните три записи из пропуска с досье. Прочерк означает, что графы в пропуске нет.')+'</div>'+
  '<table class="dossier-table"><thead><tr><th>Сведения</th><th>Досье</th><th>Пропуск</th><th>Вопросы · '+c.asked.length+'/3</th></tr></thead><tbody>'+rows+'</tbody></table>'+
  adviceLine(c)+
- actions(btn('questions','К вопросам','secondary'),btn('scan',examined(c).length?'К зеркалу':'Взять зеркало','secondary'),evidence(c,scene.phials).key==='test'?btn('antidote','Проверить облик'):'',btn('close','К арке',evidence(c,scene.phials).key==='test'?'secondary':'primary'))+
+ actions(btn('questions','К вопросам','secondary'),mirrorButton(c,'secondary'),clues(c).key==='test'?btn('antidote','Проверить облик'):'',btn('close','К арке',clues(c).key==='test'?'secondary':'primary'))+
  '<a class="source" href="'+v.url+'" target="_blank" rel="noopener noreferrer">Анкета на Safe Space</a>',true,keep)
 }
 function question(k){
@@ -225,10 +241,10 @@ function help(){
  foley('paper');
  panel('help',title('Инструкция дежурного','Атриум Министерства')+
  '<div class="rules"><p>За смену к арке подойдут 12 разных посетителей. В следующую смену придут другие. Спешить не нужно. Разбор решений и совиная почта появятся в конце смены.</p>'+
- '<div class="rule">'+img('lookingglass','mini-mirror')+'<p><b>Возьмите зеркало.</b> Медленно ведите зеркало по портрету мышью, пальцем или стрелками. Сравните увиденное с памяткой. При проклятии сразу зовите Януса Тики. Бытовые чары безопасны. Если личность подтверждена и пропуск в порядке, посетителя можно пропустить.</p></div>'+
+ '<div class="rule">'+img('lookingglass','mini-mirror')+'<p><b>Восемь зарядов на 12 посетителей.</b> Первый вызов зеркала для каждого человека стоит один заряд. Пока человек у арки, возвращайтесь к осмотру бесплатно. Ведите зеркало мышью, пальцем или стрелками. Сверяйте признаки с памяткой. При проклятии зовите Януса Тики. Бытовые чары безопасны.</p></div>'+
  '<div class="rule">'+img('book','')+'<p><b>Откройте досье.</b> Сравните с ним три записи на пропуске. Из-за устаревшей записи человека придётся направить в бюро, но сначала убедитесь, что перед вами владелец.</p></div>'+
  '<div class="rule">'+img('ink','')+'<p><b>Задайте до трёх вопросов.</b> Игра отметит расхождения с досье. Три точных ответа подтверждают личность. Две ошибки выдают двойника. Если в ответ слышно только змеиное шипение, сразу зовите авроров.</p></div>'+
- '<div class="rule">'+img('antidote','')+'<p><b>Берегите три флакона.</b> Если проклятия нет, а из трёх ответов только один неверный, флакон подсветится. Лиловая капля выдаст Оборотное зелье. Прозрачная означает, что облик подлинный.</p></div>'+
+ '<div class="rule">'+img('antidote','')+'<p><b>Берегите три флакона.</b> Один неверный ответ из трёх может означать оговорку, подмену или проклятие. Антидот проверяет только личность. Лиловая капля выдаст Оборотное зелье. Даже верные ответы не исключают проклятие.</p></div>'+
  '<div class="policies"><div><b>Вызвать целителя</b> — в зеркале виден признак проклятия. Лечение важнее исправления пропуска.</div><div><b>Вызвать авроров</b> — посетитель выдаёт себя за другого.</div><div><b>Отправить актуализировать пропуск</b> — владелец настоящий, проклятий нет, но запись расходится с досье.</div><div><b>Пропустить</b> — личность подтверждена, пропуск в порядке, проклятий нет.</div></div></div>'+
  actions(btn('gallery','Портреты','secondary'),btn('close','К проверке')))
 }
@@ -267,7 +283,7 @@ function journalRows(){
  }).join('')+'</div>':'<p>Пока записей нет.</p>'
 }
 function logBook(){
- return '<div class="stats"><div><b>'+scene.log.length+'/'+scene.cases.length+'</b>Проверено</div>'+(gameOver?'<div><b>'+rightCount(scene)+'</b>Верно</div>':'')+'<div><b>'+scene.phials+'</b>Осталось флаконов</div></div>'+journalRows()
+ return '<div class="stats"><div><b>'+scene.log.length+'/'+scene.cases.length+'</b>Проверено</div>'+(gameOver?'<div><b>'+rightCount(scene)+'</b>Верно</div>':'')+'<div><b>'+mirrorLeft(scene)+'/'+mirrorLimit+'</b>Заряды зеркала</div><div><b>'+scene.phials+'/3</b>Антидот</div></div>'+journalRows()
 }
 function envelope(){
  return '<span class="envelope" aria-hidden="true">'+img('seal','')+'</span>'
@@ -303,8 +319,24 @@ function journal(){
 
 function gallery(){
  foley('paper');panel('gallery',title('Посетители','Архив Министерства · '+ids.length+' досье')+'<p>Выберите портрет, чтобы увидеть анимацию ожидания.</p>'+
- btn('healer','Янус Тики · Дежурный целитель','secondary')+
+ actions(btn('healer','Янус Тики · Дежурный целитель','secondary'),btn('masks','Сцены разоблачения','secondary'))+
  '<div class="gallery">'+ids.map(id=>btn('portrait-'+id,img(id,'')+CAST[id].name,'')).join('')+'</div>'+actions(btn('close',gameOver?'К итогам':'К арке')),true)
+}
+const maskTitle=id=>identities[id][0].toUpperCase()+identities[id].slice(1);
+function maskGallery(){
+ foley('paper');
+ panel('masks',title('За чужой личиной','Архив Аврората')+
+ '<p>Выберите облик, чтобы посмотреть задержание. Эти сцены не связаны с вашей сменой.</p>'+
+ '<div class="gallery masks">'+maskKeys.map(id=>btn('mask-'+id,img(id,'')+maskTitle(id),'')).join('')+'</div>'+
+ actions(btn('gallery','К портретам','secondary'),btn('close',gameOver?'К итогам':'К арке')),true)
+}
+function maskPortrait(id){
+ if(!maskKeys.includes(id))return;
+ const label=maskTitle(id),next=maskKeys[(maskKeys.indexOf(id)+1)%maskKeys.length];
+ panel('unmask',title(label,'Архив Аврората · Оборотное зелье')+
+ '<canvas id="maskPreview" width="1180" height="760" role="img" aria-label="'+label+'. Личина спадает, авроры уводят двойника."></canvas>'+
+ actions(btn('masks','Все облики','secondary'),btn('mask-'+id,'Повторить сцену','secondary'),btn('mask-'+next,'Дальше')),true);
+ Film.previewMask($('maskPreview'),id)
 }
 function healerPortrait(){
  panel('healer',title('Янус Тики','Целитель Святого Мунго')+
@@ -322,6 +354,7 @@ function replay(){
 }
 function dismiss(){
  if(!escapeAllowed())return;
+ if(view==='unmask'){maskGallery();return}
  if(view==='portrait'||view==='healer'){gallery();return}
  if(view==='letter'){mailbox();return}
  if(gameOver){report();return}
@@ -347,6 +380,8 @@ document.addEventListener('click',e=>{
   if(a.startsWith('scene-'))return revisit(+a.slice(6));
  }
  if(a==='gallery')return gallery();
+ if(a==='masks')return maskGallery();
+ if(a.startsWith('mask-'))return maskPortrait(a.slice(5));
  if(a==='healer')return healerPortrait();
  if(a.startsWith('portrait-'))return portrait(a.slice(9));
  if(a==='restart')return panel('restart',title('Новая смена')+'<p>У арки соберутся 12 других посетителей. Вы получите три флакона антидота. Записи текущей смены будут потеряны.</p>'+actions(btn('journal','Назад','secondary'),btn('replay','Начать новую смену')));
@@ -362,7 +397,9 @@ document.addEventListener('click',e=>{
 });
 function showArchive(){
  if(locked)return;
- if(location.hash==='#portraits')gallery();
+ if(location.hash==='#portraits/masks')maskGallery();
+ else if(location.hash.startsWith('#portraits/masks/'))maskPortrait(location.hash.slice('#portraits/masks/'.length));
+ else if(location.hash==='#portraits')gallery();
  else if(location.hash==='#portraits/Janus')healerPortrait();
  else if(location.hash.startsWith('#portraits/')){
   const id=location.hash.slice('#portraits/'.length);

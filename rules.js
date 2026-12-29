@@ -10,10 +10,44 @@ function shuffled(list){
 const ids=Object.keys(CAST);
 const CURSES=['Проклятие подчинения','Проклятие спутанной речи','Проклятие забвения','Проклятие кровавых рун'];
 const wards=['Защитные чары на подкладке','Согревающие чары','Чары от дождя','Бытовые чары против складок'];
-const identities={Elder:'старик',Crone:'карга',Goblin:'гоблин',Serpent:'изумрудная змея'};
+const identities={
+ DeathEater:'Пожиратель смерти',Riddle:'Том Реддл',Vampire:'вампир',
+ Elder:'старик',Crone:'карга',Goblin:'гоблин',Serpent:'изумрудная змея'
+};
+const newMasks=['DeathEater','Riddle','Vampire'];
+const maskKeys=Object.keys(identities);
+const maskArt=maskKeys.flatMap(id=>id==='Serpent'?[id]:[id,'Walk'+id]);
+function drawMasks(last){
+ // Past saves keep all their existing roles. Start the new rotation only on a fresh shift.
+ const recent=last?.cases.filter(c=>c.mask).map(c=>c.mask)||[];
+ const older=last?.previousMasks||[];
+ const pool=shuffled(maskKeys.filter(id=>!recent.includes(id)));
+ const first=pool.filter(id=>!older.includes(id));
+ const rest=pool.filter(id=>older.includes(id));
+ const picks=[...first,...rest].slice(0,3);
+ if(!last?.maskEdition&&!picks.includes('Serpent'))picks[0]='Serpent';
+ if(last?.maskEdition!==3&&!picks.some(id=>newMasks.includes(id))){
+  const i=picks.findIndex(id=>id!=='Serpent');
+  picks[i]=shuffled(newMasks.filter(id=>!recent.includes(id)))[0]||newMasks[0]
+ }
+ return shuffled(picks)
+}
 const hiss='Ссссссссссс';
 const settingsKey='atrium.checkpoint.v3';
 const shiftSize=12;
+const mirrorLimit=8;
+// Older saves contain completed scans or individual marks instead of a usage flag.
+const mirrorUsed=c=>!!(c.mirrorUsed||c.casts||c.exam?.length);
+const mirrorLeft=s=>Math.max(0,mirrorLimit-s.cases.filter(mirrorUsed).length);
+function canScan(s){
+ const current=s.cases[s.at];
+ return !!current&&s.log.length===s.at&&(mirrorUsed(current)||mirrorLeft(s)>0)
+}
+function takeMirror(s){
+ if(!canScan(s))return false;
+ s.cases[s.at].mirrorUsed=true;
+ return true
+}
 function upgradeMasks(s){
  // Never change a visitor already shown or the cast of a new-format shift.
  if(s.maskEdition||s.cases.some(c=>c.mask==='Serpent'))return false;
@@ -32,10 +66,7 @@ function newShift(last){
  const rotation=pool.filter(id=>recent.includes(id));
  const queue=shuffled([...unseen,...rotation].slice(0,shiftSize));
  const kinds=shuffled(['slip','double','double','double','curse','curse','curse','stale','stale','clear','clear','clear']);
- // Introduce the serpent in the first fresh shift, then sample three of four.
- const masks=Object.keys(identities);
- const intruders=last?.maskEdition?shuffled(masks).slice(0,3):
-  shuffled(['Serpent',...shuffled(masks.filter(m=>m!=='Serpent')).slice(0,2)]);
+ const intruders=drawMasks(last);
  const hexes=shuffled(CURSES);
  const liesCount=shuffled([3,3,4]);
  const paper=shuffled([true,false,true]);
@@ -53,7 +84,8 @@ function newShift(last){
    mask,casts:0,asked:[],tested:false}
  });
  prepareTraces(cases);
- return {cases,previous,maskEdition:2,at:0,phials:3,log:[],read:[]}
+ const previousMasks=last?.cases.filter(c=>c.mask).map(c=>c.mask)||[];
+ return {cases,previous,previousMasks,maskEdition:3,at:0,phials:3,log:[],read:[]}
 }
 const expected=c=>c.kind==='curse'?'heal':c.kind==='double'?'aurors':c.kind==='stale'?'renew':'allow';
 const rightCount=s=>s.log.reduce((n,e,i)=>n+(expected(s.cases[i])===e.choice),0);
@@ -100,6 +132,23 @@ function advance(s){
  if(s.at<s.cases.length&&s.log.length===s.at+1){s.at++;return true}
  return false
 }
+const maskReports={
+ Riddle:{
+  allow:['Дежурный аврор','Красные глаза в лифте','В зеркале лифта я увидел красные глаза. Оборачиваюсь, а за спиной уже Том Реддл в чёрной мантии. Он пожелал мне хорошей смены и вышел на девятом уровне. Мы перекрыли все выходы.'],
+  renew:['Бюро пропусков','Подпись на обороте','Посетитель вывел на бланке «Том Реддл». Я попросила свериться с пропуском. Он поднял на меня красные глаза и спросил, какая из двух фамилий мне больше нравится. Под столом я успела нажать тревожную кнопку.'],
+  heal:['Янус Тики, целитель Святого Мунго','Чистая история болезни','Пока я мыл руки, на кушетке вместо вашего посетителя оказался Том Реддл. Он взял мою карту, аккуратно зачеркнул своё имя и вернул перо. В следующий раз сразу зовите авроров.']
+ },
+ DeathEater:{
+  allow:['Дежурный аврор','Серебро под капюшоном','У каминов у вашего посетителя сполз капюшон. Под ним блеснула серебряная маска. Пожиратель смерти успел бросить в огонь летучий порох. Выясняем, с каким камином он связался.'],
+  renew:['Бюро пропусков','Снимок на новый пропуск','На первом снимке у нас вполне обычный волшебник. На втором, сделанном секундой позже, уже Пожиратель смерти в маске. Оба снимка забрал Аврорат вместе с их обладателем.'],
+  heal:['Янус Тики, целитель Святого Мунго','Маска в приёмной','Я попросил пациента открыть рот. Как раз тогда зелье выдохлось, и передо мной оказался Пожиратель смерти в глухой серебряной маске. Пришлось запереть палату до приезда патруля.']
+ },
+ Vampire:{
+  allow:['Дежурный аврор','Портрет у лестницы','Вахтёр на портрете заметил, как у посетителя за пару шагов отросли волосы до пояса. Когда тот улыбнулся, стали видны клыки. Вампир прошёл по чужому пропуску. Теперь вахтёр требует перевесить его повыше.'],
+  renew:['Бюро пропусков','Год рождения','Я попросила уточнить год рождения. Посетитель переспросил, с какого века начинать. Тут зелье и выветрилось. Вампир с длинными каштановыми локонами ещё пытался убедить меня, что в досье опечатка. За ним уже пришли авроры.'],
+  heal:['Янус Тики, целитель Святого Мунго','Пульса нет','Пациент любезно предупредил, что искать пульс бесполезно. Через минуту на кушетке сидел длинноволосый вампир и застёгивал кружевные манжеты. Лечить его было не от чего. За чужой пропуск он теперь отвечает перед аврорами.']
+ }
+};
 function letters(s){
  if(s.at!==s.cases.length)return [];
  const messages=[];
@@ -107,7 +156,9 @@ function letters(s){
   const c=s.cases[i],person=CAST[c.id],want=expected(c);
   if(choice===want)return;
   let from=person.name,subject,body;
-  if(c.mask==='Serpent'){
+  if(maskReports[c.mask]){
+   [from,subject,body]=maskReports[c.mask][choice]
+  }else if(c.mask==='Serpent'){
    const pass='Пропуск № '+c.serial;
    if(choice==='renew'){
     from='Бюро пропусков';subject='Кому возвращать мантию?';
@@ -121,7 +172,7 @@ function letters(s){
    }
   }else if(choice==='renew'&&c.mask){
    from='Дежурный аврор';subject='Двойник в бюро пропусков';
-   body='К окошку подошёл посетитель с пропуском № '+c.serial+'. Пока сверяли подпись, зелье перестало действовать. Перед нами '+({Elder:'оказался старик',Crone:'оказалась карга',Goblin:'оказался гоблин'})[c.mask]+'. На будущее прошу вызывать патруль прямо к арке.'
+   body='К окошку подошёл посетитель с пропуском № '+c.serial+'. Пока сверяли подпись, зелье перестало действовать. Перед нами '+(c.mask==='Crone'?'оказалась ':'оказался ')+identities[c.mask]+'. На будущее прошу вызывать патруль прямо к арке.'
   }else if(choice==='renew'&&c.kind!=='curse'){
    subject='Лишняя поездка в бюро';body=RETURN_MAIL[c.id]
   }else if(c.kind==='stale'&&choice==='allow'){
@@ -130,7 +181,7 @@ function letters(s){
   }else if(c.mask){
    from='Дежурный аврор';
    subject=choice==='heal'?'Побег из приёмной':'Проникновение в Министерство';
-   body='Личность владельца пропуска № '+c.serial+' установлена. Под чужим именем у арки '+({Elder:'появился старик.',Crone:'появилась карга.',Goblin:'появился гоблин.'})[c.mask]+' '+(choice==='heal'?'После осмотра двойник исчез из приёмной.':'Самозванец прошёл в Министерство. Мы перекрыли камины и обыскиваем этажи.')+' Прошу объяснить, почему вы не вызвали патруль.'
+   body='Личность владельца пропуска № '+c.serial+' установлена. Под чужим именем у арки '+(c.mask==='Crone'?'появилась ':'появился ')+identities[c.mask]+'. '+(choice==='heal'?'После осмотра двойник исчез из приёмной.':'Самозванец прошёл в Министерство. Мы перекрыли камины и обыскиваем этажи.')+' Прошу объяснить, почему вы не вызвали патруль.'
   }else{
    const type=choice==='aurors'?'arrest':choice==='heal'?'medical':'neglect';
    subject={arrest:'Незаконное задержание',medical:'Необоснованный осмотр',neglect:'Пропущенное проклятие'}[type];

@@ -238,7 +238,7 @@ function holdMirror(c){
  function sync(){
   const n=examined(c).length,found=spellResult(c).danger,charm=revealedCharm(c);
   const title=$('scopeCount'),desc=$('scopeNote');
-  title.textContent=found?'След проклятия':n===4?'Осмотр завершён':'Осмотр · '+n+'/4';
+  title.textContent=(found?'След проклятия':n===4?'Осмотр завершён':'Осмотр · '+n+'/4')+' · Заряды '+mirrorLeft(scene)+'/'+mirrorLimit;
   if(found)desc.textContent=guide[curse].clue;
   else if(charm)desc.textContent=charm.label+' безвредны. '+(n===4?'Проклятий нет.':'Продолжайте осмотр.');
   else if(n===4)desc.textContent='Следов проклятия нет. Проверьте личность и пропуск.';

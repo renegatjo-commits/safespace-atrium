@@ -12,7 +12,7 @@ const Film=(()=>{
   return cache.get(k)
  }
  function prime(){
-  ['hall','OfficerL','OfficerR','Doctor','DoctorCast','Coat','GloveL','GloveR','PalmL','PalmR','Walk','Elder','Goblin','Crone','Serpent','WalkElder','WalkGoblin','WalkCrone'].forEach(picture)
+  ['hall','OfficerL','OfficerR','Doctor','DoctorCast','Coat','GloveL','GloveR','PalmL','PalmR','Walk',...maskArt].forEach(picture)
  }
  // Each sheet has a standing, an anticipation, and an action drawing.
  // Delay, transition, hold, release (ms), torso angle and vertical shift.
@@ -87,28 +87,38 @@ const Film=(()=>{
   if(id)posePreview=rehearsal(id,document.querySelector('.portrait'),true)
  }
 
- // The archive uses the actual treatment choreography without recording a verdict.
+ // Archive scenes use fixed volunteers, never the shift's current assignments.
  function previewHealer(screen){
+  previewScene(screen,{id:'Caradoc'},'heal')
+ }
+ function previewMask(screen,mask){
+  const volunteers={Riddle:'Noah',Vampire:'Lily',DeathEater:'Emmett',Serpent:'Whisper',Crone:'Judith',Elder:'James',Goblin:'Simona'};
+  previewScene(screen,{id:volunteers[mask],mask},'aurors')
+ }
+ function previewScene(screen,c,k){
   preview();
-  let active=true,frameId=0,start=0,last=0;
+  let active=true,frameId=0,previous=0,last=0,clock=0;
   const pen=screen.getContext('2d',{alpha:false});
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const duration=k==='heal'?3.74:7.39+holdTime(c);
+  const portrait=k==='heal'?2.16:2.33;
   function paint(time){
    if(!active||!screen.isConnected)return;
-   if(!start)start=time;
-   const t=still?2.16:(time-start)/1000;
-   if(!document.hidden&&time-last>30){
+   if(previous&&!document.hidden)clock+=Math.min(.1,(time-previous)/1000);
+   previous=time;
+   const end=still||clock>=duration;
+   if(end||(!document.hidden&&time-last>30)){
     last=time;
     const saved=[g,W,H];
     try{
      g=pen;W=screen.width;H=screen.height;g.imageSmoothingQuality='high';
-     doctor({id:'Caradoc'},t);corners();
+     drawScene(c,k,end?portrait:filmTime(c,k,clock));
     }finally{ [g,W,H]=saved }
    }
-   if(!still&&t<3.74)frameId=requestAnimationFrame(paint)
+   if(!end)frameId=requestAnimationFrame(paint)
   }
   posePreview=()=>{active=false;cancelAnimationFrame(frameId)};
-  Promise.all(['hall','Doctor','DoctorCast','Caradoc'].map(id=>picture(id).decode()))
+  Promise.all(scenePictures(c,k).map(id=>picture(id).decode()))
    .then(()=>{if(active)frameId=requestAnimationFrame(paint)})
    .catch(()=>{if(active)screen.replaceWith(document.createTextNode('Не удалось открыть сцену. Попробуйте ещё раз.'))})
  }
@@ -146,13 +156,32 @@ const Film=(()=>{
   q.addColorStop(0,'#100c0900');q.addColorStop(.63,'#1508012e');q.addColorStop(1,'#0e0703c4');
   g.fillStyle=q;g.fillRect(0,0,W,H)
  }
+ // Light follows the exact painted irises, silver ornament and fang tips.
+ function highlights(mask,x,base,h,t){
+  const pulse=fade(t,1.76,2.18)*(1-fade(t,2.37,2.61));
+  if(pulse<=0)return;
+  const left=x-h*.5,top=base-h;
+  if(mask==='Riddle'){
+   for(const [u,v] of [[.436,.284],[.559,.281]]){
+    ray(left+h*u,top+h*v,.038*h,'#fc1d18',.36*pulse);
+    ray(left+h*u,top+h*v,.012*h,'#f00d07',.58*pulse)
+   }
+  }else if(mask==='DeathEater'){
+   const a=fade(t,1.9,2.53),u=.372+.26*a,v=.248-.082*Math.sin(pi*a);
+   ray(left+h*u,top+h*v,.067*h,'#dbedff',.38*pulse);
+   twinkle(left+h*u,top+h*v,.013*h,'#ebf5ff',pulse)
+  }else if(mask==='Vampire'){
+   twinkle(left+h*.532,top+h*.379,.007*h,'#fff0cc',pulse);
+   ray(left+h*.518,top+h*.652,.09*h,'#bf1623',pulse*.32)
+  }
+ }
  function unmask(c,x,base,h,t){
   const p=fade(t,1.16,2.1),snake=c.mask==='Serpent';
   const sz=snake ? .82*serpentFit() : c.mask==='Goblin'?.78:c.mask==='Crone'?.97:1;
   const feet=base-(snake ? .075*h : 0);
   if(snake&&p>.7)ray(x,feet-h*.05,h*.27,'#30f2c0',.4*fade(p,.7,1));
   if(!c.mask||!p){plate(c.id,x,base,h);return}
-  if(p===1){plate(c.mask,x,feet,h*sz);return}
+  if(p===1){plate(c.mask,x,feet,h*sz);highlights(c.mask,x,feet,h*sz,t);return}
   const top=base-h,y=top+h*(1.22*p-.1);
   // A falling edge of light uncovers the true visitor from crown to feet.
   function edge(i){return y+h*(.029*Math.sin(.28*i+t*11)+.017*Math.cos(.53*i-t*9))}
@@ -163,6 +192,7 @@ const Film=(()=>{
    plate(i?c.mask:c.id,x,i?feet:base,i?h*sz:h);g.restore()
   }
   const f=Math.sin(pi*p);
+  highlights(c.mask,x,feet,h*sz,t);
   ray(x,y,h*.44,'#bf7aff',.9*f);
   for(let j=0;j<=96;j++){
    let X=x+h*(j/96-.5)*.8,Y=edge(j*.73+13);
@@ -289,7 +319,8 @@ const Film=(()=>{
    const img=picture(side<0?'PalmL':'PalmR');
    if(c.mask==='Goblin')g.filter='brightness(.74) sepia(.35) saturate(.95)';
    else if(c.mask==='Crone'||c.mask==='Elder')g.filter='saturate(.6) brightness(.78)';
-   else if(c.id==='Aldo')g.filter='brightness(.5) saturate(1.3)';
+   else if(c.mask==='Vampire')g.filter='saturate(.55) brightness(1.1)';
+   else if(!c.mask&&c.id==='Aldo')g.filter='brightness(.5) saturate(1.3)';
    g.drawImage(img,-154,-258,308,570);
    g.drawImage(img,0,569,308,1,-154,311,308,Math.max(1,H/scale*.55-310));g.restore()
   }
@@ -428,6 +459,9 @@ const Film=(()=>{
   if(!W||!H)return;
   if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
   g.imageSmoothingQuality='high';
+  drawScene(c,k,t)
+ }
+ function drawScene(c,k,t){
   if(k==='heal')doctor(c,t);
   else if(t<2.66)arrest(c,t);
   else if(c.mask==='Serpent'){
@@ -442,13 +476,23 @@ const Film=(()=>{
     if(a){g.fillStyle='rgba(16,12,9,'+a+')';g.fillRect(0,0,W,H)}
   }
  }
+ function scenePictures(c,k){
+  return k==='heal'?['hall',c.id,'Doctor','DoctorCast']:
+   c.mask==='Serpent'?['hall',c.id,'OfficerL','OfficerR','GloveL','GloveR','Walk','Serpent']:
+   ['hall',c.id,'OfficerL','OfficerR','PalmL','PalmR','GloveL','GloveR','Coat','Walk'+(c.mask||''),...(c.mask?[c.mask]:[])];
+ }
+ // Leave the unveiled face in view before cutting to the cuffs. Render and sound use one clock.
+ function holdTime(c){return c.mask?1.18:0}
+ function filmTime(c,k,time){
+  if(k!=='aurors'||!c.mask||time<=2.1)return time;
+  const hold=holdTime(c);
+  return time>=2.56+hold?time-hold:2.1+(time-2.1)*.46/(.46+hold)
+ }
  function play(c,k,done){
   const simple=k==='allow'||k==='renew';
-  const duration=simple?(k==='renew'?1.64:1.09):k==='heal'?3.76:7.39;
+  const duration=simple?(k==='renew'?1.64:1.09):k==='heal'?3.76:7.39+holdTime(c);
   const serpent=c.mask==='Serpent';
-  const wanted=simple?[]:k==='heal'?['hall',c.id,'Doctor','DoctorCast']:
-   serpent?['hall',c.id,'OfficerL','OfficerR','GloveL','GloveR','Walk','Serpent']:
-   ['hall',c.id,'OfficerL','OfficerR','PalmL','PalmR','GloveL','GloveR','Coat','Walk'+(c.mask||''),...(c.mask?[c.mask]:[])];
+  const wanted=simple?[]:scenePictures(c,k);
   const cues=k==='renew'?[[.18,'paper'],[.72,'step'],[1.1,'step']]:k==='allow'?[[.25,'step'],[.61,'step']]:k==='heal'?[[.18,'step'],[.59,'step'],[.93,'step'],[1.21,'wand'],[2.26,'antidote']]:
    [[.08,'step'],[.36,'step'],[.71,'step'],[1.03,'step'],[1.22,c.mask?'reveal':'paper'],[2.84,'chain'],[3.49,'cuff'],[4.11,'cuff'],[4.37,'chain'],[5.02,'step'],[5.39,'step'],[5.76,'step'],[6.13,'step'],[6.5,'step'],[6.87,'step']];
   let raf,started=false,t=-.34,last=0;
@@ -484,10 +528,11 @@ const Film=(()=>{
       canvas.setAttribute('aria-label',k==='heal'?'Целитель Янус Тики из больницы Святого Мунго осматривает посетителя.':serpent?'Личина спадает. Авроры заключают змею в магические кольца и уносят её.':'Двое авроров надевают на посетителя наручники и уводят его.');
      }
     }
-    while(cues.length&&cues[0][0]<=t)foley(cues.shift()[1]);
+    const film=filmTime(c,k,t);
+    while(cues.length&&cues[0][0]<=film)foley(cues.shift()[1]);
     if(!simple){
      canvas.style.opacity=String(Math.min(fade(t,0,.21),1-fade(t,duration-.29,duration)));
-     try{render(c,k,t)}catch(err){console.error(err);end();return}
+     try{render(c,k,film)}catch(err){console.error(err);end();return}
     }
    }
    raf=requestAnimationFrame(frame)
@@ -496,5 +541,5 @@ const Film=(()=>{
   Promise.all(ready).then(()=>{if(alive)raf=requestAnimationFrame(frame)}).catch(()=>end());
   if(!simple)setTimeout(()=>{if(alive)skipButton.hidden=false},1400)
  }
- return {wait,rest,prime,play,preview,previewHealer,gesture:id=>acting[id][6],skip(){if(stop)stop()}}
+ return {wait,rest,prime,play,preview,previewHealer,previewMask,gesture:id=>acting[id][6],skip(){if(stop)stop()}}
 })();
