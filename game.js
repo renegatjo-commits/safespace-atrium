@@ -1,0 +1,372 @@
+'use strict';
+const assets=Object.fromEntries([...ids,...ids.filter(x=>x!=='Simona').flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch','Elder','Crone','Goblin','Serpent','OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','WalkElder','WalkCrone','WalkGoblin','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+k+'.webp']));
+const glyphs={
+ people:'M4 20a8 7 0 0116 0zM12 3a4 4 0 100 8 4 4 0 000-8zM3 3v18h18V3Z',
+ renew:'M16 3H4Q2 3 2 5V19Q2 21 4 21H18Q20 21 20 19V12M6 8H11M6 12H8M10 17L11 13L20 4L23 7L14 16Z',
+ heal:'M9 2h6v7h7v6h-7v7H9v-7H2V9h7z',
+ book:'M12 6C8 3 4 3 1.8 4v15c3-1 6-1 10.2 1.6C16 18 19 18 22.2 19V4C19 3 16 3 12 6v14.6M5 8l3 1M5 12l3 1M19 8l-3 1m3 3-3 1',
+ ledger:'M5 18V4a2 2 0 012-2h13v16H7a2 2 0 100 4h13M19 18v4M9 2v16m4-11h4m-4 4h3',
+ sound:'M3 9h4l5-4v14l-5-4H3z M16 8q4 4 0 8M19 5q7 7 0 14',
+ mute:'M3 9h4l5-4v14l-5-4H3z M16 10l5 5m0-5-5 5',
+ cancel:'M5 5l14 14m0-14L5 19',
+ check:'M3.3 12.6l5.5 5.2L20.9 5.9',
+ shield:'M12 1.6c-3.1 2-6 2.5-9 3.2v6.5c0 5 4 8.5 9 11.1 5-2.6 9-6.1 9-11.1V4.8c-3-.7-5.9-1.2-9-3.2zM12 6l1.37 3.6L17 11l-3.63 1.4L12 16l-1.37-3.6L7 11l3.63-1.4z'
+};
+const $=s=>document.getElementById(s);
+const svg=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+glyphs[k]+'"/></svg>';
+document.querySelectorAll('[data-icon]').forEach(x=>x.innerHTML=svg(x.dataset.icon));
+const modal=$('modal'),stage=$('stage');
+let scene,view='',quiet=false,locked=false,gameOver=false;
+const now=()=>scene.cases[scene.at];
+const visitor=()=>CAST[now().id];
+const say=(t,cls='')=>{ $('message').textContent=t;$('message').className='quote '+cls };
+const img=(k,cl='top-icon')=>'<img alt="" class="'+cl+'" src="'+assets[k]+'">';
+const btn=(a,t,cl='primary')=>'<button class="'+cl+'" data-action="'+a+'">'+t+'</button>';
+const actions=(...a)=>'<div class="dialog-buttons">'+a.join('')+'</div>';
+const title=(t,eyebrow='')=>(eyebrow?'<div class="eyebrow">'+eyebrow+'</div>':'')+'<h2 id="modalTitle">'+t+'</h2>';
+const closeBtn='<button class="close" aria-label="Закрыть" data-action="close">'+svg('cancel')+'</button>';
+const escapeAllowed=()=>view!=='end';
+function panel(k,html,wide=false,keep=false){
+ putAwayGlass();
+ const scroll=modal.scrollTop;
+ if(view==='portrait'||view==='healer')Film.preview();
+ view=k;modal.className=wide?'wide':'';
+ modal.innerHTML=(escapeAllowed()?closeBtn:'')+html;
+ if(!modal.open)modal.showModal();
+ modal.scrollTop=keep?scroll:0;
+ if(!keep){let heading=$('modalTitle');heading.tabIndex=-1;heading.focus({preventScroll:true})}
+}
+function close(){putAwayGlass();modal.close();view='';if(location.hash.startsWith('#portraits')){try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}}}
+function save(){
+ try{localStorage.setItem(settingsKey,JSON.stringify({scene,quiet}))}catch(_){}
+}
+async function init(){
+ try{
+  const current=localStorage.getItem(settingsKey);
+  const saved=JSON.parse(current||localStorage.getItem('atrium.checkpoint.v2'));
+  if(saved&&saved.scene.cases.length===shiftSize&&new Set(saved.scene.cases.map(c=>c.id)).size===shiftSize&&saved.scene.cases.every(c=>CAST[c.id]&&c.asked)&&saved.scene.at<=saved.scene.cases.length){
+   quiet=!!saved.quiet;
+   const old=saved.scene;
+   const inProgress=old.at<shiftSize&&(old.log.length||old.cases[0].asked.length||old.cases[0].casts||old.cases[0].tested);
+   scene=current||inProgress?old:newShift(old.at===shiftSize?old:null);
+   if(!current)save()
+  }
+ }catch(_){}
+ if(!scene){scene=newShift();save()}
+ if(upgradeMasks(scene))save();
+ if(quiet)foley('off');
+ paintAudio();
+ $('dust').innerHTML=Array.from({length:39},()=>{const r=1+rand(3);return '<b style="left:'+rand(100)+'%;top:'+rand(121)+'%;width:'+r+'px;height:'+r+'px;animation-duration:'+(5+rand(10))+'s;animation-delay:-'+rand(15)+'s"></b>'}).join('');
+ // A stamp commits exactly once, including if the tab was closed mid-scene.
+ if(scene.log.length===scene.at+1){advance(scene);save()}
+ if(scene.at===scene.cases.length){gameOver=true;paintScore();report()}
+ else await showVisitor();
+ Film.prime()
+}
+function paintAudio(){
+ $('audio').innerHTML=svg(quiet?'mute':'sound');
+ $('audio').title=quiet?'Включить звук':'Выключить звук';
+ $('audio').setAttribute('aria-label',$('audio').title);
+}
+function animate(el,name){el.classList.remove(name);void el.offsetWidth;el.classList.add(name)}
+function paintScore(){
+ $('index').textContent=Math.min(scene.at+1,scene.cases.length);
+ $('total').textContent=scene.cases.length;
+ $('steps').innerHTML=scene.cases.map((c,i)=>'<i class="'+(scene.log[i]?'recorded':scene.at===i?'current':'')+'"></i>').join('');
+}
+// Only use clues the player has already seen. A magic scan never gives away a disguise.
+function evidence(c,stock){
+ const n=c.asked.length,wrong=c.asked.filter(i=>answer(c,i)!==CAST[c.id].facts[i].truth).length;
+ const snake=c.asked.some(i=>answer(c,i)===hiss);
+ const advice=(key,text)=>({key,text,wrong});
+ if(c.casts&&spellResult(c).danger)return advice('heal',spellResult(c).finding+' Сверьтесь с памяткой целителя в зеркале.');
+ if(c.tested&&c.mask)return advice('caught','Лиловая капля подтвердила подмену. Вызывайте авроров.');
+ if(snake)return advice('caught','Вместо ответа слышно шипение. Вызывайте авроров. Антидот можно сберечь.');
+ if(wrong>=2)return advice('caught','С досье расходятся как минимум два ответа. Можно вызывать авроров без антидота.');
+ if(!c.casts)return advice('scan',c.tested?'Оборотного зелья нет. Завершите осмотр в зеркале.':'Осмотрите посетителя в зеркале. Проклятие может исказить ответы.');
+ if(c.tested)return advice('clear','Оборотного зелья нет. Сверьте данные пропуска с досье.');
+ if(n<3)return advice('ask',wrong?'Одно расхождение. '+(n===2?'Задайте последний вопрос.':'Задайте ещё два вопроса.')+' Пока поберегите антидот.':n?'Пока ответы совпадают. '+(n===2?'Остался один вопрос.':'Осталось два вопроса.'):'Задайте три вопроса. Антидот понадобится, если только один ответ разойдётся с досье.');
+ if(wrong===0)return advice('clear','Все три ответа верны. Антидот не нужен. Осталось сверить пропуск.');
+ return stock?advice('test','Одно расхождение из трёх. Это может быть оговорка или подмена. Проверьте облик антидотом.'):advice('empty','Одно расхождение из трёх. Антидот закончился. Сопоставьте ответы и пропуск, прежде чем решать.');
+}
+function adviceLine(c){
+ const {key,text}=evidence(c,scene.phials);
+ return '<div class="clue '+key+'" role="status">'+text+'</div>'
+}
+function nextTool(c){
+ const {key}=evidence(c,scene.phials);
+ return key==='scan'?btn('scan','Взять зеркало'):key==='test'?btn('antidote','Проверить облик'):key==='heal'?btn('scan','К зеркалу'):null
+}
+function updateTools(c){
+ const [label]=readSpell(c);
+ $('reading').textContent=label;
+ $('mirrorTool').toggleAttribute('data-used',!!c.casts);
+ const hint=evidence(c,scene.phials);
+ $('mirrorTool').toggleAttribute('data-alert',!!c.casts&&spellResult(c).danger);
+ $('potion').toggleAttribute('data-suggest',hint.key==='test');
+ $('phials').textContent=c.tested?c.mask?'Есть следы зелья':'Облик подлинный':hint.key==='test'?'Проверить · '+scene.phials:scene.phials+' из 3 на смену';
+ $('potion').toggleAttribute('data-ready',c.tested&&!c.mask);
+ $('potion').toggleAttribute('data-alert',c.tested&&!!c.mask);
+ $('potion').disabled=c.tested||!scene.phials;
+ $('remaining').textContent=c.asked.length===3?'Читать ответы':'Осталось '+(3-c.asked.length)+' из 3';
+}
+function setBusy(on){
+ locked=on;
+ for(const el of document.querySelectorAll('header button:not(#audio), footer,.pass'))el.inert=on;
+}
+// Changing src on an existing <img> keeps the last decoded image on screen.
+// Prepare a fresh pair offstage, and hold only the next pair in advance.
+let upcoming=null;
+function prepareVisitor(c){
+ const images=['face','passportPhoto'].map(id=>{
+  const image=new Image();
+  image.id=id;image.alt=id==='face'?CAST[c.id].name:'';image.draggable=false;
+  image.src=assets[c.id];
+  return image
+ });
+ const ready=Promise.all(images.map(async image=>{
+  try{if(image.decode)await image.decode()}catch(_){}
+  if(!image.complete)await new Promise(resolve=>{image.onload=image.onerror=resolve});
+  image.onload=image.onerror=null;
+  if(!image.naturalWidth)image.removeAttribute('src');
+ }));
+ return {c,images,ready}
+}
+async function showVisitor(i=scene.at){
+ const c=scene.cases[i],who=CAST[c.id];
+ Film.rest();setBusy(true);stage.classList.add('vacant');
+ const pair=upcoming?.c===c?upcoming:prepareVisitor(c);
+ upcoming=null;
+ await pair.ready;
+ const [face,photo]=pair.images;
+ $('face').replaceWith(face);$('passportPhoto').replaceWith(photo);
+ $('actor').classList.remove('depart','redirect');
+ $('serial').textContent='№ '+c.serial;
+ $('name').textContent=who.name;
+ $('fields').innerHTML=c.fields.map(k=>{const val=printFact(c,k);return '<dt>'+who.facts[k].label+'</dt><dd class="'+(val.length>30?'longer':val.length>22?'long':'')+'">'+val+'</dd>'}).join('');
+ $('pass').classList.remove('sendBack');$('stamp').textContent='';$('actor').classList.remove('reveal');$('spell').classList.remove('cast');
+ if(c.tested)sayTest(c);
+ else if(c.casts||examined(c).length)say(readSpell(c)[1],'detection');
+ else if(c.mask==='Serpent'||c.serial%7===0)say('Молча протягивает пропуск.');
+ else say('«'+who.hello+'»');
+ paintScore();updateTools(c);
+ animate($('actor'),'arrive');animate($('pass'),'deal');
+ stage.classList.remove('vacant');
+ if(!gameOver){
+  Film.wait(c.id);
+  if(scene.cases[i+1])upcoming=prepareVisitor(scene.cases[i+1]);
+ }
+ setBusy(false)
+}
+function magic(color){
+ const spell=$('spell');spell.style.setProperty('--fx',color);
+ spell.innerHTML=Array.from({length:26},()=>{let a=Math.random()*2*Math.PI,r=50+rand(235);return '<b style="--x:'+Math.round(Math.cos(a)*r)+'px;--y:'+Math.round(Math.sin(a)*r)+'px;animation-delay:'+rand(150)+'ms">✦</b>'}).join('');
+ animate(spell,'cast');
+}
+function scan(){
+ foley('wand');
+ renderMirror(now())
+}
+function potionPrompt(){
+ const c=now();
+ if(c.tested||!scene.phials)return;
+ foley('paper');
+ const key=evidence(c,scene.phials).key;
+ const back=key==='scan'||key==='heal'?btn('scan','Взять зеркало','secondary'):key==='ask'?btn('questions','К вопросам','secondary'):btn('close','Отложить','secondary');
+ panel('potion',img('antidote')+title('Применить антидот?','Оборотное зелье')+adviceLine(c)+
+ '<p>Лиловая капля выдаст чужой облик. Прозрачная означает, что следов зелья нет. Снять личину могут авроры.</p><p><b>Осталось флаконов за смену — '+scene.phials+' из 3.</b></p>'+actions(back,btn('drink','Дать антидот')))
+}
+function drink(){
+ if(view!=='potion'||!detect(scene))return;
+ const c=now();close();save();
+ foley('antidote');magic(c.mask?'#da91ff':'#85f4ff');sayTest(c);updateTools(c)
+}
+function sayTest(c){
+ say(c.mask?'Капля стала лиловой. Обнаружены следы Оборотного зелья.':'Капля осталась прозрачной. Следов Оборотного зелья нет.',c.mask?'detection bad':'detection good')
+}
+function answered(c,k){return '«'+answer(c,k)+'»'}
+function checkedAnswer(c,k){
+ const agrees=answer(c,k)===CAST[c.id].facts[k].truth;
+ return '<i class="'+(agrees?'match':'mismatch')+'">'+answered(c,k)+' <small>'+(agrees?'Совпадает':'Расхождение')+'</small></i>'
+}
+function askButton(c,k,detail){
+ const seen=c.asked.includes(k);
+ if(!detail&&seen)return checkedAnswer(c,k);
+ const q=visitor().facts[k].question;
+ return '<button class="'+(detail?'question':'ask')+(seen?' answered':'')+'" data-action="ask" data-key="'+k+'" '+(seen||c.asked.length>=3?'disabled':'')+' title="'+q+'">'+(detail?q:'Спросить')+(seen?checkedAnswer(c,k):'')+'</button>'
+}
+function interview(keep=false){
+ const c=now(),v=visitor();
+ if(!keep)foley('paper');
+ let list=v.facts.map((f,i)=>askButton(c,i,true)).join('');
+ panel('questions',title(v.name,'Вопросы · '+c.asked.length+' из 3')+
+ adviceLine(c)+'<div class="choice-list">'+list+'</div>'+
+ actions(btn('close','К арке','secondary'),btn('dossier','К досье',nextTool(c)?'secondary':'primary'),nextTool(c)||''),false,keep)
+}
+function dossier(keep=false){
+ if(!keep)foley('paper');
+ const c=now(),v=visitor();
+ const rows=v.facts.map((f,k)=>'<tr><th scope="row">'+f.label+'</th><td data-caption="Досье">'+f.truth+'</td><td data-caption="Пропуск">'+(c.fields.includes(k)?printFact(c,k):'<span class="empty">—</span>')+'</td><td data-caption="'+(c.asked.includes(k)?'Ответ · ':'')+'">'+askButton(c,k,false)+'</td></tr>').join('');
+ const last=c.asked.at(-1),spoken=keep&&last!==undefined;
+ panel('dossier','<div class="dialog-head">'+img('book','')+'<div>'+title(v.name,'Личное дело · № '+c.serial)+'</div></div>'+
+ '<div class="notice'+(spoken?' said':'')+'" role="status">'+(spoken?v.facts[last].question+' '+answered(c,last):'Сравните три записи из пропуска с досье. Прочерк означает, что графы в пропуске нет.')+'</div>'+
+ '<table class="dossier-table"><thead><tr><th>Сведения</th><th>Досье</th><th>Пропуск</th><th>Вопросы · '+c.asked.length+'/3</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+ adviceLine(c)+
+ actions(btn('questions','К вопросам','secondary'),btn('scan',examined(c).length?'К зеркалу':'Взять зеркало','secondary'),evidence(c,scene.phials).key==='test'?btn('antidote','Проверить облик'):'',btn('close','К арке',evidence(c,scene.phials).key==='test'?'secondary':'primary'))+
+ '<a class="source" href="'+v.url+'" target="_blank" rel="noopener noreferrer">Анкета на Safe Space</a>',true,keep)
+}
+function question(k){
+ const c=now();
+ if(!ask(c,k))return;
+ foley(answer(c,k)===hiss?'hiss':'ask');save();say(answered(c,k));updateTools(c);
+ if(view==='questions')interview(true);else dossier(true);
+}
+function help(){
+ foley('paper');
+ panel('help',title('Инструкция дежурного','Атриум Министерства')+
+ '<div class="rules"><p>За смену к арке подойдут 12 разных посетителей. В следующую смену придут другие. Спешить не нужно. Разбор решений и совиная почта появятся в конце смены.</p>'+
+ '<div class="rule">'+img('lookingglass','mini-mirror')+'<p><b>Возьмите зеркало.</b> Медленно ведите зеркало по портрету мышью, пальцем или стрелками. Сравните увиденное с памяткой. При проклятии сразу зовите Януса Тики. Бытовые чары безопасны. Если личность подтверждена и пропуск в порядке, посетителя можно пропустить.</p></div>'+
+ '<div class="rule">'+img('book','')+'<p><b>Откройте досье.</b> Сравните с ним три записи на пропуске. Из-за устаревшей записи человека придётся направить в бюро, но сначала убедитесь, что перед вами владелец.</p></div>'+
+ '<div class="rule">'+img('ink','')+'<p><b>Задайте до трёх вопросов.</b> Игра отметит расхождения с досье. Три точных ответа подтверждают личность. Две ошибки выдают двойника. Если в ответ слышно только змеиное шипение, сразу зовите авроров.</p></div>'+
+ '<div class="rule">'+img('antidote','')+'<p><b>Берегите три флакона.</b> Если проклятия нет, а из трёх ответов только один неверный, флакон подсветится. Лиловая капля выдаст Оборотное зелье. Прозрачная означает, что облик подлинный.</p></div>'+
+ '<div class="policies"><div><b>Вызвать целителя</b> — в зеркале виден признак проклятия. Лечение важнее исправления пропуска.</div><div><b>Вызвать авроров</b> — посетитель выдаёт себя за другого.</div><div><b>Отправить актуализировать пропуск</b> — владелец настоящий, проклятий нет, но запись расходится с досье.</div><div><b>Пропустить</b> — личность подтверждена, пропуск в порядке, проклятий нет.</div></div></div>'+
+ actions(btn('gallery','Портреты','secondary'),btn('close','К проверке')))
+}
+function playChoice(c,choice,done){
+ setBusy(true);Film.rest();
+ $('face').src=assets[c.id];$('actor').classList.remove('arrive');
+ $('stamp').dataset.verdict=choice;$('stamp').textContent=stamp[choice];
+ stage.classList.add('attending');foley('approve');
+ Film.play(c,choice,()=>{
+  stage.classList.remove('attending');
+  setBusy(false);done()
+ })
+}
+function decide(choice){
+ if(locked||!judge(scene,choice))return;
+ save();playChoice(now(),choice,next)
+}
+function next(){
+ if(!advance(scene))return;
+ save();paintScore();
+ if(scene.at===scene.cases.length){gameOver=true;foley('end');report(true);return}
+ foley('next');showVisitor()
+}
+async function revisit(i){
+ if(!gameOver||!scene.log[i])return;
+ close();await showVisitor(i);playChoice(scene.cases[i],scene.log[i].choice,()=>report())
+}
+function journalRows(){
+ return scene.log.length?'<div class="log">'+scene.log.map((e,i)=>{
+  const c=scene.cases[i],name=CAST[c.id].name;
+  if(!gameOver)return '<div class="record"><span>'+name+'</span><span>'+stamp[e.choice]+'</span></div>';
+  const ok=expected(c)===e.choice;
+  return '<details><summary><em class="'+(ok?'':'miss')+'">'+(ok?'Верно':'Ошибка')+'</em>'+name+'</summary>'+
+   '<p>Выбрано «'+verbs[e.choice]+'».'+(ok?'':' Следовало выбрать «'+verbs[expected(c)]+'».')+' '+rationale(c)+'</p>'+
+   '<div class="revisit">'+btn('scene-'+i,'Повторить сцену','ask')+(ok?'':btn('letter-'+i,'Открыть письмо','ask'))+'</div></details>'
+ }).join('')+'</div>':'<p>Пока записей нет.</p>'
+}
+function logBook(){
+ return '<div class="stats"><div><b>'+scene.log.length+'/'+scene.cases.length+'</b>Проверено</div>'+(gameOver?'<div><b>'+rightCount(scene)+'</b>Верно</div>':'')+'<div><b>'+scene.phials+'</b>Осталось флаконов</div></div>'+journalRows()
+}
+function envelope(){
+ return '<span class="envelope" aria-hidden="true">'+img('seal','')+'</span>'
+}
+function report(arrival=false){
+ const n=rightCount(scene),mail=letters(scene),unread=mail.filter(l=>!scene.read.includes(l.i)).length;
+ panel('end',img('crest')+title(n===scene.cases.length?'Безупречная смена':n>=scene.cases.length*.75?'Успешная смена':'Смена окончена','Журнал дежурного')+
+ '<p>'+(n===scene.cases.length?'Все решения верны. В совятне тихо, жалоб нет.':'Откройте запись в журнале, чтобы узнать, что случилось с посетителем.')+'</p>'+
+ (mail.length?btn('mail',envelope()+'<span>Совиная почта<small>'+(unread?'Непрочитанных писем — '+unread:'Все письма прочитаны')+'</small></span><b>›</b>','post'+(arrival?' delivery':'')):'')+
+ logBook()+actions(btn('gallery','Портреты','secondary'),btn('replay','Начать новую смену')));
+ if(arrival&&mail.length)setTimeout(()=>{if(view==='end')foley('mail')},420)
+}
+function mailbox(){
+ const mail=letters(scene);foley('paper');
+ panel('mail',title('Совиная почта','Корреспонденция за смену')+
+ '<div class="letters">'+mail.map(({i,subject,from},j)=>'<button data-action="letter-'+i+'" style="animation-delay:'+j*.055+'s" class="post delivery '+(scene.read.includes(i)?'seen':'')+'">'+envelope()+'<span>'+from+'<small>'+subject+' · № '+scene.cases[i].serial+'</small></span><b>›</b></button>').join('')+'</div>'+
+ actions(btn('summary','К итогам')))
+}
+function readLetter(i){
+ const mail=letters(scene),j=mail.findIndex(l=>l.i===i);
+ if(j<0)return;
+ const l=mail[j],c=scene.cases[i];
+ if(!scene.read.includes(i)){scene.read.push(i);save()}
+ foley('mail');
+ panel('letter',title(l.subject,'Письмо '+(j+1)+' из '+mail.length)+'<div class="sheet"><div>Дежурному у арки · Пропуск № '+c.serial+'<br>'+CAST[c.id].name+'</div>'+
+ '<p>'+l.body+'</p><div class="signature">'+img('seal','')+l.from+'</div></div>'+
+ actions(btn('mail','Вся почта','secondary'),j+1<mail.length?btn('letter-'+mail[j+1].i,'Следующее письмо'):btn('summary','К итогам')))
+}
+function journal(){
+ foley('paper');panel('journal',title('Журнал смены','Министерство магии')+'<p>Разбор решений и письма появятся после последней проверки.</p>'+logBook()+
+ actions(btn('gallery','Портреты','secondary'),btn('close','К арке'))+actions(btn('restart','Новая смена','secondary')))
+}
+
+function gallery(){
+ foley('paper');panel('gallery',title('Посетители','Архив Министерства · '+ids.length+' досье')+'<p>Выберите портрет, чтобы увидеть анимацию ожидания.</p>'+
+ btn('healer','Янус Тики · Дежурный целитель','secondary')+
+ '<div class="gallery">'+ids.map(id=>btn('portrait-'+id,img(id,'')+CAST[id].name,'')).join('')+'</div>'+actions(btn('close',gameOver?'К итогам':'К арке')),true)
+}
+function healerPortrait(){
+ panel('healer',title('Янус Тики','Целитель Святого Мунго')+
+  '<canvas id="healerPreview" width="1180" height="760" role="img" aria-label="Янус Тики накладывает исцеляющие чары на Карадока Дирборна."></canvas>'+
+  actions(btn('gallery','Все портреты','secondary'),btn('healer','Повторить сцену')),true);
+ Film.previewHealer($('healerPreview'))
+}
+function portrait(id){
+ const v=CAST[id];foley('paper');
+ panel('portrait',title(v.name,'Архив Министерства')+img(v.id,'portrait')+'<p>'+v.facts[0].truth+'</p><p class="gesture">'+Film.gesture(id)+'</p>'+actions(btn('gallery','Все портреты','secondary'),btn('portrait-'+ids[(ids.indexOf(id)+1)%ids.length],'Дальше')))
+ Film.preview(id)
+}
+function replay(){
+ scene=newShift(scene);gameOver=false;close();save();foley('next');showVisitor();
+}
+function dismiss(){
+ if(!escapeAllowed())return;
+ if(view==='portrait'||view==='healer'){gallery();return}
+ if(view==='letter'){mailbox();return}
+ if(gameOver){report();return}
+ close()
+}
+modal.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
+modal.addEventListener('click',e=>{
+ if(e.target!==modal)return;
+ const r=modal.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss()
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-action]');if(!b||b.disabled)return;
+ const a=b.dataset.action;
+ if(a==='skip'&&locked)return Film.skip();
+ if(locked&&a!=='audio')return;
+ if(a==='close')return dismiss();
+ if(a==='audio'){quiet=!quiet;foley(quiet?'off':'on');paintAudio();save();if(!quiet)foley('paper');return}
+ if(gameOver){
+  if(a==='mail')return mailbox();
+  if(a==='summary')return report();
+  if(a.startsWith('letter-'))return readLetter(+a.slice(7));
+  if(a.startsWith('scene-'))return revisit(+a.slice(6));
+ }
+ if(a==='gallery')return gallery();
+ if(a==='healer')return healerPortrait();
+ if(a.startsWith('portrait-'))return portrait(a.slice(9));
+ if(a==='restart')return panel('restart',title('Новая смена')+'<p>У арки соберутся 12 других посетителей. Вы получите три флакона антидота. Записи текущей смены будут потеряны.</p>'+actions(btn('journal','Назад','secondary'),btn('replay','Начать новую смену')));
+ if(a==='replay'&&['end','restart'].includes(view))return replay();
+ if(gameOver||scene.log.length!==scene.at)return;
+ if(a==='summon'&&view==='mirror'){
+  close();return decide('heal')
+ }
+ if(a==='ask')return question(Number(b.dataset.key));
+ const handler={journal,scan,dossier,questions:interview,antidote:potionPrompt,drink,help}[a];
+ if(handler)return handler();
+ if(Object.hasOwn(verbs,a))decide(a);
+});
+function showArchive(){
+ if(locked)return;
+ if(location.hash==='#portraits')gallery();
+ else if(location.hash==='#portraits/Janus')healerPortrait();
+ else if(location.hash.startsWith('#portraits/')){
+  const id=location.hash.slice('#portraits/'.length);
+  if(ids.includes(id))portrait(id)
+ }
+}
+window.addEventListener('hashchange',showArchive);init().then(showArchive);
