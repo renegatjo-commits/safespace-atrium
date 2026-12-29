@@ -44,12 +44,13 @@ async function init(){
  try{
   const current=localStorage.getItem(settingsKey);
   const saved=JSON.parse(current||localStorage.getItem('atrium.checkpoint.v2'));
+  const rosterChanged=migrateRoster(saved?.scene);
   if(saved&&saved.scene.cases.length===shiftSize&&new Set(saved.scene.cases.map(c=>c.id)).size===shiftSize&&saved.scene.cases.every(c=>CAST[c.id]&&c.asked)&&saved.scene.at<=saved.scene.cases.length){
    quiet=!!saved.quiet;
    const old=saved.scene;
    const inProgress=old.at<shiftSize&&(old.log.length||old.cases[0].asked.length||mirrorUsed(old.cases[0])||old.cases[0].tested);
    scene=current||inProgress?old:newShift(old.at===shiftSize?old:null);
-   if(!current)save()
+   if(!current||rosterChanged)save()
   }
  }catch(_){}
  if(!scene){scene=newShift();save()}

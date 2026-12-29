@@ -56,9 +56,24 @@ function upgradeMasks(s){
  next.mask='Serpent';next.lies=[0,1,2,3,4];
  return true
 }
+// Retire a visitor in existing saves without changing a single decision or resource.
+function migrateRoster(s){
+ if(!Array.isArray(s?.cases))return false;
+ let changed=false;
+ if(s.previous?.includes('Susan')){
+  s.previous=s.previous.filter(id=>id!=='Susan');
+  changed=true
+ }
+ const retired=s.cases.find(c=>c.id==='Susan');
+ if(retired){
+  const replacement=ids.find(id=>!s.cases.some(c=>c.id===id)&&!s.previous?.includes(id));
+  if(replacement){retired.id=replacement;changed=true}
+ }
+ return changed
+}
 function newShift(last){
  // Draw from the longest-waiting players first. The next 12 are all new,
- // and every three consecutive shifts cover the entire 34-person roster.
+ // and every three consecutive shifts cover the entire current roster.
  const previous=last?.cases?.map(c=>c.id)||[];
  const recent=last?.previous||[];
  const pool=shuffled(ids.filter(id=>!previous.includes(id)));
