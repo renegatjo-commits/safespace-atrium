@@ -528,3 +528,19 @@ dialog.scope{
  .guide-note div{grid-template-columns:1fr 1fr;font-size:.81rem}
  .legend-copy b{margin-left:0}
 }
+
+.pass .caption{font-size:5.25cqw;letter-spacing:.046em;gap:2.1cqw;white-space:nowrap;line-height:1.26}
+.pass .caption i{width:7.6cqw}
+.pass.guest .ministry{display:block;color:#734721;font-size:2.75cqw;letter-spacing:.115em}
+.pass.guest .caption{color:#653121}
+.pass.guest #fields dt:first-child{color:#814128;font-weight:600}
+@media(max-width:800px) and (orientation:portrait),(max-width:680px),(max-height:620px) and (orientation:landscape){
+ .pass.guest .pass-head{margin-top:4.7cqw}
+ .pass.guest .caption{font-size:4.95cqw;line-height:1.07}
+ .pass.guest .entries dd{font-size:max(3.55cqw,.79rem);line-height:1.07}
+ .pass.guest .entries dt{margin-top:1cqw}
+}
+.brush-glint{position:absolute;pointer-events:none;aspect-ratio:1;z-index:1;opacity:0;transform:translate(-50%,-50%);background:radial-gradient(circle,#fff 4%,#ffe8ffab 18%,#dfa0f04f 44%,transparent 71%);animation:brushshine 5s ease-in-out infinite}
+.brush-glint:before,.brush-glint:after{content:'';position:absolute;inset:0;background:#fff8e4;clip-path:polygon(50% 0,54% 44%,100% 50%,55% 54%,50% 100%,45% 54%,0 50%,45% 44%)}
+.brush-glint:after{transform:rotate(45deg) scale(.43)}
+@keyframes brushshine{0%,15%,45%,100%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(10deg)}26%{opacity:1;transform:translate(-50%,-50%) scale(1.46) rotate(66deg)}38%{opacity:.55;transform:translate(-50%,-50%) scale(.72) rotate(98deg)}}

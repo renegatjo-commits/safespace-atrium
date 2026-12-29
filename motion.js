@@ -17,6 +17,7 @@ const Film=(()=>{
  // Each sheet has a standing, an anticipation, and an action drawing.
  // Delay, transition, hold, release (ms), torso angle and vertical shift.
  const acting={
+  Aurora:[0,0,0,0,0,0,'На броши художницы вспыхивает аметист'],
   James:[2110,180,1180,147,-.73,.4,'Поправляет очки'],
   Noah:[2780,175,1890,229,.48,-.4,'Хмурится и изучает вас'],
   Anthony:[3680,133,845,110,-1,-1.2,'Закатывает глаза'],
@@ -52,6 +53,24 @@ const Film=(()=>{
   Georgie:[3690,180,1450,190,.33,-.25,'Чуть заметно улыбается']
  };
  function rehearsal(id,face,preview=false){
+  if(id==='Aurora'){
+   // An independent glint travels along the silver paintbrushes. The painting stays still.
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return ()=>{};
+   const host=face.parentElement,star=document.createElement('span');
+   star.className='brush-glint';star.setAttribute('aria-hidden','true');
+   host.append(star);
+   const pin=()=>{
+    const size=Math.min(face.clientWidth,face.clientHeight);
+    star.style.left=(face.offsetLeft+face.offsetWidth*.5+size*.142)+'px';
+    star.style.top=(face.offsetTop+face.offsetHeight-size*.356)+'px';
+    star.style.width=Math.max(9,size*.055)+'px';
+   };
+   pin();
+   const watcher=typeof ResizeObserver==='function'?new ResizeObserver(pin):null;
+   watcher?.observe(face);
+   face.addEventListener('load',pin);window.addEventListener('resize',pin);
+   return ()=>{watcher?.disconnect();face.removeEventListener('load',pin);window.removeEventListener('resize',pin);star.remove()}
+  }
   const [delay,inTime,hold,outTime,angle,lift,title,sound]=acting[id];
   const frames=id==='Simona'?[id,id+'Mid',id+'Watch']:[id,id+'Turn',id+'React'];
   const shots=frames.map(picture);

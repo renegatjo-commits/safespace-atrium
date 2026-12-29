@@ -69,6 +69,13 @@ function migrateRoster(s){
   const replacement=ids.find(id=>!s.cases.some(c=>c.id===id)&&!s.previous?.includes(id));
   if(replacement){retired.id=replacement;changed=true}
  }
+ // Keep old mismatch and question indices. Swap only a previously correct slot.
+ for(const c of s.cases){
+  if(CAST[c.id]?.office&&Array.isArray(c.fields)&&!c.fields.includes(0)){
+   const k=c.fields.findIndex(v=>v!==c.mismatch);
+   if(k!==-1){c.fields[k]=0;c.fields.sort((a,b)=>a-b);changed=true}
+  }
+ }
  return changed
 }
 function newShift(last){
@@ -87,7 +94,7 @@ function newShift(last){
  const paper=shuffled([true,false,true]);
  const cases=queue.map((id,i)=>{
   const kind=kinds[i];
-  const fields=shuffled([0,1,2,3,4]).slice(0,3).sort((a,b)=>a-b);
+  const fields=(CAST[id].office?[0,...shuffled([1,2,3,4]).slice(0,2)]:shuffled([0,1,2,3,4]).slice(0,3)).sort((a,b)=>a-b);
   const mismatch=(kind==='stale'||kind==='double'&&paper.pop()||kind==='curse'&&rand(2))?fields[rand(3)]:-1;
   // With any three distinct questions only two doubles and one nervous
   // visitor can have exactly one wrong answer. Three phials always suffice.
@@ -192,7 +199,7 @@ function letters(s){
    subject='Лишняя поездка в бюро';body=RETURN_MAIL[c.id]
   }else if(c.kind==='stale'&&choice==='allow'){
    from='Бюро пропусков';subject='Пропуск требует обновления';
-   body='По устаревшему пропуску № '+c.serial+' прошли через вашу арку. Владелец застрял у служебного лифта, пока мы меняли запись в графе «'+person.facts[c.mismatch].label+'». В следующий раз направьте посетителя к нам сразу.'
+   body='По устаревшему пропуску № '+c.serial+' прошли через вашу арку. Владелец застрял у лифта, пока мы меняли запись в графе «'+person.facts[c.mismatch].label+'». В следующий раз направьте посетителя к нам сразу.'
   }else if(c.mask){
    from='Дежурный аврор';
    subject=choice==='heal'?'Побег из приёмной':'Проникновение в Министерство';

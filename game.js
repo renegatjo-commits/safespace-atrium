@@ -1,5 +1,5 @@
 'use strict';
-const assets=Object.fromEntries([...ids,...ids.filter(x=>x!=='Simona').flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+k+'.webp']));
+const assets=Object.fromEntries([...ids,...ids.filter(x=>x!=='Simona'&&x!=='Aurora').flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+k+'.webp']));
 const glyphs={
  people:'M4 20a8 7 0 0116 0zM12 3a4 4 0 100 8 4 4 0 000-8zM3 3v18h18V3Z',
  renew:'M16 3H4Q2 3 2 5V19Q2 21 4 21H18Q20 21 20 19V12M6 8H11M6 12H8M10 17L11 13L20 4L23 7L14 16Z',
@@ -158,6 +158,9 @@ async function showVisitor(i=scene.at){
  $('actor').classList.remove('depart','redirect');
  $('serial').textContent='№ '+c.serial;
  $('name').textContent=who.name;
+ $('office').textContent=who.office||'Министерство магии';
+ $('passKind').textContent=who.office?'Разовый пропуск':'Служебный пропуск';
+ $('pass').classList.toggle('guest',!!who.office);
  $('fields').innerHTML=c.fields.map(k=>{const val=printFact(c,k);return '<dt>'+who.facts[k].label+'</dt><dd class="'+(val.length>30?'longer':val.length>22?'long':'')+'">'+val+'</dd>'}).join('');
  $('pass').classList.remove('sendBack');$('stamp').textContent='';$('actor').classList.remove('reveal');$('spell').classList.remove('cast');
  if(c.tested)sayTest(c);
@@ -216,7 +219,7 @@ function interview(keep=false){
  const c=now(),v=visitor();
  if(!keep)foley('paper');
  let list=v.facts.map((f,i)=>askButton(c,i,true)).join('');
- panel('questions',title(v.name,'Вопросы · '+c.asked.length+' из 3')+
+ panel('questions',title(v.name,(v.office?v.office+' · ':'')+'Вопросы · '+c.asked.length+' из 3')+
  adviceLine(c)+'<div class="choice-list">'+list+'</div>'+
  actions(btn('close','К арке','secondary'),btn('dossier','К досье',nextTool(c)?'secondary':'primary'),nextTool(c)||''),false,keep)
 }
@@ -225,7 +228,7 @@ function dossier(keep=false){
  const c=now(),v=visitor();
  const rows=v.facts.map((f,k)=>'<tr><th scope="row">'+f.label+'</th><td data-caption="Досье">'+f.truth+'</td><td data-caption="Пропуск">'+(c.fields.includes(k)?printFact(c,k):'<span class="empty">—</span>')+'</td><td data-caption="'+(c.asked.includes(k)?'Ответ · ':'')+'">'+askButton(c,k,false)+'</td></tr>').join('');
  const last=c.asked.at(-1),spoken=keep&&last!==undefined;
- panel('dossier','<div class="dialog-head">'+img('book','')+'<div>'+title(v.name,'Личное дело · № '+c.serial)+'</div></div>'+
+ panel('dossier','<div class="dialog-head">'+img('book','')+'<div>'+title(v.name,(v.office?'Разовый пропуск · '+v.office:'Личное дело')+' · № '+c.serial)+'</div></div>'+
  '<div class="notice'+(spoken?' said':'')+'" role="status">'+(spoken?v.facts[last].question+' '+answered(c,last):'Сравните три записи из пропуска с досье. Прочерк означает, что графы в пропуске нет.')+'</div>'+
  '<table class="dossier-table"><thead><tr><th>Сведения</th><th>Досье</th><th>Пропуск</th><th>Вопросы · '+c.asked.length+'/3</th></tr></thead><tbody>'+rows+'</tbody></table>'+
  adviceLine(c)+
@@ -243,7 +246,7 @@ function help(){
  panel('help',title('Инструкция дежурного','Атриум Министерства')+
  '<div class="rules"><p>За смену к арке подойдут 12 разных посетителей. В следующую смену придут другие. Спешить не нужно. Разбор решений и совиная почта появятся в конце смены.</p>'+
  '<div class="rule">'+img('lookingglass','mini-mirror')+'<p><b>Восемь зарядов на 12 посетителей.</b> Первый вызов зеркала для каждого человека стоит один заряд. Пока человек у арки, возвращайтесь к осмотру бесплатно. Ведите зеркало мышью, пальцем или стрелками. Сверяйте признаки с памяткой. При проклятии зовите Януса Тики. Бытовые чары безопасны.</p></div>'+
- '<div class="rule">'+img('book','')+'<p><b>Откройте досье.</b> Сравните с ним три записи на пропуске. Из-за устаревшей записи человека придётся направить в бюро, но сначала убедитесь, что перед вами владелец.</p></div>'+
+ '<div class="rule">'+img('book','')+'<p><b>Откройте досье.</b> У сотрудников служебный пропуск. У гостей на разовом пропуске указаны отдел и цель визита. Сверьте с досье все три записи на пропуске, включая цель визита у гостей. Из-за устаревшей записи человека придётся направить в бюро, но сначала убедитесь, что перед вами владелец.</p></div>'+
  '<div class="rule">'+img('ink','')+'<p><b>Задайте до трёх вопросов.</b> Игра отметит расхождения с досье. Три точных ответа подтверждают личность. Две ошибки выдают двойника. Если в ответ слышно только змеиное шипение, сразу зовите авроров.</p></div>'+
  '<div class="rule">'+img('antidote','')+'<p><b>Берегите три флакона.</b> Один неверный ответ из трёх может означать оговорку, подмену или проклятие. Антидот проверяет только личность. Лиловая капля выдаст Оборотное зелье. Даже верные ответы не исключают проклятие.</p></div>'+
  '<div class="policies"><div><b>Вызвать целителя</b> — в зеркале виден признак проклятия. Лечение важнее исправления пропуска.</div><div><b>Вызвать авроров</b> — посетитель выдаёт себя за другого.</div><div><b>Отправить актуализировать пропуск</b> — владелец настоящий, проклятий нет, но запись расходится с досье.</div><div><b>Пропустить</b> — личность подтверждена, пропуск в порядке, проклятий нет.</div></div></div>'+
@@ -347,7 +350,7 @@ function healerPortrait(){
 }
 function portrait(id){
  const v=CAST[id];foley('paper');
- panel('portrait',title(v.name,'Архив Министерства')+img(v.id,'portrait')+'<p>'+v.facts[0].truth+'</p><p class="gesture">'+Film.gesture(id)+'</p>'+actions(btn('gallery','Все портреты','secondary'),btn('portrait-'+ids[(ids.indexOf(id)+1)%ids.length],'Дальше')))
+ panel('portrait',title(v.name,v.office?'Разовый пропуск · '+v.office:'Архив Министерства')+img(v.id,'portrait')+'<p>'+v.facts[0].truth+'</p><p class="gesture">'+Film.gesture(id)+'</p>'+actions(btn('gallery','Все портреты','secondary'),btn('portrait-'+ids[(ids.indexOf(id)+1)%ids.length],'Дальше')))
  Film.preview(id)
 }
 function replay(){

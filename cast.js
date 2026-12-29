@@ -67,7 +67,21 @@ const DIRECTORY={
   "05.11.1956"
  ]
 };
+// Story prompts are part of the visit, not biographical facts from the forum.
+const APPOINTMENTS={
+ "Aurora": [
+  "Аврорат",
+  "Заявить о краже автопортрета",
+  "Заявить о краже миниатюры"
+ ],
+ "Dalia": [
+  "Визенгамот",
+  "Посетить открытое заседание",
+  "Выступить свидетелем"
+ ]
+};
 const QUESTIONS={
+ purpose:['Цель визита','С какой целью вы пришли?'],
  job:['Служба','Где вы работаете?'],
  wand:['Палочка','Из чего сделана ваша палочка?'],
  fear:['Боггарт','Во что превращается ваш боггарт?'],
@@ -82,7 +96,12 @@ function register(id,hello,details){
  const facts=details.map(([tag,truth,fake,question])=>({
    label:QUESTIONS[tag]?.[0]||tag,question:question||QUESTIONS[tag][1],truth,fake
  }))
- CAST[id]={id,name,url,hello,facts}
+ const booking=APPOINTMENTS[id];
+ if(booking){
+  const [office,purpose,alternate]=booking;
+  facts[0]={label:QUESTIONS.purpose[0],question:QUESTIONS.purpose[1],truth:purpose,fake:alternate};
+  CAST[id]={id,name,url,hello,facts,office};
+ }else CAST[id]={id,name,url,hello,facts}
 }
 function school(id,fake){return ['house',DIRECTORY[id][2],fake]}
 function birth(id,fake){return ['dob',DIRECTORY[id][3],fake]}
@@ -143,7 +162,7 @@ register('Ellen','Ох, с этими тенями здесь вечно пут�
  birth('Ellen','01.02.1954')
 ])
 register('Dalia','Скажите, на заседание уже пускают?',[
- ['job','Стажёр Визенгамота','Секретарь Визенгамота'],
+ ['purpose'],
  ['wand','Каштан, волос единорога','Каштан, волос вейлы'],
  ['fear','Дементоры','Оборотни'],
  ['animal','Египетская мау','Сиамская кошка'],
@@ -164,3 +183,12 @@ register('Georgie','Добрый день. Вы что-то заметили?',[
  ['Длина палочки','Девять дюймов','Десять дюймов','Какой длины ваша палочка?']
 ])
 
+
+DIRECTORY.Aurora=['Аврора Мальсибер','https://safespace.rusff.me/viewtopic.php?id=1058','Слизерин','03.02.1958'];
+register('Aurora','Мой автопортрет мог бы уйти сам. Но вместе с рамой?',[ 
+ ['purpose'],
+ ['Занятие','Художница','Скульптор','Чем вы занимаетесь?'],
+ school('Aurora','Когтевран'),
+ birth('Aurora','03.12.1958'),
+ ['Год выпуска','1976','1977','В каком году вы окончили Хогвартс?']
+])
