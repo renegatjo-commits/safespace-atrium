@@ -1,5 +1,10 @@
 // Each record links to the original Safe Space profile. False answers are game clues.
 const DIRECTORY={
+ "Alexandrite": [
+  "Александрит Эйвери",
+  "https://safespace.rusff.me/viewtopic.php?id=267",
+  "Пуффендуй"
+ ],
  "Georgie": [
   "Джорджи Калпепер",
   "https://safespace.rusff.me/viewtopic.php?id=107#p108270",
@@ -69,6 +74,11 @@ const DIRECTORY={
 };
 // Story prompts are part of the visit, not biographical facts from the forum.
 const APPOINTMENTS={
+ "Alexandrite": [
+  "Отдел магических игр и спорта",
+  "Согласовать матч в помощь сиротам",
+  "Учредить кубок фонда"
+ ],
  "Aurora": [
   "Аврорат",
   "Заявить о краже автопортрета",
@@ -191,4 +201,11 @@ register('Aurora','Мой автопортрет мог бы уйти сам. Н
  school('Aurora','Когтевран'),
  birth('Aurora','03.12.1958'),
  ['Год выпуска','1976','1977','В каком году вы окончили Хогвартс?']
+])
+register('Alexandrite','Вы любите квиддич? Я могу оставить вам два билета.',[
+ ['purpose'],
+ ['Занятие','Попечительница благотворительного фонда','Казначей благотворительного фонда','Какую должность вы занимаете в фонде?'],
+ school('Alexandrite','Когтевран'),
+ ['Год выпуска','1958','1959','В каком году вы окончили Хогвартс?'],
+ ['Статус крови','Чистокровная','Полукровка','Какой статус крови указан в вашем досье?']
 ])

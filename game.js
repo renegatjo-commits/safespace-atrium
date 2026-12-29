@@ -1,5 +1,5 @@
 'use strict';
-const assets=Object.fromEntries([...ids,...ids.filter(x=>x!=='Simona'&&x!=='Aurora').flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+k+'.webp']));
+const assets=Object.fromEntries([...ids,'AuroraPass','AlexandritePass',...ids.filter(x=>!['Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp']));
 const glyphs={
  people:'M4 20a8 7 0 0116 0zM12 3a4 4 0 100 8 4 4 0 000-8zM3 3v18h18V3Z',
  renew:'M16 3H4Q2 3 2 5V19Q2 21 4 21H18Q20 21 20 19V12M6 8H11M6 12H8M10 17L11 13L20 4L23 7L14 16Z',
@@ -136,7 +136,9 @@ function prepareVisitor(c){
  const images=['face','passportPhoto'].map(id=>{
   const image=new Image();
   image.id=id;image.alt=id==='face'?CAST[c.id].name:'';image.draggable=false;
-  image.src=assets[c.id];
+  const badge=assets[c.id+'Pass'];
+  if(badge&&id==='face')image.className='painted-guest';
+  image.src=id==='passportPhoto'&&badge?badge:assets[c.id];
   return image
  });
  const ready=Promise.all(images.map(async image=>{
@@ -322,7 +324,7 @@ function journal(){
 }
 
 function gallery(){
- foley('paper');panel('gallery',title('Посетители','Архив Министерства · '+ids.length+' досье')+'<p>Выберите портрет, чтобы увидеть анимацию ожидания.</p>'+
+ foley('paper');panel('gallery',title('Посетители','Архив Министерства · '+ids.length+' досье')+'<p>Выберите портрет, чтобы рассмотреть посетителя и узнать, зачем он пришёл.</p>'+
  actions(btn('healer','Янус Тики · Дежурный целитель','secondary'),btn('masks','Сцены разоблачения','secondary'))+
  '<div class="gallery">'+ids.map(id=>btn('portrait-'+id,img(id,'')+CAST[id].name,'')).join('')+'</div>'+actions(btn('close',gameOver?'К итогам':'К арке')),true)
 }
