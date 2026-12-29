@@ -17,6 +17,7 @@ const Film=(()=>{
  // Each sheet has a standing, an anticipation, and an action drawing.
  // Delay, transition, hold, release (ms), torso angle and vertical shift.
  const acting={
+  Arman:[0,0,0,0,0,0,"Моргает, косится в сторону и усмехается одним уголком губ"],
   Alexandrite:[0,0,0,0,0,0,'Камень в броши меняет цвет с изумрудного на лиловый'],
   Aurora:[0,0,0,0,0,0,'На броши художницы вспыхивает аметист'],
   James:[2110,180,1180,147,-.73,.4,'Поправляет очки'],
@@ -53,7 +54,34 @@ const Film=(()=>{
   Lavinia:[2410,183,1270,177,.45,-.94,'Смотрит вбок, подняв подбородок'],
   Georgie:[3690,180,1450,190,.33,-.25,'Чуть заметно улыбается']
  };
+ // Only the active portrait plays. The pass, mirror and cutscenes use the still.
+ function facialLoop(id,face){
+  const media=matchMedia('(prefers-reduced-motion: reduce)');
+  const still=assets[id],loop=assets[id+'Loop'];
+  let active=true,broken=false;
+  const refresh=()=>{
+   if(!active)return;
+   const source=media.matches||document.hidden||broken?still:loop;
+   if(face.getAttribute('src')!==source)face.src=source;
+  };
+  function recover(){
+   if(face.getAttribute('src')!==loop)return;
+   broken=true;refresh()
+  }
+  media.addEventListener?.('change',refresh);
+  document.addEventListener('visibilitychange',refresh);
+  face.addEventListener('error',recover);
+  refresh();
+  return ()=>{
+   active=false;
+   media.removeEventListener?.('change',refresh);
+   document.removeEventListener('visibilitychange',refresh);
+   face.removeEventListener('error',recover);
+   if(face.isConnected&&face.getAttribute('src')!==still)face.src=still;
+  }
+ }
  function rehearsal(id,face,preview=false){
+  if(assets[id+'Loop'])return facialLoop(id,face);
   if(id==='Aurora'||id==='Alexandrite'){
    const gem=id==='Alexandrite';
    // Anchor each light effect to its jewel in the painted square.

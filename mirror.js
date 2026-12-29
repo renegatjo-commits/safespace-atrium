@@ -14,6 +14,7 @@ const guide=[
 ];
 // Coordinates are fixed to the painted neutral portrait, not the viewport.
 const mirrorPoints={
+  "Arman":[[50.6,26.4],[50.9,40],[50.9,60.7],[70.7,71.8]],
   "Aurora":[[55.6,25.0],[55.3,36.4],[52.4,53.0],[64.2,64.4]],
   "Alexandrite":[[50.2,25.8],[50.3,38.2],[53.0,58.4],[66.5,70.2]],
   "Simona":[[50.7,26],[51.3,37.7],[52.3,55],[68,81]],
@@ -51,6 +52,7 @@ const mirrorPoints={
   "Millicent":[[49.3,28.3],[49.7,40.7],[49.7,61.7],[66.3,80.3]]
 };
 const pupilPair={
+  "Arman":[[44.8,26.4],[56.4,26.2]],
   "Aurora":[[51.4,24.9],[62.1,25.0]],
   "Alexandrite":[[44.4,25.8],[56.1,25.8]],
   "Simona":[[45.3,25.8],[56.5,25.8]],
