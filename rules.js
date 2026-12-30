@@ -79,12 +79,14 @@ function migrateRoster(s){
  return changed
 }
 function newShift(last){
- // Draw from the longest-waiting players first. The next 12 are all new,
- // and every three consecutive shifts cover the entire current roster.
+ // Prioritize anyone missing from the last three shifts before filling
+ // the remaining slots with visitors absent from the last two.
  const previous=last?.cases?.map(c=>c.id)||[];
  const recent=last?.previous||[];
+ const older=last?.older||[];
  const pool=shuffled(ids.filter(id=>!previous.includes(id)));
- const unseen=pool.filter(id=>!recent.includes(id));
+ const eligible=pool.filter(id=>!recent.includes(id));
+ const unseen=[...eligible.filter(id=>!older.includes(id)),...eligible.filter(id=>older.includes(id))];
  const rotation=pool.filter(id=>recent.includes(id));
  const queue=shuffled([...unseen,...rotation].slice(0,shiftSize));
  const kinds=shuffled(['slip','double','double','double','curse','curse','curse','stale','stale','clear','clear','clear']);
@@ -107,7 +109,7 @@ function newShift(last){
  });
  prepareTraces(cases);
  const previousMasks=last?.cases.filter(c=>c.mask).map(c=>c.mask)||[];
- return {cases,previous,previousMasks,maskEdition:3,at:0,phials:3,log:[],read:[]}
+ return {cases,previous,older:recent,previousMasks,maskEdition:3,at:0,phials:3,log:[],read:[]}
 }
 const expected=c=>c.kind==='curse'?'heal':c.kind==='double'?'aurors':c.kind==='stale'?'renew':'allow';
 const rightCount=s=>s.log.reduce((n,e,i)=>n+(expected(s.cases[i])===e.choice),0);

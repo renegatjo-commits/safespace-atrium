@@ -17,6 +17,7 @@ const Film=(()=>{
  // Each sheet has a standing, an anticipation, and an action drawing.
  // Delay, transition, hold, release (ms), torso angle and vertical shift.
  const acting={
+  Antonin:[0,0,0,0,0,0,'Сжимает губы, сводит брови и смотрит исподлобья'],
   Arman:[0,0,0,0,0,0,"Моргает, косится в сторону и усмехается одним уголком губ"],
   Alexandrite:[0,0,0,0,0,0,'Камень в броши меняет цвет с изумрудного на лиловый'],
   Aurora:[0,0,0,0,0,0,'На броши художницы вспыхивает аметист'],
