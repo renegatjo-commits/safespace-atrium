@@ -556,3 +556,13 @@ dialog.scope{
  .pass.guest .entries dd.longer{font-size:max(3.28cqw,.73rem)}
  .pass.guest .compare{margin-block:1cqw 5.4cqw;padding-block:2cqw}
 }
+
+/* Seven dossier rows, with room for the answers and controls. */
+@media(min-width:801px), (min-width:681px) and (orientation:landscape){
+ dialog.wide:has(.dossier-table){padding-block:24px;max-height:95dvh}
+ .dossier-table td,.dossier-table th{padding:6px 10px}
+ .dossier-table .ask{padding:4px 11px;min-height:34px}
+ dialog:has(.dossier-table) .dialog-head{margin-bottom:8px}
+ dialog:has(.dossier-table) .notice{margin:8px 0;min-height:40px}
+ .dossier-table~.dialog-buttons{margin-top:12px}
+}

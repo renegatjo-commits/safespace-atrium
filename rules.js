@@ -8,6 +8,7 @@ function shuffled(list){
  return a
 }
 const ids=Object.keys(CAST);
+const factIndices=id=>CAST[id].facts.map((_,index)=>index);
 const CURSES=['Проклятие подчинения','Проклятие спутанной речи','Проклятие забвения','Проклятие кровавых рун'];
 const wards=['Защитные чары на подкладке','Согревающие чары','Чары от дождя','Бытовые чары против складок'];
 const identities={
@@ -53,7 +54,7 @@ function upgradeMasks(s){
  if(s.maskEdition||s.cases.some(c=>c.mask==='Serpent'))return false;
  const next=s.cases.find((c,i)=>i>s.at&&i>=s.log.length&&c.kind==='double');
  if(!next)return false;
- next.mask='Serpent';next.lies=[0,1,2,3,4];
+ next.mask='Serpent';next.lies=factIndices(next.id);
  return true
 }
 // Retire a visitor in existing saves without changing a single decision or resource.
@@ -71,6 +72,17 @@ function migrateRoster(s){
  }
  // Keep old mismatch and question indices. Swap only a previously correct slot.
  for(const c of s.cases){
+  // In five-fact saves doubles knew at most two answers. Preserve the
+  // first five answers and let the two new questions expose the disguise.
+  if(c.kind==='double'&&CAST[c.id]&&Array.isArray(c.lies)){
+   const indices=factIndices(c.id);
+   if(c.mask==='Serpent'&&c.lies.length<indices.length){
+    c.lies=indices;changed=true
+   }else if(c.lies.length<indices.length-2){
+    const added=indices.slice(5).filter(i=>!c.lies.includes(i));
+    if(added.length){c.lies.push(...added);changed=true}
+   }
+  }
   if(CAST[c.id]?.office&&Array.isArray(c.fields)&&!c.fields.includes(0)){
    const k=c.fields.findIndex(v=>v!==c.mismatch);
    if(k!==-1){c.fields[k]=0;c.fields.sort((a,b)=>a-b);changed=true}
@@ -92,16 +104,20 @@ function newShift(last){
  const kinds=shuffled(['slip','double','double','double','curse','curse','curse','stale','stale','clear','clear','clear']);
  const intruders=drawMasks(last);
  const hexes=shuffled(CURSES);
- const liesCount=shuffled([3,3,4]);
+ // With seven facts these yield five, five and six lies. A serpent
+ // always hisses, regardless of which quota it draws.
+ const truthsLeft=shuffled([2,2,1]);
  const paper=shuffled([true,false,true]);
  const cases=queue.map((id,i)=>{
   const kind=kinds[i];
-  const fields=(CAST[id].office?[0,...shuffled([1,2,3,4]).slice(0,2)]:shuffled([0,1,2,3,4]).slice(0,3)).sort((a,b)=>a-b);
+  const indices=factIndices(id);
+  const fields=(CAST[id].office?[0,...shuffled(indices.slice(1)).slice(0,2)]:shuffled(indices).slice(0,3)).sort((a,b)=>a-b);
   const mismatch=(kind==='stale'||kind==='double'&&paper.pop()||kind==='curse'&&rand(2))?fields[rand(3)]:-1;
   // With any three distinct questions only two doubles and one nervous
   // visitor can have exactly one wrong answer. Three phials always suffice.
   const mask=kind==='double'?intruders.pop():null;
-  const lies=shuffled([0,1,2,3,4]).slice(0,mask==='Serpent'?5:kind==='double'?liesCount.pop():kind==='slip'||kind==='curse'?1:0);
+  const wrongCount=kind==='double'?indices.length-truthsLeft.pop():kind==='slip'||kind==='curse'?1:0;
+  const lies=mask==='Serpent'?indices:shuffled(indices).slice(0,wrongCount);
   if(!hexes.length)hexes.push(...shuffled(CURSES));
   const spell=kind==='curse'?hexes.pop():'';
   return {id,kind,fields,mismatch,lies,spell,serial:22000+i*500+rand(500),probes:[],

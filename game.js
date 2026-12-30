@@ -215,12 +215,16 @@ function askButton(c,k,detail){
  const seen=c.asked.includes(k);
  if(!detail&&seen)return checkedAnswer(c,k);
  const q=visitor().facts[k].question;
- return '<button class="'+(detail?'question':'ask')+(seen?' answered':'')+'" data-action="ask" data-key="'+k+'" '+(seen||c.asked.length>=3?'disabled':'')+' title="'+q+'">'+(detail?q:'Спросить')+(seen?checkedAnswer(c,k):'')+'</button>'
+ return '<button class="'+(detail?'question':'ask')+(seen?' answered':'')+'" data-action="ask" data-key="'+k+'" aria-label="'+q+'" '+(seen||c.asked.length>=3?'disabled':'')+' title="'+q+'">'+(detail?q:'Спросить')+(seen?checkedAnswer(c,k):'')+'</button>'
+}
+function fileOrder(v){
+ const rank=f=>f.label==='Образование'?1:f.label==='Дата рождения'?2:3;
+ return v.facts.map((_,i)=>i).sort((a,b)=>(a?rank(v.facts[a]):0)-(b?rank(v.facts[b]):0));
 }
 function interview(keep=false){
  const c=now(),v=visitor();
  if(!keep)foley('paper');
- let list=v.facts.map((f,i)=>askButton(c,i,true)).join('');
+ const list=fileOrder(v).map(i=>askButton(c,i,true)).join('');
  panel('questions',title(v.name,(v.office?v.office+' · ':'')+'Вопросы · '+c.asked.length+' из 3')+
  adviceLine(c)+'<div class="choice-list">'+list+'</div>'+
  actions(btn('close','К арке','secondary'),btn('dossier','К досье',nextTool(c)?'secondary':'primary'),nextTool(c)||''),false,keep)
@@ -228,14 +232,13 @@ function interview(keep=false){
 function dossier(keep=false){
  if(!keep)foley('paper');
  const c=now(),v=visitor();
- const rows=v.facts.map((f,k)=>'<tr><th scope="row">'+f.label+'</th><td data-caption="Досье">'+f.truth+'</td><td data-caption="Пропуск">'+(c.fields.includes(k)?printFact(c,k):'<span class="empty">—</span>')+'</td><td data-caption="'+(c.asked.includes(k)?'Ответ · ':'')+'">'+askButton(c,k,false)+'</td></tr>').join('');
+ const rows=fileOrder(v).map(k=>{const f=v.facts[k];return '<tr><th scope="row">'+f.label+'</th><td data-caption="Досье">'+f.truth+'</td><td data-caption="Пропуск">'+(c.fields.includes(k)?printFact(c,k):'<span class="empty">—</span>')+'</td><td data-caption="'+(c.asked.includes(k)?'Ответ · ':'')+'">'+askButton(c,k,false)+'</td></tr>'}).join('');
  const last=c.asked.at(-1),spoken=keep&&last!==undefined;
  panel('dossier','<div class="dialog-head">'+img('book','')+'<div>'+title(v.name,(v.office?'Разовый пропуск · '+v.office:'Личное дело')+' · № '+c.serial)+'</div></div>'+
- '<div class="notice'+(spoken?' said':'')+'" role="status">'+(spoken?v.facts[last].question+' '+answered(c,last):'Сравните три записи из пропуска с досье. Прочерк означает, что графы в пропуске нет.')+'</div>'+
+ '<div class="notice'+(spoken?' said':'')+'" role="status">'+(spoken?v.facts[last].question+' '+answered(c,last):'Сверьте три записи на пропуске. Можно задать до трёх вопросов по любым из семи строк.')+'</div>'+
  '<table class="dossier-table"><thead><tr><th>Сведения</th><th>Досье</th><th>Пропуск</th><th>Вопросы · '+c.asked.length+'/3</th></tr></thead><tbody>'+rows+'</tbody></table>'+
  adviceLine(c)+
- actions(btn('questions','К вопросам','secondary'),mirrorButton(c,'secondary'),clues(c).key==='test'?btn('antidote','Проверить облик'):'',btn('close','К арке',clues(c).key==='test'?'secondary':'primary'))+
- '<a class="source" href="'+v.url+'" target="_blank" rel="noopener noreferrer">Анкета на Safe Space</a>',true,keep)
+ actions(btn('questions','К вопросам','secondary'),mirrorButton(c,'secondary'),clues(c).key==='test'?btn('antidote','Проверить облик'):'',btn('close','К арке',clues(c).key==='test'?'secondary':'primary')),true,keep)
 }
 function question(k){
  const c=now();
@@ -248,7 +251,7 @@ function help(){
  panel('help',title('Инструкция дежурного','Атриум Министерства')+
  '<div class="rules"><p>За смену к арке подойдут 12 разных посетителей. В следующую смену придут другие. Спешить не нужно. Разбор решений и совиная почта появятся в конце смены.</p>'+
  '<div class="rule">'+img('lookingglass','mini-mirror')+'<p><b>Восемь зарядов на 12 посетителей.</b> Первый вызов зеркала для каждого человека стоит один заряд. Пока человек у арки, возвращайтесь к осмотру бесплатно. Ведите зеркало мышью, пальцем или стрелками. Сверяйте признаки с памяткой. При проклятии зовите Януса Тики. Бытовые чары безопасны.</p></div>'+
- '<div class="rule">'+img('book','')+'<p><b>Откройте досье.</b> У сотрудников служебный пропуск. У гостей на разовом пропуске указаны отдел и цель визита. Сверьте с досье все три записи на пропуске, включая цель визита у гостей. Из-за устаревшей записи человека придётся направить в бюро, но сначала убедитесь, что перед вами владелец.</p></div>'+
+ '<div class="rule">'+img('book','')+'<p><b>Откройте досье.</b> В каждом досье семь записей. У сотрудников служебный пропуск. У гостей на разовом пропуске указаны отдел и цель визита. Сверьте с досье все три записи на пропуске, включая цель визита у гостей. Из-за устаревшей записи человека придётся направить в бюро, но сначала убедитесь, что перед вами владелец.</p></div>'+
  '<div class="rule">'+img('ink','')+'<p><b>Задайте до трёх вопросов.</b> Игра отметит расхождения с досье. Три точных ответа подтверждают личность. Две ошибки выдают двойника. Если в ответ слышно только змеиное шипение, сразу зовите авроров.</p></div>'+
  '<div class="rule">'+img('antidote','')+'<p><b>Берегите три флакона.</b> Один неверный ответ из трёх может означать оговорку, подмену или проклятие. Антидот проверяет только личность. Лиловая капля выдаст Оборотное зелье. Даже верные ответы не исключают проклятие.</p></div>'+
  '<div class="policies"><div><b>Вызвать целителя</b> — в зеркале виден признак проклятия. Лечение важнее исправления пропуска.</div><div><b>Вызвать авроров</b> — посетитель выдаёт себя за другого.</div><div><b>Отправить актуализировать пропуск</b> — владелец настоящий, проклятий нет, но запись расходится с досье.</div><div><b>Пропустить</b> — личность подтверждена, пропуск в порядке, проклятий нет.</div></div></div>'+
