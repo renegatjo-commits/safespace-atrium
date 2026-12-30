@@ -1,5 +1,5 @@
 'use strict';
-const assets=Object.fromEntries([...ids,'ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(k==='AlexandriteLoop'?'?v=avery13':'')]));
+const assets=Object.fromEntries([...ids,'ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(k==='AlexandriteLoop'?'?v=avery13':'')]));
 const glyphs={
  people:'M4 20a8 7 0 0116 0zM12 3a4 4 0 100 8 4 4 0 000-8zM3 3v18h18V3Z',
  renew:'M16 3H4Q2 3 2 5V19Q2 21 4 21H18Q20 21 20 19V12M6 8H11M6 12H8M10 17L11 13L20 4L23 7L14 16Z',
@@ -219,6 +219,16 @@ function speechSlip(c,k){
 }
 // Inflect the known spoken forms without guessing unknown or future answers.
 const spokenForms=new Map([
+ ['Определить вид чар по ожогу',['Меня попросили определить по ожогу, какие чары применили','Меня попросили определить по ожога, какие чары применили']],
+ ['Передать заключение о ране',['Мне нужно передать аврорам заключение о ране']],
+ ['Св. Мунго, отделение недугов от заклятий',['В Мунго, в отделении недугов от заклятий','В Мунго, в отделение недугов от заклятий']],
+ ['Св. Мунго, отделение отравлений',['В Мунго, в отделении отравлений']],
+ ['Кизил, волос вейлы, 13 дюймов',['Кизил и волос вейлы. Тринадцать дюймов','Кизил и волос вейлы. Тринадцать дюйма']],
+ ['Кизил, волос вейлы, 11 дюймов',['Кизил и волос вейлы. Одиннадцать дюймов']],
+ ['Медленно наступающая темнота',['В темноту. Она медленно надвигается на меня','В темноту. Она медленно надвигаются на меня']],
+ ['Внезапная вспышка света',['Во внезапную вспышку света']],
+ ['Флейта',['Я играю на флейте','Я играю на флейту']],
+ ['Скрипка',['На скрипке']],
  ['Сообщить о привороте в кафе',['Я пришла сообщить о привороте в кафе','Я пришла сообщить о привороту в кафе']],
  ['Вызвать бригаду в чайную',['Мне нужно вызвать бригаду в чайную']],
  ['Кафе мадам Паддифут',['Я работаю официанткой в кафе мадам Паддифут','Я работаю официантку в кафе мадам Паддифут']],
