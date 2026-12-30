@@ -1,5 +1,5 @@
 'use strict';
-const assets=Object.fromEntries([...ids,'ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(k==='AlexandriteLoop'?'?v=avery13':'')]));
+const assets=Object.fromEntries([...ids,'ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(k==='AlexandriteLoop'?'?v=avery13':'')]));
 const glyphs={
  people:'M4 20a8 7 0 0116 0zM12 3a4 4 0 100 8 4 4 0 000-8zM3 3v18h18V3Z',
  renew:'M16 3H4Q2 3 2 5V19Q2 21 4 21H18Q20 21 20 19V12M6 8H11M6 12H8M10 17L11 13L20 4L23 7L14 16Z',
@@ -219,6 +219,16 @@ function speechSlip(c,k){
 }
 // Inflect the known spoken forms without guessing unknown or future answers.
 const spokenForms=new Map([
+ ['Сообщить о привороте в кафе',['Я пришла сообщить о привороте в кафе','Я пришла сообщить о привороту в кафе']],
+ ['Вызвать бригаду в чайную',['Мне нужно вызвать бригаду в чайную']],
+ ['Кафе мадам Паддифут',['Я работаю официанткой в кафе мадам Паддифут','Я работаю официантку в кафе мадам Паддифут']],
+ ['Кондитерская «Сладкое королевство»',['Я работаю в кондитерской «Сладкое королевство»']],
+ ['Граб, волос единорога, 10 дюймов',['Граб и волос единорога. Десять дюймов','Граб и волос единорога. Десять дюйма']],
+ ['Граб, волос единорога, 12 дюймов',['Граб и волос единорога. Двенадцать дюймов']],
+ ['Подруги, смеющиеся надо мной',['В моих подруг. Они смеются надо мной','В моих подруг. Они смеётся надо мной']],
+ ['Подруги, которые меня не узнают',['В моих подруг. Они меня не узнают']],
+ ['Кожа, смазка для мётел, чай «Эрл Грей», пряное печенье',['Кожей, смазкой для мётел, чаем «Эрл Грей» и пряным печеньем','Кожей, смазкой для мётел, чаем «Эрл Грей» и пряном печеньем']],
+ ['Кожа, смазка для мётел, чай «Эрл Грей», яблочный пирог',['Кожей, смазкой для мётел, чаем «Эрл Грей» и яблочным пирогом']],
  ['Сверить клеймо на табакерке',['Хочу сверить клеймо на табакерке','Хочу сверить клеймо на табакерки']],
  ['Проверить подпись на гравюре',['Хочу проверить подпись на гравюре']],
  ['Ученица оценщика антиквариата',['Я учусь у оценщика магического антиквариата','Я учусь у оценщика магического антиквариату']],
