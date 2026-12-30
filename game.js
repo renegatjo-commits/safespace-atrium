@@ -1,5 +1,5 @@
 'use strict';
-const assets=Object.fromEntries([...ids,'ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','HelbertLoop','HestiaLoop','GramLoop','GiselleLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Helbert','Hestia','Gram','Giselle','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(k==='AlexandriteLoop'?'?v=avery13':'')]));
+const assets=Object.fromEntries([...ids,'ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','HelbertLoop','HestiaLoop','GramLoop','GiselleLoop','JosephineLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Helbert','Hestia','Gram','Giselle','Josephine','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(k==='AlexandriteLoop'?'?v=avery13':'')]));
 const glyphs={
  people:'M4 20a8 7 0 0116 0zM12 3a4 4 0 100 8 4 4 0 000-8zM3 3v18h18V3Z',
  renew:'M16 3H4Q2 3 2 5V19Q2 21 4 21H18Q20 21 20 19V12M6 8H11M6 12H8M10 17L11 13L20 4L23 7L14 16Z',
@@ -219,6 +219,16 @@ function speechSlip(c,k){
 }
 // Inflect the known spoken forms without guessing unknown or future answers.
 const spokenForms=new Map([
+ ["Уточнить дату ЖАБА по чарам",["Я хотела уточнить дату ЖАБА по чарам","Я хотела уточнить дату ЖАБА по чарах"]],
+ ["Получить дубликат диплома СОВ",["Мне нужен дубликат диплома СОВ"]],
+ ["Ясень, волос вейлы, 11 дюймов",["Ясень, внутри волос вейлы. Одиннадцать дюймов","Ясень, внутри волос вейлы. Одиннадцать дюйма"]],
+ ["Ясень, волос единорога, 11 дюймов",["Ясень, внутри волос единорога. Одиннадцать дюймов"]],
+ ["Серебристо-белая волчица",["У меня серебристо-белая волчица","У меня серебристо-белый волчица"]],
+ ["Серебристо-белая лисица",["У меня серебристо-белая лисица"]],
+ ["Нефтида Эйвери",["Нефтида Эйвери. Я зову её Нефти, когда мы одни","Нефтида Эйвери. Я зову ей Нефти, когда мы одни"]],
+ ["Луцилла Руквуд",["Луцилла Руквуд"]],
+ ["Седьмой курс",["Уже на седьмом курсе","Уже на седьмом курса"]],
+ ["Шестой курс",["На шестом курсе"]],
  ['Опознать поддельный антидот',['Меня пригласили на опознание поддельного антидота','Меня пригласили на опознании поддельного антидота']],
  ['Проверить пломбы на флаконах',['Мне нужно проверить пломбы на флаконах']],
  ['Ива, волос вейлы, 10 дюймов',['Ива с волосом вейлы. Десять дюймов','Ива с волосом вейле. Десять дюймов']],
