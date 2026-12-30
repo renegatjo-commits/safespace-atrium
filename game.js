@@ -1,5 +1,6 @@
 'use strict';
-const assets=Object.fromEntries([...ids,...healerIds.map(healerArt),...healerIds.filter(id=>HEALERS[id].partner).flatMap(id=>['Near'+id,'Kiss'+id]),'ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','HelbertLoop','HestiaLoop','GramLoop','GiselleLoop','JosephineLoop','HippolytusLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Helbert','Hestia','Gram','Giselle','Josephine','Hippolytus','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(k==='AlexandriteLoop'?'?v=avery13':k.endsWith('Lucilla')?'?v=healers2':'')]));
+const assets=Object.fromEntries([...ids.filter(id=>!HEALERS[id]),...healerIds.map(healerArt),...healerIds.filter(id=>HEALERS[id].partner).flatMap(id=>['Near'+id,'Kiss'+id]),'RoseLoop','LucillaLoop','JanusLoop','ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','HelbertLoop','HestiaLoop','GramLoop','GiselleLoop','JosephineLoop','HippolytusLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Rose','Lucilla','Janus','Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Helbert','Hestia','Gram','Giselle','Josephine','Hippolytus','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(k==='AlexandriteLoop'?'?v=avery13':['NearLucilla','KissLucilla','NearRose','KissRose'].includes(k)?'?v=likeness1':k==='Lucilla'?'?v=healers2':'')]));
+assets.Janus=assets.Doctor;
 const glyphs={
  people:'M4 20a8 7 0 0116 0zM12 3a4 4 0 100 8 4 4 0 000-8zM3 3v18h18V3Z',
  renew:'M16 3H4Q2 3 2 5V19Q2 21 4 21H18Q20 21 20 19V12M6 8H11M6 12H8M10 17L11 13L20 4L23 7L14 16Z',
@@ -223,6 +224,25 @@ function speechSlip(c,k){
 }
 // Inflect the known spoken forms without guessing unknown or future answers.
 const spokenForms=new Map([
+ ["Передать отчёт о рикошете чар",["Меня попросили передать отчёт о рикошете чар","Меня попросили передать отчёт о рикошета чар"]],
+ ["Уточнить число пострадавших",["Мне нужно уточнить число пострадавших"]],
+ ["Колдомедик-стажёр в Мунго",["Я работаю колдомедиком-стажёром в Мунго","Я работаю колдомедиком-стажёра в Мунго"]],
+ ["Помощница зельевара в Мунго",["Я помогаю зельевару в Мунго"]],
+ ["Бумажная роза",["Розу. Он складывал её из бумаги","Розу. Он складывал её из бумаге"]],
+ ["Бумажная лилия",["Лилию из бумаги"]],
+ ["Заячья долина",["Папа говорил, что это заячья долина","Папа говорил, что это заячий долина"]],
+ ["Лисья долина",["Папа говорил, что это лисья долина"]],
+ ["Передать пробу яда из кубка",["Я принесла пробу яда из кубка","Я принесла пробу яда из кубке"]],
+ ["Опознать отравленное вино",["Меня вызвали опознать отравленное вино"]],
+ ["Мунго, отравления растениями и зельями",["В отделении отравлений растениями и зельями","В отделении отравлений растениями и зельям"]],
+ ["Передать заключение о побочном действии чар",["Я принёс заключение о побочном действии чар","Я принёс заключение о побочном действия чар"]],
+ ["Подать заявку на испытание чар",["Подаю заявку на испытание чар"]],
+ ["Магическая простуда",["Я подхватил магическую простуду","Я подхватил магической простуду"]],
+ ["Драконья оспа",["Я заболел драконьей оспой"]],
+ ["Две недели",["Ровно две недели","Ровно две неделя"]],
+ ["Три недели",["Ровно три недели"]],
+ ["Школьная целительница",["Я решил стать колдомедиком благодаря школьной целительнице","Я решил стать колдомедиком благодаря школьной целительницы"]],
+ ["Преподаватель зелий",["Мой преподаватель зелий"]],
  ["Сообщить о взрыве котла на кухне",["Я пришёл сообщить о взрыве котла на кухне","Я пришёл сообщить о взрыве котла на кухни"]],
  ["Вызвать бригаду на кухню Мунго",["Мне нужно вызвать бригаду на кухню Мунго"]],
  ["Повар в больнице Святого Мунго",["Работаю поваром в больнице Святого Мунго","Работаю поваром в больницы Святого Мунго"]],
@@ -508,7 +528,7 @@ function help(){
  '<div class="rule">'+img('book','')+'<p><b>Откройте досье.</b> В каждом досье семь записей. У сотрудников служебный пропуск. У гостей на разовом пропуске указаны отдел и цель визита. Сверьте с досье все три записи на пропуске, включая цель визита у гостей. Из-за устаревшей записи человека придётся направить в бюро, но сначала убедитесь, что перед вами владелец.</p></div>'+
  '<div class="rule">'+img('ink','')+'<p><b>Задайте до трёх вопросов.</b> Игра отметит расхождения с досье. Три точных ответа подтверждают личность. Две ошибки выдают двойника. Если в ответ слышно только змеиное шипение, сразу зовите авроров.</p></div>'+
  '<div class="rule">'+img('antidote','')+'<p><b>Берегите три флакона.</b> Один неверный ответ из трёх может означать оговорку, подмену или проклятие. Антидот проверяет только личность. Лиловая капля выдаст Оборотное зелье. Даже верные ответы не исключают проклятие.</p></div>'+
- '<div class="policies"><div><b>Вызвать целителя</b> — в зеркале виден признак проклятия. Лечение важнее исправления пропуска. В течение всей смены дежурит один целитель. Сегодня это '+HEALERS[scene.healer].name+'.</div><div><b>Вызвать авроров</b> — посетитель выдаёт себя за другого.</div><div><b>Отправить актуализировать пропуск</b> — владелец настоящий, проклятий нет, но запись расходится с досье.</div><div><b>Пропустить</b> — личность подтверждена, пропуск в порядке, проклятий нет.</div></div></div>'+
+ '<div class="policies"><div><b>Вызвать целителя</b> — в зеркале виден признак проклятия. Лечение важнее исправления пропуска. За смену отвечает один целитель. Некоторые его коллеги могут прийти к арке как посетители. Сегодня дежурит '+HEALERS[scene.healer].name+'.</div><div><b>Вызвать авроров</b> — посетитель выдаёт себя за другого.</div><div><b>Отправить актуализировать пропуск</b> — владелец настоящий, проклятий нет, но запись расходится с досье.</div><div><b>Пропустить</b> — личность подтверждена, пропуск в порядке, проклятий нет.</div></div></div>'+
  actions(btn('gallery','Портреты','secondary'),btn('close','К проверке')))
 }
 function playChoice(c,choice,done){
@@ -580,7 +600,7 @@ function journal(){
  actions(btn('gallery','Портреты','secondary'),btn('close','К арке'))+actions(btn('restart','Новая смена','secondary')))
 }
 
-const visitors=ids.filter(id=>!healerIds.includes(id));
+const visitors=ids.filter(id=>!HEALERS[id]).concat(healerIds.filter(id=>HEALERS[id].offDutyGuest));
 function gallery(){
  foley('paper');panel('gallery',title('Посетители','Архив Министерства · '+visitors.length+' досье')+
  '<p>Выберите портрет, чтобы узнать цель визита.</p>'+actions(btn('healers','Целители Мунго · '+healerIds.length,'secondary'))+
@@ -590,7 +610,7 @@ function staff(){
  foley('paper');
  const roster=[scene.healer,...healerIds.filter(k=>k!==scene.healer)];
  panel('staff',title('Целители Мунго','Больница Святого Мунго')+
- '<p class="schedule">На всю смену назначают одного целителя. Выберите портрет, чтобы посмотреть сцену лечения.</p>'+
+ '<p class="schedule">На смену назначают одного целителя. У некоторых целителей есть и разовый пропуск. Выберите портрет, чтобы посмотреть лечение или визит к арке.</p>'+
  '<div class="gallery ward">'+roster.map(id=>{
    const {name,partner}=HEALERS[id];
    const sub=partner?'Пациент · '+CAST[partner].name.split(' ')[0]:'Лечение';
@@ -604,21 +624,17 @@ function healerPortrait(id,personal=true){
  panel('healer',title(medic.name,'Святой Мунго · '+(pair?'Парная сцена':'Снятие проклятия'))+
   '<canvas id="healerPreview" width="1180" height="760" role="img" aria-label="'+medic.name+' снимает проклятие. Пациент — '+patient+'.'+(pair?' После лечения они целуются.':'')+'"></canvas>'+
   actions(btn('healers','Все целители','secondary'),
-   id==='Damocles'?btn('portrait-Damocles','Дамокл у арки','secondary'):'',
-   assets[id+'Loop']?btn('medic-'+id,'Портрет','secondary'):'',
+   id==='Damocles'?btn('portrait-Damocles','Дамокл у арки','secondary'):
+   medic.offDutyGuest?btn('portrait-'+id,'Визит к арке','secondary'):'',
    partner?btn((pair?'treat-':'healer-')+id,pair?'Обычное лечение':'Пациент · '+CAST[partner].name.split(' ')[0],'secondary'):'',
    btn(repeat,'Повторить сцену')),true);
  Film.previewHealer($('healerPreview'),id,pair)
 }
-function medicPortrait(id){
- panel('portrait',title(HEALERS[id].name,'Святой Мунго')+img(healerArt(id),'portrait')+actions(btn('healers','Все целители','secondary'),btn('healer-'+id,'Лечение')));
- Film.preview(id)
-}
 function portrait(id){
  const v=CAST[id];foley('paper');
- const special=id==='Damocles';
- const footer=special?actions(btn('healers','Все целители','secondary'),btn('healer-Rose','В смену Роуз')):actions(btn('gallery','Все портреты','secondary'),btn('portrait-'+visitors[(visitors.indexOf(id)+1)%visitors.length],'Дальше'));
- panel('portrait',title(v.name,v.office?'Разовый пропуск · '+v.office:'Архив Министерства')+img(v.id,'portrait')+'<p>'+v.facts[0].truth+'</p>'+(special?'<p>Приходит к арке только в дежурство Роуз Харланд.</p>':'')+footer)
+ const special=id==='Damocles',guest=HEALERS[id]?.offDutyGuest;
+ const footer=special?actions(btn('healers','Все целители','secondary'),btn('healer-Rose','В смену Роуз')):actions(btn('gallery','Все портреты','secondary'),guest?btn('healer-'+id,'На дежурстве','secondary'):'',btn('portrait-'+visitors[(visitors.indexOf(id)+1)%visitors.length],'Дальше'));
+ panel('portrait',title(v.name,v.office?'Разовый пропуск · '+v.office:'Архив Министерства')+img(v.id,'portrait')+'<p>'+v.facts[0].truth+'</p>'+(special?'<p>Приходит к арке только в дежурство Роуз Харланд.</p>':guest?'<p>Приходит по разовому пропуску в свободные от дежурства дни.</p>':'')+footer)
  Film.preview(id)
 }
 function replay(){
@@ -655,7 +671,6 @@ document.addEventListener('click',e=>{
  if(a==='healers')return staff();
  if(a.startsWith('healer-'))return healerPortrait(a.slice(7));
  if(a.startsWith('treat-'))return healerPortrait(a.slice(6),false);
- if(a.startsWith('medic-'))return medicPortrait(a.slice(6));
  if(a.startsWith('portrait-'))return portrait(a.slice(9));
  if(a==='restart')return panel('restart',title('Новая смена')+'<p>Дежурство примет другой целитель. У арки соберутся 12 других посетителей. Вы получите три флакона антидота. Записи текущей смены будут потеряны.</p>'+actions(btn('journal','Назад','secondary'),btn('replay','Начать новую смену')));
  if(a==='replay'&&['end','restart'].includes(view))return replay();
@@ -674,7 +689,7 @@ function showArchive(){
  else if(location.hash.startsWith('#portraits/')){
   const id=location.hash.slice('#portraits/'.length);
   if(id==='healers')staff();
-  else if(id==='guest/Damocles')portrait('Damocles');
+  else if(id.startsWith('guest/')&&ids.includes(id.slice(6)))portrait(id.slice(6));
   else if(healerIds.includes(id))healerPortrait(id);
   else if(visitors.includes(id))portrait(id);
   else gallery()

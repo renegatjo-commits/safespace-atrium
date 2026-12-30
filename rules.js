@@ -8,21 +8,22 @@ function shuffled(list){
  return a
 }
 const HEALERS={
- Janus:{name:'Янус Тики',partner:null,female:false},
- Gabriel:{name:'Габриэль Лавгуд',partner:'Ethan',female:false},
- Helbert:{name:'Гелберт Сплин',partner:null,female:false},
- Lucilla:{name:'Луцилла Руквуд',partner:'Anthony',female:true},
- Rose:{name:'Роуз Харланд',partner:'Damocles',female:true},
+ Janus:{name:'Янус Тики',partner:null,female:false,offDutyGuest:true},
+ Gabriel:{name:'Габриэль Лавгуд',partner:'Ethan',female:false,offDutyGuest:true},
+ Helbert:{name:'Гелберт Сплин',partner:null,female:false,offDutyGuest:true},
+ Lucilla:{name:'Луцилла Руквуд',partner:'Anthony',female:true,offDutyGuest:true},
+ Rose:{name:'Роуз Харланд',partner:'Damocles',female:true,offDutyGuest:true},
  Emmeline:{name:'Эммелина Вэнс',partner:null,female:true},
  Damocles:{name:'Дамокл Белби',partner:null,female:false}
 };
 const healerIds=Object.keys(HEALERS);
 function healerArt(id){return id==='Janus'||!id?'Doctor':id}
-// Damocles has both a duty portrait and a visitor's file. All other
-// retired files are retained in CAST for historical replays only.
-const ids=Object.keys(CAST).filter(id=>!healerIds.includes(id)||id==='Damocles');
+// Use the same eligibility rules for new shifts and unplayed slots in old saves.
+const ids=Object.keys(CAST);
 function canVisit(id,healer){
- return !healerIds.includes(id)||(id==='Damocles'&&healer==='Rose')
+ if(id===healer||!Object.hasOwn(CAST,id))return false;
+ if(id==='Damocles')return healer==='Rose';
+ return !HEALERS[id]||HEALERS[id].offDutyGuest===true
 }
 function isRomanticCure(c,healerId){
  const partner=HEALERS[healerId]?.partner;
