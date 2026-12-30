@@ -1,5 +1,5 @@
 'use strict';
-const assets=Object.fromEntries([...ids,'ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','HelbertLoop','HestiaLoop','GramLoop','GiselleLoop','JosephineLoop','HippolytusLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Helbert','Hestia','Gram','Giselle','Josephine','Hippolytus','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(k==='AlexandriteLoop'?'?v=avery13':'')]));
+const assets=Object.fromEntries([...ids,...healerIds.map(healerArt),...healerIds.filter(id=>HEALERS[id].partner).flatMap(id=>['Near'+id,'Kiss'+id]),'ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','HelbertLoop','HestiaLoop','GramLoop','GiselleLoop','JosephineLoop','HippolytusLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Helbert','Hestia','Gram','Giselle','Josephine','Hippolytus','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(k==='AlexandriteLoop'?'?v=avery13':'')]));
 const glyphs={
  people:'M4 20a8 7 0 0116 0zM12 3a4 4 0 100 8 4 4 0 000-8zM3 3v18h18V3Z',
  renew:'M16 3H4Q2 3 2 5V19Q2 21 4 21H18Q20 21 20 19V12M6 8H11M6 12H8M10 17L11 13L20 4L23 7L14 16Z',
@@ -71,6 +71,10 @@ function paintAudio(){
 }
 function animate(el,name){el.classList.remove(name);void el.offsetWidth;el.classList.add(name)}
 function paintScore(){
+ const medic=HEALERS[scene.healer].name;
+ $('onDuty').textContent=medic;
+ $('callMedic').title='Дежурит '+medic;
+ $('callMedic').setAttribute('aria-label','Вызвать целителя. Дежурит '+medic);
  $('index').textContent=Math.min(scene.at+1,scene.cases.length);
  $('total').textContent=scene.cases.length;
  $('steps').innerHTML=scene.cases.map((c,i)=>'<i class="'+(scene.log[i]?'recorded':scene.at===i?'current':'')+'"></i>').join('');
@@ -219,6 +223,32 @@ function speechSlip(c,k){
 }
 // Inflect the known spoken forms without guessing unknown or future answers.
 const spokenForms=new Map([
+ ["Сообщить о взрыве котла на кухне",["Я пришёл сообщить о взрыве котла на кухне","Я пришёл сообщить о взрыве котла на кухни"]],
+ ["Вызвать бригаду на кухню Мунго",["Мне нужно вызвать бригаду на кухню Мунго"]],
+ ["Повар в больнице Святого Мунго",["Работаю поваром в больнице Святого Мунго","Работаю поваром в больницы Святого Мунго"]],
+ ["Повар в «Дырявом котле»",["Я повар в «Дырявом котле»"]],
+ ["22 года",["Мне двадцать два года","Мне двадцать два лет"]],
+ ["24 года",["Мне двадцать четыре года"]],
+ ["Укрепляющий раствор",["У меня получился укрепляющий раствор","У меня получилось укрепляющий раствор"]],
+ ["Бодроперцовое зелье",["У меня получилось бодроперцовое зелье"]],
+ ["Кровь саламандры",["Я добавил кровь саламандры","Я добавил кровь саламандре"]],
+ ["Кровь дракона",["Кровь дракона. Всего пару капель"]],
+ ["Габриэль Лавгуд",["Я просил передать его Габриэлю Лавгуду","Я просил передать его Габриэлю Лавгуда"]],
+ ["Гелберт Сплин",["Я просил передать его Гелберту Сплину"]],
+ ["Две скрещённые ложки",["Застёжка в виде двух скрещённых ложек","Застёжка в виде двух скрещённых ложки"]],
+ ["Две скрещённые вилки",["Две скрещённые вилки"]],
+ ["Согласовать перевозку партии противоядия",["Мне нужно согласовать перевозку партии противоядия","Мне нужно согласовать перевозку партию противоядия"]],
+ ["Отозвать разрешение на перевозку",["Я пришёл отозвать разрешение на перевозку"]],
+ ["Грецкий орех, жила дракона, 9¼ дюйма",["Грецкий орех с сердечной жилой дракона. Девять с четвертью дюймов","Грецкий орех с сердечной жилой дракона. Девять с четвертью дюйма"]],
+ ["Грецкий орех, жила дракона, 10¼ дюйма",["Грецкий орех с сердечной жилой дракона. Десять с четвертью дюймов"]],
+ ["Волшебные вирусы",["Я заведую отделением волшебных вирусов","Я заведую отделением волшебных вируса"]],
+ ["Отравления растениями и зельями",["Я заведую отделением отравлений растениями и зельями"]],
+ ["Смесь трав из шкафа с ингредиентами",["Смесью трав из моего шкафа с ингредиентами","Смесью трав из моего шкафу с ингредиентами"]],
+ ["Смесь пряностей из кухонного шкафа",["Смесью пряностей из кухонного шкафа"]],
+ ["«Паддлмир Юнайтед»",["С детства болею за «Паддлмир Юнайтед»","С детство болею за «Паддлмир Юнайтед»"]],
+ ["«Кенмарские Коршуны»",["Я за «Кенмарских Коршунов»"]],
+ ["Толчёный безоар",["У меня всегда с собой щепотка толчёного безоара","У меня всегда с собой щепотка толчёный безоара"]],
+ ["Порошок из рога единорога",["Порошок из рога единорога"]],
  ["Защитить гиппогрифа на слушании",["Я пришёл защитить гиппогрифа на слушании","Я пришёл защитить гиппогрифа на слушанию"]],
  ["Подать отчёт об укусе химеры",["Мне нужно подать отчёт об укусе химеры"]],
  ["Граб, сердечная жила дракона, 14 дюймов",["Граб, внутри сердечная жила дракона. Четырнадцать дюймов","Граб, внутри сердечная жила дракона. Четырнадцать дюйма"]],
@@ -474,11 +504,11 @@ function help(){
  foley('paper');
  panel('help',title('Инструкция дежурного','Атриум Министерства')+
  '<div class="rules"><p>За смену к арке подойдут 12 разных посетителей. В следующую смену придут другие. Спешить не нужно. Разбор решений и совиная почта появятся в конце смены.</p>'+
- '<div class="rule">'+img('lookingglass','mini-mirror')+'<p><b>Восемь зарядов на 12 посетителей.</b> Первый вызов зеркала для каждого человека стоит один заряд. Пока человек у арки, возвращайтесь к осмотру бесплатно. Ведите зеркало мышью, пальцем или стрелками. Сверяйте признаки с памяткой. При проклятии зовите Януса Тики. Бытовые чары безопасны.</p></div>'+
+ '<div class="rule">'+img('lookingglass','mini-mirror')+'<p><b>Восемь зарядов на 12 посетителей.</b> Первый вызов зеркала для каждого человека стоит один заряд. Пока человек у арки, возвращайтесь к осмотру бесплатно. Ведите зеркало мышью, пальцем или стрелками. Сверяйте признаки с памяткой. При проклятии зовите дежурного целителя. Бытовые чары безопасны.</p></div>'+
  '<div class="rule">'+img('book','')+'<p><b>Откройте досье.</b> В каждом досье семь записей. У сотрудников служебный пропуск. У гостей на разовом пропуске указаны отдел и цель визита. Сверьте с досье все три записи на пропуске, включая цель визита у гостей. Из-за устаревшей записи человека придётся направить в бюро, но сначала убедитесь, что перед вами владелец.</p></div>'+
  '<div class="rule">'+img('ink','')+'<p><b>Задайте до трёх вопросов.</b> Игра отметит расхождения с досье. Три точных ответа подтверждают личность. Две ошибки выдают двойника. Если в ответ слышно только змеиное шипение, сразу зовите авроров.</p></div>'+
  '<div class="rule">'+img('antidote','')+'<p><b>Берегите три флакона.</b> Один неверный ответ из трёх может означать оговорку, подмену или проклятие. Антидот проверяет только личность. Лиловая капля выдаст Оборотное зелье. Даже верные ответы не исключают проклятие.</p></div>'+
- '<div class="policies"><div><b>Вызвать целителя</b> — в зеркале виден признак проклятия. Лечение важнее исправления пропуска.</div><div><b>Вызвать авроров</b> — посетитель выдаёт себя за другого.</div><div><b>Отправить актуализировать пропуск</b> — владелец настоящий, проклятий нет, но запись расходится с досье.</div><div><b>Пропустить</b> — личность подтверждена, пропуск в порядке, проклятий нет.</div></div></div>'+
+ '<div class="policies"><div><b>Вызвать целителя</b> — в зеркале виден признак проклятия. Лечение важнее исправления пропуска. В течение всей смены дежурит один целитель. Сегодня это '+HEALERS[scene.healer].name+'.</div><div><b>Вызвать авроров</b> — посетитель выдаёт себя за другого.</div><div><b>Отправить актуализировать пропуск</b> — владелец настоящий, проклятий нет, но запись расходится с досье.</div><div><b>Пропустить</b> — личность подтверждена, пропуск в порядке, проклятий нет.</div></div></div>'+
  actions(btn('gallery','Портреты','secondary'),btn('close','К проверке')))
 }
 function playChoice(c,choice,done){
@@ -486,7 +516,7 @@ function playChoice(c,choice,done){
  $('face').src=assets[c.id];$('actor').classList.remove('arrive');
  $('stamp').dataset.verdict=choice;$('stamp').textContent=stamp[choice];
  stage.classList.add('attending');foley('approve');
- Film.play(c,choice,()=>{
+ Film.play({...c,healer:scene.healer},choice,()=>{
   stage.classList.remove('attending');
   setBusy(false);done()
  })
@@ -516,7 +546,7 @@ function journalRows(){
  }).join('')+'</div>':'<p>Пока записей нет.</p>'
 }
 function logBook(){
- return '<div class="stats"><div><b>'+scene.log.length+'/'+scene.cases.length+'</b>Проверено</div>'+(gameOver?'<div><b>'+rightCount(scene)+'</b>Верно</div>':'')+'<div><b>'+mirrorLeft(scene)+'/'+mirrorLimit+'</b>Заряды зеркала</div><div><b>'+scene.phials+'/3</b>Антидот</div></div>'+journalRows()
+ return '<div class="duty">В Мунго дежурит <b>'+HEALERS[scene.healer].name+'</b></div><div class="stats"><div><b>'+scene.log.length+'/'+scene.cases.length+'</b>Проверено</div>'+(gameOver?'<div><b>'+rightCount(scene)+'</b>Верно</div>':'')+'<div><b>'+mirrorLeft(scene)+'/'+mirrorLimit+'</b>Заряды зеркала</div><div><b>'+scene.phials+'/3</b>Антидот</div></div>'+journalRows()
 }
 function envelope(){
  return '<span class="envelope" aria-hidden="true">'+img('seal','')+'</span>'
@@ -550,20 +580,45 @@ function journal(){
  actions(btn('gallery','Портреты','secondary'),btn('close','К арке'))+actions(btn('restart','Новая смена','secondary')))
 }
 
+const visitors=ids.filter(id=>!healerIds.includes(id));
 function gallery(){
- foley('paper');panel('gallery',title('Посетители','Архив Министерства · '+ids.length+' досье')+'<p>Выберите портрет, чтобы рассмотреть посетителя и узнать, зачем он пришёл.</p>'+
- actions(btn('healer','Янус Тики · Дежурный целитель','secondary'))+
- '<div class="gallery">'+ids.map(id=>btn('portrait-'+id,img(id,'')+CAST[id].name,'')).join('')+'</div>'+actions(btn('close',gameOver?'К итогам':'К арке')),true)
+ foley('paper');panel('gallery',title('Посетители','Архив Министерства · '+visitors.length+' досье')+
+ '<p>Выберите портрет, чтобы узнать цель визита.</p>'+actions(btn('healers','Целители Мунго · '+healerIds.length,'secondary'))+
+ '<div class="gallery">'+visitors.map(id=>btn('portrait-'+id,img(id,'')+CAST[id].name,'')).join('')+'</div>'+actions(btn('close',gameOver?'К итогам':'К арке')),true)
 }
-function healerPortrait(){
- panel('healer',title('Янус Тики','Целитель Святого Мунго')+
-  '<canvas id="healerPreview" width="1180" height="760" role="img" aria-label="Янус Тики накладывает исцеляющие чары на Карадока Дирборна."></canvas>'+
-  actions(btn('gallery','Все портреты','secondary'),btn('healer','Повторить сцену')),true);
- Film.previewHealer($('healerPreview'))
+function staff(){
+ foley('paper');
+ const roster=[scene.healer,...healerIds.filter(k=>k!==scene.healer)];
+ panel('staff',title('Целители Мунго','Больница Святого Мунго')+
+ '<p class="schedule">На всю смену назначают одного целителя. Выберите портрет, чтобы посмотреть сцену лечения.</p>'+
+ '<div class="gallery ward">'+roster.map(id=>{
+   const {name,partner}=HEALERS[id];
+   const sub=partner?'Пациент · '+CAST[partner].name.split(' ')[0]:'Лечение';
+   return btn('healer-'+id,img(healerArt(id),'')+'<span>'+name+'</span><small>'+sub+'</small>'+(id===scene.healer?'<em>Дежурит</em>':''),'')
+ }).join('')+'</div>'+actions(btn('gallery','Посетители','secondary'),btn('close',gameOver?'К итогам':'К арке')),true)
+}
+function healerPortrait(id,personal=true){
+ const medic=HEALERS[id],partner=medic.partner;
+ const pair=personal&&!!partner,patient=pair?CAST[partner].name:'Карадок Дирборн';
+ const repeat=(pair?'healer-':'treat-')+id;
+ panel('healer',title(medic.name,'Святой Мунго · '+(pair?'Парная сцена':'Снятие проклятия'))+
+  '<canvas id="healerPreview" width="1180" height="760" role="img" aria-label="'+medic.name+' снимает проклятие. Пациент — '+patient+'.'+(pair?' После лечения они целуются.':'')+'"></canvas>'+
+  actions(btn('healers','Все целители','secondary'),
+   id==='Damocles'?btn('portrait-Damocles','Дамокл у арки','secondary'):'',
+   assets[id+'Loop']?btn('medic-'+id,'Портрет','secondary'):'',
+   partner?btn((pair?'treat-':'healer-')+id,pair?'Обычное лечение':'Пациент · '+CAST[partner].name.split(' ')[0],'secondary'):'',
+   btn(repeat,'Повторить сцену')),true);
+ Film.previewHealer($('healerPreview'),id,pair)
+}
+function medicPortrait(id){
+ panel('portrait',title(HEALERS[id].name,'Святой Мунго')+img(healerArt(id),'portrait')+actions(btn('healers','Все целители','secondary'),btn('healer-'+id,'Лечение')));
+ Film.preview(id)
 }
 function portrait(id){
  const v=CAST[id];foley('paper');
- panel('portrait',title(v.name,v.office?'Разовый пропуск · '+v.office:'Архив Министерства')+img(v.id,'portrait')+'<p>'+v.facts[0].truth+'</p>'+actions(btn('gallery','Все портреты','secondary'),btn('portrait-'+ids[(ids.indexOf(id)+1)%ids.length],'Дальше')))
+ const special=id==='Damocles';
+ const footer=special?actions(btn('healers','Все целители','secondary'),btn('healer-Rose','В смену Роуз')):actions(btn('gallery','Все портреты','secondary'),btn('portrait-'+visitors[(visitors.indexOf(id)+1)%visitors.length],'Дальше'));
+ panel('portrait',title(v.name,v.office?'Разовый пропуск · '+v.office:'Архив Министерства')+img(v.id,'portrait')+'<p>'+v.facts[0].truth+'</p>'+(special?'<p>Приходит к арке только в дежурство Роуз Харланд.</p>':'')+footer)
  Film.preview(id)
 }
 function replay(){
@@ -571,7 +626,8 @@ function replay(){
 }
 function dismiss(){
  if(!escapeAllowed())return;
- if(view==='portrait'||view==='healer'){gallery();return}
+ if(view==='healer'||(view==='portrait'&&modal.querySelector('[data-action="healers"]'))){staff();return}
+ if(view==='portrait'){gallery();return}
  if(view==='letter'){mailbox();return}
  if(gameOver){report();return}
  close()
@@ -596,9 +652,12 @@ document.addEventListener('click',e=>{
   if(a.startsWith('scene-'))return revisit(+a.slice(6));
  }
  if(a==='gallery')return gallery();
- if(a==='healer')return healerPortrait();
+ if(a==='healers')return staff();
+ if(a.startsWith('healer-'))return healerPortrait(a.slice(7));
+ if(a.startsWith('treat-'))return healerPortrait(a.slice(6),false);
+ if(a.startsWith('medic-'))return medicPortrait(a.slice(6));
  if(a.startsWith('portrait-'))return portrait(a.slice(9));
- if(a==='restart')return panel('restart',title('Новая смена')+'<p>У арки соберутся 12 других посетителей. Вы получите три флакона антидота. Записи текущей смены будут потеряны.</p>'+actions(btn('journal','Назад','secondary'),btn('replay','Начать новую смену')));
+ if(a==='restart')return panel('restart',title('Новая смена')+'<p>Дежурство примет другой целитель. У арки соберутся 12 других посетителей. Вы получите три флакона антидота. Записи текущей смены будут потеряны.</p>'+actions(btn('journal','Назад','secondary'),btn('replay','Начать новую смену')));
  if(a==='replay'&&['end','restart'].includes(view))return replay();
  if(gameOver||scene.log.length!==scene.at)return;
  if(a==='summon'&&view==='mirror'){
@@ -612,10 +671,13 @@ document.addEventListener('click',e=>{
 function showArchive(){
  if(locked)return;
  if(location.hash==='#portraits')gallery();
- else if(location.hash==='#portraits/Janus')healerPortrait();
  else if(location.hash.startsWith('#portraits/')){
   const id=location.hash.slice('#portraits/'.length);
-  if(ids.includes(id))portrait(id);else gallery()
+  if(id==='healers')staff();
+  else if(id==='guest/Damocles')portrait('Damocles');
+  else if(healerIds.includes(id))healerPortrait(id);
+  else if(visitors.includes(id))portrait(id);
+  else gallery()
  }
 }
 window.addEventListener('hashchange',showArchive);init().then(showArchive);

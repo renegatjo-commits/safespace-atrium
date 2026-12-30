@@ -17,6 +17,8 @@ const Film=(()=>{
  // Each sheet has a standing, an anticipation, and an action drawing.
  // Delay, transition, hold, release (ms), torso angle and vertical shift.
  const acting={
+  Ethan:[3270,96,1240,96,-.63,-.48],
+  Damocles:[2870,117,1440,114,.61,.54],
   James:[2110,180,1180,147,-.73,.4],
   Noah:[2780,175,1890,229,.48,-.4],
   Anthony:[3680,133,845,110,-1,-1.2],
@@ -99,6 +101,7 @@ const Film=(()=>{
    face.addEventListener('load',pin);window.addEventListener('resize',pin);
    return ()=>{stopFace();watcher?.disconnect();face.removeEventListener('load',pin);window.removeEventListener('resize',pin);star.remove()}
   }
+  if(!acting[id])return ()=>{};
   const [delay,inTime,hold,outTime,angle,lift,sound]=acting[id];
   const frames=id==='Simona'?[id,id+'Mid',id+'Watch']:[id,id+'Turn',id+'React'];
   const shots=frames.map(picture);
@@ -133,14 +136,14 @@ const Film=(()=>{
   if(id)posePreview=rehearsal(id,document.querySelector('.portrait'),true)
  }
 
- function previewHealer(screen){
-  const c={id:'Caradoc'},k='heal';
+ function previewHealer(screen,healer='Janus',romantic=false){
+  const c={id:romantic&&HEALERS[healer].partner||'Caradoc',kind:'curse',mask:null,healer},k='heal';
   preview();
   let active=true,frameId=0,previous=0,last=0,clock=0;
   const pen=screen.getContext('2d',{alpha:false});
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const duration=3.74;
-  const portrait=2.16;
+  const duration=healingTime(c);
+  const portrait=isRomanticCure(c,healer)?6.98:2.16;
   function paint(time){
    if(!active||!screen.isConnected)return;
    if(previous&&!document.hidden)clock+=Math.min(.1,(time-previous)/1000);
@@ -251,12 +254,58 @@ const Film=(()=>{
   unmask(c,x,base,h*(.961+.003*Math.sin(5*t)),t);
   if(W/H<1.1){let v=g.createLinearGradient(0,H-h*1.35,0,H-h*.35);v.addColorStop(0,'#0009');v.addColorStop(1,'#0000');g.fillStyle=v;g.fillRect(0,0,W,H)}
  }
+ function healingTime(c){return isRomanticCure(c,c.healer)?7.15:3.76}
+ // The curse has fully dissolved before the two painted close-ups.
+ // Frame each illustration from the centre to keep both faces on narrow screens.
+ function afterCure(c,t){
+  const rose=c.healer==='Rose',light=rose?'#ffc597':c.healer==='Lucilla'?'#fff3c1':'#bffff3';
+  const enter=fade(t,3.23,3.66),kiss=fade(t,4.94,5.07);
+  const focus=fade(t,3.4,7.15);
+  const frame=Math.min(W,H*1.81),left=(W-frame)/2;
+  if(left>0){
+   g.save();g.beginPath();g.rect(left,0,frame,H);g.clip()
+  }
+  function cel(id,a){
+   if(a<=0)return;
+   const im=picture(id),aspect=im.naturalWidth/im.naturalHeight;
+   const height=Math.max(H,frame/aspect)*(1+.055*focus),width=height*aspect;
+   g.save();g.globalAlpha=a;g.drawImage(im,(W-width)/2,(H-height)*.46,width,height);g.restore()
+  }
+  if(kiss<1)cel('Near'+c.healer,enter);
+  cel('Kiss'+c.healer,kiss);
+  const bloom=Math.sin(pi*enter);
+  ray(W*.5,H*.51,H*.87,light,.7*bloom);
+  ray(W*.48,H*.63,H*.48,light,.39*Math.sin(pi*kiss));
+  for(let i=1;i<=35;i++){
+   const p=(i*.823+t*(.12+.018*(i%6)))%1;
+   const side=i%2?1:-1;
+   const x=W*.5+side*frame*(.14+(i*.037)%.36+.055*Math.sin(i+p*5));
+   const y=H*(1.07-p*1.16);
+   const a=enter*Math.sin(p*pi)*(.65+.33*Math.sin(t*5+i));
+   const r=H*(.002+.0012*(i%5));
+   ray(x,y,r*4.6,light,a*.45);
+   twinkle(x,y,r,light,a*.9)
+  }
+  if(left>0){
+   g.restore();
+   g.save();g.globalAlpha=enter;
+   for(const x of [left,W-left]){
+    const shade=g.createLinearGradient(x-H*.07,0,x+H*.07,0);
+    shade.addColorStop(0,'#12090000');shade.addColorStop(.5,'#100a03bb');shade.addColorStop(1,'#12090000');
+    g.fillStyle=shade;g.fillRect(x-H*.07,0,H*.14,H);
+    g.fillStyle='#c89249';g.fillRect(x-1,0,2,H)
+   }
+   g.restore()
+  }
+ }
  function doctor(c,t){
+  const pair=isRomanticCure(c,c.healer);
+  if(pair&&t>=3.66){if(W>H*1.81)hall(t);afterCure(c,t);return}
   hall(t);const h=Math.min(H*.945,W*.99),base=H+.02*h;
   const k=fade(t,.04,1.05),a=fade(t,.89,1.28)*(1-fade(t,3,3.44)),f=fade(t,1.16,1.44)*(1-fade(t,2.54,3.08));
   const gap=Math.min(.371,W/h*.32),x=W/2-gap*h*k,dx=mix(W+h*.49,W/2+gap*h,k),dy=base+.024*h*Math.abs(Math.sin(t*9.5))*(1-k);
   plate(c.id,x,base,h*(.956+.004*Math.cos(t*5)));
-  plate('Doctor',dx,dy,h);
+  plate(healerArt(c.healer),dx,dy,h);
   // The sleeve is a separate painted layer pivoting at the elbow.
   // Compute the glow in that same frame of reference, including the wrist motion.
   const arm=1-a,tilt=.20*arm+.045*Math.sin(5.2*t)*f-.037*f;
@@ -294,6 +343,7 @@ const Film=(()=>{
    }
    g.restore()
   }
+  if(pair&&t>3.23)afterCure(c,t)
  }
 
  const steel=['#191d23','#667077','#f6f7ed','#91989a','#343c42','#f6e2bb','#84898a','#303339','#101317'];
@@ -516,7 +566,7 @@ const Film=(()=>{
   }
  }
  function scenePictures(c,k){
-  return k==='heal'?['hall',c.id,'Doctor','DoctorCast']:
+  return k==='heal'?['hall',c.id,healerArt(c.healer),'DoctorCast',...(isRomanticCure(c,c.healer)?['Near'+c.healer,'Kiss'+c.healer]:[])]:
    c.mask==='Serpent'?['hall',c.id,'OfficerL','OfficerR','GloveL','GloveR','Walk','Serpent']:
    ['hall',c.id,'OfficerL','OfficerR','PalmL','PalmR','GloveL','GloveR','Coat','Walk'+(c.mask||''),...(c.mask?[c.mask]:[])];
  }
@@ -529,7 +579,7 @@ const Film=(()=>{
  }
  function play(c,k,done){
   const simple=k==='allow'||k==='renew';
-  const duration=simple?(k==='renew'?1.64:1.09):k==='heal'?3.76:7.39+holdTime(c);
+  let duration=simple?(k==='renew'?1.64:1.09):k==='heal'?healingTime(c):7.39+holdTime(c);
   const serpent=c.mask==='Serpent';
   const wanted=simple?[]:scenePictures(c,k);
   const cues=k==='renew'?[[.18,'paper'],[.72,'step'],[1.1,'step']]:k==='allow'?[[.25,'step'],[.61,'step']]:k==='heal'?[[.18,'step'],[.59,'step'],[.93,'step'],[1.21,'wand'],[2.26,'antidote']]:
@@ -545,7 +595,7 @@ const Film=(()=>{
    stop=null;
    // The old DOM portrait must stay hidden even when the film is skipped.
    stage.classList.add('vacant');
-   canvas.hidden=true;skipButton.hidden=true;stage.classList.remove('cinematic','treating');done()
+   canvas.hidden=true;skipButton.hidden=true;stage.classList.remove('cinematic','treating','after-cure');done()
   }
   stop=end;
   function frame(time){
@@ -564,10 +614,14 @@ const Film=(()=>{
      else{
       canvas.hidden=false;skipButton.hidden=false;stage.classList.add('cinematic');
       stage.classList.toggle('treating',k==='heal');
-      canvas.setAttribute('aria-label',k==='heal'?'Целитель Янус Тики из больницы Святого Мунго осматривает посетителя.':serpent?'Личина спадает. Авроры заключают змею в магические кольца и уносят её.':'Двое авроров надевают на посетителя наручники и уводят его.');
+      canvas.setAttribute('aria-label',k==='heal'?HEALERS[c.healer].name+' осматривает посетителя.':serpent?'Личина спадает. Авроры заключают змею в магические кольца и уносят её.':'Двое авроров надевают на посетителя наручники и уводят его.');
      }
     }
     const film=filmTime(c,k,t);
+    if(k==='heal'&&film>3.23&&isRomanticCure(c,c.healer)&&!stage.classList.contains('after-cure')){
+     stage.classList.add('after-cure');
+     canvas.setAttribute('aria-label','Проклятие снято. '+HEALERS[c.healer].name+' и '+CAST[c.id].name+' целуются.')
+    }
     while(cues.length&&cues[0][0]<=film)foley(cues.shift()[1]);
     if(!simple){
      canvas.style.opacity=String(Math.min(fade(t,0,.21),1-fade(t,duration-.29,duration)));
@@ -576,7 +630,11 @@ const Film=(()=>{
    }
    raf=requestAnimationFrame(frame)
   }
-  const ready=wanted.map(key=>picture(key).decode());
+  const ready=wanted.map(key=>picture(key).decode().catch(err=>{
+   // An unavailable optional close-up must never skip the treatment.
+   if(!/^(Near|Kiss)/.test(key))throw err;
+   c={...c,omitCloseUp:true};duration=3.76
+  }));
   Promise.all(ready).then(()=>{if(alive)raf=requestAnimationFrame(frame)}).catch(()=>end());
   if(!simple)setTimeout(()=>{if(alive)skipButton.hidden=false},1400)
  }

@@ -7,6 +7,25 @@
 <title>Атриум Министерства · Safe Space</title>
 <link rel="icon" href="art/crest.webp">
 <link rel="stylesheet" href="style.css?v=dossier10">
+<style id="ward-style">
+.ward button{position:relative;display:flex;flex-direction:column;align-items:center;gap:.3rem;border:1px solid #604222}
+.ward button img{margin:0 0 .31rem;background:radial-gradient(ellipse at 48% 40%,#938363,#304c46 69%,#142728)}
+.ward button span{flex:1;margin:0 4px}
+.ward button small{color:#e1be80;font:normal .89rem/1.2 var(--body)}
+.ward button em{position:absolute;top:.45rem;left:.45rem;color:#ffeaac;font:.84rem/1.15 var(--body);background:#103a32f2;border:1px solid #d4ae65;padding:.23rem .55rem;border-radius:3px;box-shadow:0 2px 5px #0004}
+.ward button:first-child{box-shadow:0 0 0 2px #c49643,0 3px 6px #66402150}
+.duty{margin:1rem auto;padding:.62em 0;border-block:1px solid #925b2b59;color:#674124}
+.duty b{color:#21443f}
+.treating.after-cure .healer-name{display:none}
+#healerPreview+.dialog-buttons{gap:.48rem;margin-top:1rem}
+#healerPreview+.dialog-buttons button{font-size:1.18rem;padding:8px 15px}
+@media(min-width:701px){#healerPreview{width:min(100%,89dvh)}}
+@media(max-width:600px){
+ .ward{gap:9px}.ward button span{font-size:1.05rem}.ward button small{font-size:.83rem}
+ .ward button em{top:.21rem;left:.21rem;font-size:.72rem}
+ #healerPreview+.dialog-buttons button{flex:1 1 41%;font-size:1rem;padding:5px 7px}
+}
+</style>
 </head>
 <body>
 <main id="stage" class="vacant">
@@ -43,7 +62,7 @@
     <div id="stamp"></div>
   </section>
   <canvas id="cinema" role="img" aria-label="Сцена у арки" hidden></canvas>
-  <div class="healer-name"><strong>Янус Тики</strong>Целитель Святого Мунго</div>
+  <div class="healer-name"><strong id="onDuty"></strong>Больница Святого Мунго</div>
   <button id="skip" data-action="skip" hidden>Пропустить сцену ›</button>
 </section>
 <footer>
@@ -56,7 +75,7 @@
   <div class="ruling">
     <div class="legend"><i></i>Ваше решение<i></i></div>
     <div id="choices">
-      <button class="enamel heal" data-action="heal"><span data-icon="heal"></span><span>Вызвать целителя</span></button>
+      <button id="callMedic" class="enamel heal" data-action="heal"><span data-icon="heal"></span><span>Вызвать целителя</span></button>
       <button class="enamel aurors" data-action="aurors"><span data-icon="shield"></span><span>Вызвать авроров</span></button>
       <button class="enamel renew" data-action="renew"><span data-icon="renew"></span><span>Отправить актуализировать пропуск</span></button>
       <button class="enamel allow" data-action="allow"><span data-icon="check"></span><span>Пропустить</span></button>
@@ -65,12 +84,12 @@
 </footer>
 </main>
 <dialog id="modal" aria-labelledby="modalTitle"></dialog>
-<script src="cast.js?v=visitors52"></script>
+<script src="cast.js?v=healers1"></script>
 <script src="foley.js"></script>
-<script src="mail.js?v=visitors52"></script>
-<script src="extra.js?v=visitors52"></script>
-<script src="rules.js?v=dossier10"></script>
-<script src="mirror.js?v=visitors52"></script>
-<script src="motion.js?v=dossier10"></script>
-<script src="game.js?v=visitors52"></script>
+<script src="mail.js?v=healers1"></script>
+<script src="extra.js?v=healers1"></script>
+<script src="rules.js?v=healers1"></script>
+<script src="mirror.js?v=healers1"></script>
+<script src="motion.js?v=healers1"></script>
+<script src="game.js?v=healers1"></script>
 </body></html>

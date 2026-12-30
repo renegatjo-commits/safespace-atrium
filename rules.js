@@ -7,7 +7,41 @@ function shuffled(list){
  for(let i=a.length-1;i>0;i--){let j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}
  return a
 }
-const ids=Object.keys(CAST);
+const HEALERS={
+ Janus:{name:'Янус Тики',partner:null,female:false},
+ Gabriel:{name:'Габриэль Лавгуд',partner:'Ethan',female:false},
+ Helbert:{name:'Гелберт Сплин',partner:null,female:false},
+ Lucilla:{name:'Луцилла Руквуд',partner:'Anthony',female:true},
+ Rose:{name:'Роуз Харланд',partner:'Damocles',female:true},
+ Emmeline:{name:'Эммелина Вэнс',partner:null,female:true},
+ Damocles:{name:'Дамокл Белби',partner:null,female:false}
+};
+const healerIds=Object.keys(HEALERS);
+function healerArt(id){return id==='Janus'||!id?'Doctor':id}
+// Damocles has both a duty portrait and a visitor's file. All other
+// retired files are retained in CAST for historical replays only.
+const ids=Object.keys(CAST).filter(id=>!healerIds.includes(id)||id==='Damocles');
+function canVisit(id,healer){
+ return !healerIds.includes(id)||(id==='Damocles'&&healer==='Rose')
+}
+function isRomanticCure(c,healerId){
+ const partner=HEALERS[healerId]?.partner;
+ return !!partner&&c?.id===partner&&!c.omitCloseUp&&c.kind==='curse'&&!c.mask
+}
+function nextHealer(last){
+ // The duty rota is independent of the patients, their identities and their spells.
+ const remaining=last?.healerQueue;
+ let queue;
+ if(remaining?.length)queue=remaining.slice();
+ else{
+  queue=shuffled(healerIds);
+  if(queue[0]===last?.healer){
+   const i=1+rand(queue.length-1);
+   [queue[0],queue[i]]=[queue[i],queue[0]]
+  }
+ }
+ return {healer:queue.shift(),healerQueue:queue}
+}
 const factIndices=id=>CAST[id].facts.map((_,index)=>index);
 const CURSES=['Проклятие подчинения','Проклятие спутанной речи','Проклятие забвения','Проклятие кровавых рун'];
 const wards=['Защитные чары на подкладке','Согревающие чары','Чары от дождя','Бытовые чары против складок'];
@@ -61,14 +95,26 @@ function upgradeMasks(s){
 function migrateRoster(s){
  if(!Array.isArray(s?.cases))return false;
  let changed=false;
+ // Janus was always on duty in older saves, including completed scenes.
+ if(!healerIds.includes(s.healer)){s.healer='Janus';changed=true}
+ const q=s.healerQueue;
+ if(!Array.isArray(q)||new Set(q).size!==q.length||q.some(id=>!healerIds.includes(id)||id===s.healer)){
+  s.healerQueue=shuffled(healerIds.filter(id=>id!==s.healer));
+  changed=true
+ }
  if(s.previous?.includes('Susan')){
   s.previous=s.previous.filter(id=>id!=='Susan');
   changed=true
  }
- const retired=s.cases.find(c=>c.id==='Susan');
- if(retired){
-  const replacement=ids.find(id=>!s.cases.some(c=>c.id===id)&&!s.previous?.includes(id));
-  if(replacement){retired.id=replacement;changed=true}
+ const recorded=s.log?.length??s.at??0;
+ const retired=s.cases.filter((c,i)=>c.id==='Susan'||i>=recorded&&!canVisit(c.id,s.healer));
+ if(retired.length){
+  const pool=shuffled(ids.filter(id=>canVisit(id,s.healer)&&!s.cases.some(c=>c.id===id)&&!s.previous?.includes(id)));
+  for(const c of retired){
+   const guest=pool.findIndex(id=>!!CAST[id].office===!!CAST[c.id]?.office);
+   const replacement=pool.splice(guest<0?0:guest,1)[0];
+   if(replacement){c.id=replacement;changed=true}
+  }
  }
  // Keep old mismatch and question indices. Swap only a previously correct slot.
  for(const c of s.cases){
@@ -91,14 +137,19 @@ function migrateRoster(s){
  return changed
 }
 function newShift(last){
+ const duty=nextHealer(last);
  // Prioritize anyone missing from the last three shifts before filling
  // the remaining slots with visitors absent from the last two.
  const previous=last?.cases?.map(c=>c.id)||[];
  const recent=last?.previous||[];
  const older=last?.older||[];
- const pool=shuffled(ids.filter(id=>!previous.includes(id)));
+ const pool=shuffled(ids.filter(id=>canVisit(id,duty.healer)&&!previous.includes(id)));
  const eligible=pool.filter(id=>!recent.includes(id));
  const unseen=[...eligible.filter(id=>!older.includes(id)),...eligible.filter(id=>older.includes(id))];
+ // Give the partner a chance to visit when eligible. Spells and disguises
+ // are still assigned independently after all twelve places are shuffled.
+ const patient=unseen.indexOf(HEALERS[duty.healer].partner);
+ if(patient>=shiftSize)unseen.unshift(...unseen.splice(patient,1));
  const rotation=pool.filter(id=>recent.includes(id));
  const queue=shuffled([...unseen,...rotation].slice(0,shiftSize));
  const kinds=shuffled(['slip','double','double','double','curse','curse','curse','stale','stale','clear','clear','clear']);
@@ -125,7 +176,7 @@ function newShift(last){
  });
  prepareTraces(cases);
  const previousMasks=last?.cases.filter(c=>c.mask).map(c=>c.mask)||[];
- return {cases,previous,older:recent,previousMasks,maskEdition:3,at:0,phials:3,log:[],read:[]}
+ return {...duty,cases,previous,older:recent,previousMasks,maskEdition:3,at:0,phials:3,log:[],read:[]}
 }
 const expected=c=>c.kind==='curse'?'heal':c.kind==='double'?'aurors':c.kind==='stale'?'renew':'allow';
 const rightCount=s=>s.log.reduce((n,e,i)=>n+(expected(s.cases[i])===e.choice),0);
@@ -176,36 +227,88 @@ const maskReports={
  Riddle:{
   allow:['Дежурный аврор','Красные глаза в лифте','В зеркале лифта я увидел красные глаза. Оборачиваюсь, а за спиной уже Том Реддл в чёрной мантии. Он пожелал мне хорошей смены и вышел на девятом уровне. Мы перекрыли все выходы.'],
   renew:['Бюро пропусков','Подпись на обороте','Посетитель вывел на бланке «Том Реддл». Я попросила свериться с пропуском. Он поднял на меня красные глаза и спросил, какая из двух фамилий мне больше нравится. Под столом я успела нажать тревожную кнопку.'],
-  heal:['Янус Тики, целитель Святого Мунго','Чистая история болезни','Пока я мыл руки, на кушетке вместо вашего посетителя оказался Том Реддл. Он взял мою карту, аккуратно зачеркнул своё имя и вернул перо. В следующий раз сразу зовите авроров.']
+  heal:[null,'Чистая история болезни','На кушетке вместо вашего посетителя оказался Том Реддл. Он взял мою карту, аккуратно зачеркнул своё имя и вернул перо. В следующий раз сразу зовите авроров.']
  },
  DeathEater:{
   allow:['Дежурный аврор','Серебро под капюшоном','У каминов у вашего посетителя сполз капюшон. Под ним блеснула серебряная маска. Пожиратель смерти успел бросить в огонь летучий порох. Выясняем, с каким камином он связался.'],
   renew:['Бюро пропусков','Снимок на новый пропуск','На первом снимке у нас вполне обычный волшебник. На втором, сделанном секундой позже, уже Пожиратель смерти в маске. Оба снимка забрал Аврорат вместе с их обладателем.'],
-  heal:['Янус Тики, целитель Святого Мунго','Маска в приёмной','Я попросил пациента открыть рот. Как раз тогда зелье выдохлось, и передо мной оказался Пожиратель смерти в глухой серебряной маске. Пришлось запереть палату до приезда патруля.']
+  heal:[null,'Маска в приёмной','Прошу пациента открыть рот. Как раз тогда зелье выдохлось, и передо мной оказался Пожиратель смерти в глухой серебряной маске. Пришлось запереть палату до приезда патруля.']
  },
  Vampire:{
   allow:['Дежурный аврор','Портрет у лестницы','Вахтёр на портрете заметил, как у посетителя за пару шагов отросли волосы до пояса. Когда тот улыбнулся, стали видны клыки. Вампир прошёл по чужому пропуску. Теперь вахтёр требует перевесить его повыше.'],
   renew:['Бюро пропусков','Год рождения','Я попросила уточнить год рождения. Посетитель переспросил, с какого века начинать. Тут зелье и выветрилось. Вампир с длинными каштановыми локонами ещё пытался убедить меня, что в досье опечатка. За ним уже пришли авроры.'],
-  heal:['Янус Тики, целитель Святого Мунго','Пульса нет','Пациент любезно предупредил, что искать пульс бесполезно. Через минуту на кушетке сидел длинноволосый вампир и застёгивал кружевные манжеты. Лечить его было не от чего. За чужой пропуск он теперь отвечает перед аврорами.']
+  heal:[null,'Пульса нет','Пациент любезно предупредил, что искать пульс бесполезно. Через минуту на кушетке сидел длинноволосый вампир и застёгивал кружевные манжеты. Лечить его было не от чего. За чужой пропуск он теперь отвечает перед аврорами.']
  }
 };
+// Only the healer in a patient's complaint changes. Other pronouns may
+// refer to a teacher, the patient, a talking frog or even an amulet.
+const medicalVariants={
+ Hippolytus:[['насчитал','насчитала'],['побледнел','побледнела']],
+ Josephine:[['спросил','спросила'],['она сказала','жабка сказала']],
+ Giselle:[['осмотрел','осмотрела'],['к глазам его супруги','к её глазам']],
+ Gram:[['выписал','выписала'],['с ним','с ней']],
+ Hestia:[['спросил','спросила'],['Он записал','Она записала']],
+ Gwendolyn:[['велел','велела']],
+ Virsavia:[['сказал','сказала'],['спросил','спросила']],
+ Vivienne:[['спросил','спросила'],['он отпустил','она отпустила'],['попросил','попросила']],
+ Vanessa:[['подтвердил','подтвердила'],['купил','купила'],['обещал','обещала'],['защитит его','защитит её']],
+ Valdes:[['осмотрел','осмотрела']],
+ Bellatrix:[['спросил','спросила'],['ему ваше','ей ваше'],['Он тоже рассмеялся','Она тоже рассмеялась']],
+ Aulus:[['Целитель сообщил','Целительница сообщила'],['ему, что его','ей, что её'],['он огорчился','она огорчилась']],
+ Arsenius:[['нашёл','нашла']],
+ Antonin:[['подтвердил','подтвердила'],['проверил','проверила'],['Поблагодарите его','Поблагодарите её']],
+ Arman:[['снял','сняла'],['заказал','заказала']],
+ Alexandrite:[['подтвердил','подтвердила'],['купил','купила'],['его примеру','её примеру']],
+ Aurora:[['спрашивал','спрашивала']],
+ Simona:[['ваш целитель','ваша целительница'],['убеждался','убеждалась']],
+ Whisper:[['выяснял','выясняла']],
+ Aldo:[['Целитель готов','Целительница готова']],
+ Emmett:[['потратил','потратила']],
+ Julia:[['сказал','сказала'],['посоветовал','посоветовала']],
+ Ellen:[['Он сказал','Она сказала']],
+ Lavinia:[['извинился','извинилась'],['отнял','отняла'],['он один счёл','она одна сочла']],
+ Georgie:[['Он подтвердил','Она подтвердила']],
+ Noah:[['подтвердил','подтвердила']],
+ Marlene:[['Он сказал','Она сказала']],
+ Charity:[['По его часам','По её часам']],
+ Lily:[['отпустил','отпустила'],['увидел','увидела']],
+ Sirius:[['выдал','выдала']],
+ Dirk:[['выдал','выдала']],
+ Barty:[['велел','велела']],
+ Remus:[['подтвердил','подтвердила']],
+ Peter:[['осмотрел','осмотрела']],
+ James:[['Целитель дал','Целительница дала']],
+ Gideon:[['признал','признала']],
+ Millicent:[['подтвердил','подтвердила']]
+};
+function medicalComplaint(id,duty){
+ let text=PERSONAL_MAIL[id].medical;
+ if(id==='Giselle'&&!duty.female)text=text.replace('к глазам его супруги','к его глазам');
+ if(!duty.female)return text;
+ for(const [a,b] of medicalVariants[id]||[])text=text.replaceAll(a,b);
+ return text.replace(/([Цц])елител([ьяю])(?![а-яё])/gu,(_,first,ending)=>
+   first+'елительниц'+(ending==='я'?'ы':ending==='ю'?'е':'а'))
+}
 function letters(s){
  if(s.at!==s.cases.length)return [];
  const messages=[];
+ const duty=HEALERS[s.healer]||HEALERS.Janus;
+ const signature=duty.name+', '+(duty.female?'целительница':'целитель')+' Святого Мунго';
  s.log.forEach(({choice},i)=>{
   const c=s.cases[i],person=CAST[c.id],want=expected(c);
   if(choice===want)return;
   let from=person.name,subject,body;
   if(maskReports[c.mask]){
-   [from,subject,body]=maskReports[c.mask][choice]
+   [from,subject,body]=maskReports[c.mask][choice];
+   if(choice==='heal')from=signature
   }else if(c.mask==='Serpent'){
    const pass='Пропуск № '+c.serial;
    if(choice==='renew'){
     from='Бюро пропусков';subject='Кому возвращать мантию?';
     body=pass+' всё ещё у нас. Попросили посетителя расписаться, в ответ услышали шипение. Мантия осела на пол, а из рукава выползла огромная изумрудная змея. Авроры поймали её за шкафом с бланками. В следующий раз вызывайте их прямо к арке.'
    }else if(choice==='heal'){
-    from='Янус Тики, целитель Святого Мунго';subject='Сбежала с кушетки';
-    body=pass+' нашли в кармане пустой мантии. Едва я отвернулся за палочкой, как действие Оборотного зелья закончилось. Изумрудная змея скользнула с кушетки в вентиляционную решётку. Теперь у нас в приёмной шестеро авроров и ни одного пациента.'
+    from=signature;subject='Сбежала с кушетки';
+    body=pass+' нашли в кармане пустой мантии. Едва я '+(duty.female?'отвернулась':'отвернулся')+' за палочкой, как действие Оборотного зелья закончилось. Изумрудная змея скользнула с кушетки в вентиляционную решётку. Теперь у нас в приёмной шестеро авроров и ни одного пациента.'
    }else{
     from='Дежурный аврор';subject='Лифт до Отдела тайн';
     body=pass+' и сброшенную мантию нашли в лифте. Когда двери открылись, наружу выползла изумрудная змея. На девятом уровне перекрыты все выходы. Впредь, если в ответ на вопрос слышите шипение, сразу вызывайте патруль.'
@@ -225,7 +328,8 @@ function letters(s){
   }else{
    const type=choice==='aurors'?'arrest':choice==='heal'?'medical':'neglect';
    subject={arrest:'Незаконное задержание',medical:'Необоснованный осмотр',neglect:'Пропущенное проклятие'}[type];
-   body=choice==='renew'?'Сотрудники бюро вызвали мне целителя. Врач подтвердил диагноз — '+c.spell.toLowerCase()+'. В следующий раз проверьте, пожалуйста, чары, прежде чем отправлять человека в очередь.':PERSONAL_MAIL[c.id][type];
+   if(choice==='renew')body='Сотрудники бюро вызвали мне целителя. Врач подтвердил диагноз — '+c.spell.toLowerCase()+'. В следующий раз проверьте, пожалуйста, чары, прежде чем отправлять человека в очередь.';
+   else body=type==='medical'?medicalComplaint(c.id,duty):PERSONAL_MAIL[c.id][type];
   }
   if(c.kind==='curse'&&choice==='aurors')body+=' Проклятие удалось снять только в Аврорате.';
   messages.push({i,from,subject,body})
