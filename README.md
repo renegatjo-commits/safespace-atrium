@@ -5,11 +5,11 @@
 ## Как играть
 
 - На смену даётся восемь зарядов зеркала. Заряд расходуется при первом открытии зеркала для посетителя. Пока он у арки, повторный осмотр бесплатный. Ведите зеркало по портрету мышью, пальцем или стрелками. Удерживайте Shift со стрелками для точной наводки.
-- В досье семь записей, в том числе образование и дата рождения. В пропуск попадают три записи. Спросить можно о любых трёх, даже если на пропуске их нет. Для школы с факультетами оба названия приведены в одной строке.
-- У гостей разовые пропуска. Отдел указан над заголовком, а цель визита можно сверить с досье или уточнить одним из трёх вопросов. Цели визитов придуманы для игры. У [Авроры](https://renegatjo-commits.github.io/safespace-atrium/#portraits/Aurora), [Александрит](https://renegatjo-commits.github.io/safespace-atrium/#portraits/Alexandrite), [Армана](https://renegatjo-commits.github.io/safespace-atrium/#portraits/Arman) и [Долохова](https://renegatjo-commits.github.io/safespace-atrium/#portraits/Antonin) мимика меняется у арки и в разделе «Портреты». В зеркале лицо неподвижно, чтобы можно было разглядеть чары. Сама по себе мимика не выдаёт подмену.
+- В каждом досье семь записей. У Ванессы Мур вместо даты рождения можно уточнить, чему её научила бабушка. В пропуск попадают три записи. Спросить можно о любых трёх, даже если на пропуске их нет. Для школы с факультетами оба названия приведены в одной строке.
+- У гостей разовые пропуска. Отдел указан над заголовком, а цель визита можно сверить с досье или уточнить одним из трёх вопросов. Цели визитов придуманы для игры. У [Авроры](https://renegatjo-commits.github.io/safespace-atrium/#portraits/Aurora), [Александрит](https://renegatjo-commits.github.io/safespace-atrium/#portraits/Alexandrite), [Армана](https://renegatjo-commits.github.io/safespace-atrium/#portraits/Arman), [Долохова](https://renegatjo-commits.github.io/safespace-atrium/#portraits/Antonin), [Арсениуса](https://renegatjo-commits.github.io/safespace-atrium/#portraits/Arsenius), [Аулуса](https://renegatjo-commits.github.io/safespace-atrium/#portraits/Aulus), [Беллатрикс](https://renegatjo-commits.github.io/safespace-atrium/#portraits/Bellatrix), [Вальдеса](https://renegatjo-commits.github.io/safespace-atrium/#portraits/Valdes) и [Ванессы](https://renegatjo-commits.github.io/safespace-atrium/#portraits/Vanessa) мимика меняется у арки и в разделе «Портреты». В зеркале лицо неподвижно, чтобы можно было разглядеть чары. Сама по себе мимика не выдаёт подмену.
 - Сопоставьте следы чар с памяткой. Безвредные чары сами по себе не мешают проходу.
 - Каждому посетителю можно задать до трёх вопросов. На всю смену выдано три флакона антидота.
-- В разделе «Портреты» можно посмотреть всех 37 посетителей и сцену с Янусом Тики. Просмотр не влияет на смену.
+- В разделе «Портреты» можно посмотреть всех 42 посетителей и сцену с Янусом Тики. Просмотр не влияет на смену.
 
 ## Запуск
 
