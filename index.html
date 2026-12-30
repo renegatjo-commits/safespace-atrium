@@ -8,6 +8,14 @@
 <link rel="icon" href="art/crest.webp">
 <link rel="stylesheet" href="style.css?v=dossier10">
 <style id="ward-style">
+/* Keep the lower seam under the counter even on a leaning pose.
+   Cast the shadow after cutting the outline so it follows the cloth. */
+#face,.patient .still{filter:none}
+#actor{filter:drop-shadow(0 10px 12px #160a0455)}
+.patient{filter:drop-shadow(0 5px 12px #100a0866)}
+@media(min-width:801px),(min-width:681px) and (orientation:landscape){
+ #actor{bottom:-3.25%}
+}
 .gallery img{object-fit:contain;object-position:50% 100%}
 .cinematic .scene{align-self:end;height:100%;max-height:100dvh}
 @media(max-height:480px){
@@ -95,7 +103,7 @@
 <script src="mail.js?v=mungo27"></script>
 <script src="extra.js?v=mungo27"></script>
 <script src="rules.js?v=mungo27"></script>
-<script src="mirror.js?v=offduty1"></script>
-<script src="motion.js?v=mungo27"></script>
-<script src="game.js?v=spleen28"></script>
+<script src="mirror.js?v=sleeves29"></script>
+<script src="motion.js?v=sleeves29"></script>
+<script src="game.js?v=sleeves29"></script>
 </body></html>

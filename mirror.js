@@ -276,6 +276,7 @@ function holdMirror(c){
  const field=$('scopeField'),patient=field.querySelector('.patient'),face=patient.querySelector('img'),
   glass=field.querySelector('.hand-mirror'),canvas=glass.querySelector('canvas'),g=canvas.getContext('2d');
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ Robe.fit(face,c.id);
  const positions=mirrorPoints[c.id],curse=CURSES.indexOf(c.spell),clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
  const ward=household(c),wardIndex=wards.indexOf(c.spell);
  let width,height,side,ox,oy,dx,dy,mw,zoom,first=true,
@@ -305,7 +306,10 @@ function holdMirror(c){
   g.setTransform(1,0,0,1,0,0);
   g.clearRect(0,0,pixels,pixels);
   g.setTransform(q,0,0,q,pixels*.5+(ox-dx)*q,pixels*.5+(oy-dy)*q);
-  if(face.complete&&face.naturalWidth)g.drawImage(face,0,0,side,side);
+  if(face.complete&&face.naturalWidth){
+   g.save();Robe.clip(g,c.id,0,0,side,side);
+   g.drawImage(face,0,0,side,side);g.restore()
+  }
   g.scale(side/100,side/100);
   if(effect){
    if(active===curse)drawTrace(g,active,c.id,t);

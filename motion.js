@@ -4,6 +4,86 @@ const quips=[
  {speaker:'Янус Тики',parts:['Свободен,','не отлынивай от работы.']},
  {speaker:'Карадок Дирборн',parts:['Не нравится, что заставляю','работать тебя?']}
 ].map(q=>({...q,text:q.parts.join(' ')}));
+// The busts share a bottom anchor, but their painted shoulders and cuffs
+// meet the edge of the sheet at different heights. Trace only the outside
+// of the cloth, in thousandths of the artboard. Keep the same seam through
+// all the drawings of a gesture, including animated WebP frames.
+const Robe=(()=>{
+ const hem=[57,606, 33,705,17,924,4,1000];
+ const fitted=[89,588, 55,674,45,742,36,798, 28,842,9,922,3,1000];
+ const wide=[102,572, 65,632,61,703,51,746, 36,814,14,867,4,1000];
+ const drape=[94,560, 64,629,53,719,42,773, 30,833,12,914,3,1000];
+ const pleat=[58,597, 39,651,33,706,30,733, 28,753,34,765,31,786, 27,810,9,912,4,1000];
+ const velvet=[50,572, 30,633,24,707,23,736, 22,755,29,761,26,789, 22,834,8,913,3,1000];
+ const fur=[47,490, 27,551,12,647,10,701, 8,756,27,791,41,823, 29,869,8,945,5,1000];
+ const gold=[0,771, 0,800,10,820,33,833, 22,880,11,938,3,1000];
+ const goldR=[0,761, 1,791,10,808,34,821, 23,853,13,920,4,1000];
+ const mantle=[0,705, 2,746,21,778,46,804, 25,871,11,949,4,1000];
+ const folds=[95,604, 64,655,50,706,46,767, 41,832,10,927,4,1000];
+ const narrow=[30,680, 21,777,8,966,4,1000];
+ const cap=[90,560, 54,641,42,712,38,747, 34,803,11,920,4,1000];
+ const soft=[49,507, 43,581,40,659,36,706, 31,777,10,876,3,1000];
+ const profiles={
+  Helbert:[gold,goldR],Gabriel:[gold,goldR],Damocles:[mantle,mantle],
+  Hestia:[[68,602, 62,666,48,698,39,771, 30,833,13,907,4,1000],fitted],Gram:[folds,wide],Giselle:[velvet,velvet],
+  Virsavia:[pleat,pleat],Gwendolyn:[pleat,fitted],Hippolytus:[cap,drape],
+  Arman:[drape,drape],Aulus:[drape,drape],Valdes:[wide,wide],
+  Vanessa:[pleat,fitted],Vivienne:[pleat,fitted],Josephine:[cap,fitted],
+  Bellatrix:[fitted,drape],Arsenius:[fitted,fitted],Antonin:[cap,cap],
+  Ethan:[drape,drape],Anthony:[fitted,drape],Arnold:[fitted,drape],
+  Noah:[drape,wide],Emmett:[soft,soft],James:[drape,fitted],Evan:[fitted,drape],
+  Millicent:[cap,cap],Whisper:[fitted,fitted],Aldo:[fitted,drape],
+  Lavinia:[fur,fur],Kellay:[cap,cap],Sirius:[hem,fitted],
+  Remus:[narrow,soft],Simona:[hem,[85,691, 56,825,45,957,35,1000]],
+  Charity:[[107,797, 107,894,103,980,86,1000],hem],
+  Caradoc:[fitted,hem],CaradocExit:[null,[144,708, 58,758,26,787,26,850, 26,916,12,961,5,1000]],
+  Riddle:[fitted,fitted],Vampire:[cap,cap],Crone:[narrow,narrow],Elder:[narrow,narrow],
+  OfficerL:[null,null],OfficerR:[null,null],Serpent:[null,null],Aurora:[null,null]
+ };
+ const cache=new Map();
+ function outline(key){
+  const id=key.replace(/(React|Turn|Loop|Pass|Gate|Mid|Watch|Grin|Look|Reply)$/,'');
+  if(cache.has(id))return cache.get(id);
+  const [left,right]=profiles[id]||[hem,hem];
+  if(!left&&!right)return null;
+  let d='M0 0';
+  if(left){
+   d+='V'+(left[1]-32)+'L'+left[0]+' '+left[1]+'C'+left.slice(2).join(' ');
+  }else d+='V1000';
+  if(right){
+   const points=[];
+   for(let i=right.length-2;i>=0;i-=2)points.push(1000-right[i],right[i+1]);
+   d+='H'+points[0]+'C'+points.slice(2).join(' ')+'L1000 '+(right[1]-32);
+  }else d+='H1000';
+  // The crown on these drawings also meets the top of the sheet.
+  if(id==='Ethan')d+='V0H642L615 20C589 9 587 7 568 9C545 2 523 0 505 4C476 -2 448 4 435 10Q402 4 380 18L348 0Z';
+  else if(id==='Riddle')d+='V0H613L562 10Q527 -2 500 2Q463 1 437 13L401 0Z';
+  else d+='V0Z';
+  const shape={d};
+  cache.set(id,shape);
+  return shape
+ }
+ function fit(img,id){
+  const shape=outline(id);
+  if(!shape)return;
+  if(!shape.mask){
+   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000"><path fill="white" d="'+shape.d+'"/></svg>';
+   shape.mask='url("data:image/svg+xml,'+encodeURIComponent(svg)+'") 50% 100% / contain no-repeat';
+  }
+  img.style.webkitMask=shape.mask;
+  img.style.mask=shape.mask
+ }
+ // Keep the camera transform intact when clipping a figure within a scene.
+ function clip(g,id,x,y,w,h){
+  const shape=outline(id);
+  if(!shape)return;
+  const current=g.getTransform();
+  g.translate(x,y);g.scale(w/1000,h/1000);
+  g.clip(shape.path||(shape.path=new Path2D(shape.d)));
+  g.setTransform(current)
+ }
+ return {fit,clip}
+})();
 const Film=(()=>{
  const cache=new Map(),canvas=document.getElementById('cinema'),skipButton=document.getElementById('skip');
  const pi=Math.PI,TAU=2*pi;
@@ -144,7 +224,9 @@ const Film=(()=>{
  function plate(k,x,y,h,opacity=1){
   if(opacity<=0)return;
   const im=picture(k),w=h*im.naturalWidth/im.naturalHeight;
-  g.save();g.globalAlpha*=opacity;g.drawImage(im,x-w/2,y-h,w,h);g.restore()
+  g.save();g.globalAlpha*=opacity;
+  Robe.clip(g,k,x-w/2,y-h,w,h);
+  g.drawImage(im,x-w/2,y-h,w,h);g.restore()
  }
  function oval(x,y,rx,ry,color){
   g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.fill()
