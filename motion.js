@@ -25,7 +25,9 @@ const Robe=(()=>{
  const soft=[49,507, 43,581,40,659,36,706, 31,777,10,876,3,1000];
  const josef=[60,680, 36,724,24,778,19,819, 13,877,9,942,3,1000];
  const lapel=[82,681,43,725,28,795,22,848, 15,893,8,965,3,1000];
+ const thorn=[70,646,37,684,29,741,24,798, 20,853,9,942,3,1000];
  const profiles={
+  Christopher:[thorn,thorn],
   Coriolan:[lapel,lapel],
   Josef:[josef,josef],
   Helbert:[gold,goldR],Gabriel:[gold,goldR],Damocles:[mantle,mantle],
@@ -185,13 +187,13 @@ const Film=(()=>{
  }
  // Transparent animation over the loaded illustration. The two squares share
  // the same lower edge, including narrow windows where the image is letterboxed.
- function familiar(face){
+ function animatedLayer(id,face){
   const media=matchMedia('(prefers-reduced-motion: reduce)');
   const light=new Image();
   light.className='familiar';light.alt='';light.draggable=false;
   const refresh=()=>{
    if(media.matches||document.hidden){light.remove();return}
-   if(!light.src)light.src=assets.CoriolanLoop;
+   if(!light.src)light.src=assets[id+'Loop'];
    face.parentElement.append(light)
   };
   media.addEventListener?.('change',refresh);
@@ -204,7 +206,7 @@ const Film=(()=>{
   }
  }
  function rehearsal(id,face,preview=false){
-  if(id==='Coriolan')return familiar(face);
+  if(id==='Coriolan'||id==='Christopher')return animatedLayer(id,face);
   if(assets[id+'Loop']){
    const stopFace=facialLoop(id,face);
    if(id!=='Aurora'&&id!=='Alexandrite')return stopFace;

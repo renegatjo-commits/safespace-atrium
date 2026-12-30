@@ -1,5 +1,5 @@
 'use strict';
-const assets=Object.fromEntries([...ids.filter(id=>!HEALERS[id]),...healerIds.map(healerArt),...[...new Set(healerIds.filter(id=>HEALERS[id].partner).map(coupleArt))].flatMap(id=>['Near'+id,'Kiss'+id]),...banterArt.filter(k=>k!=='CaradocReact'),'LeanRose','LeanLucilla','RoseLoop','LucillaLoop','JanusLoop','ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','HelbertLoop','HestiaLoop','GramLoop','GiselleLoop','JosephineLoop','HippolytusLoop','JosefLoop','CoriolanLoop','CoriolanGlass','JuliaLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Rose','Lucilla','Janus','Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Helbert','Hestia','Gram','Giselle','Josephine','Hippolytus','Josef','Coriolan','Julia','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(['JanusHalf','JanusFold','JanusWait','JanusRoll'].includes(k)?'?v=portraits26':['Julia','JuliaLoop'].includes(k)?'?v=frames35':k==='BellatrixLoop'?'?v=bella32':k==='HestiaLoop'?'?v=flight29':k==='AlexandriteLoop'?'?v=avery13':['KissLucilla','KissRose','HelbertLoop'].includes(k)?'?v=banter1':['NearLucilla','NearRose'].includes(k)?'?v=likeness1':k==='Lucilla'?'?v=healers2':'')]));
+const assets=Object.fromEntries([...ids.filter(id=>!HEALERS[id]),...healerIds.map(healerArt),...[...new Set(healerIds.filter(id=>HEALERS[id].partner).map(coupleArt))].flatMap(id=>['Near'+id,'Kiss'+id]),...banterArt.filter(k=>k!=='CaradocReact'),'LeanRose','LeanLucilla','RoseLoop','LucillaLoop','JanusLoop','ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','HelbertLoop','HestiaLoop','GramLoop','GiselleLoop','JosephineLoop','HippolytusLoop','JosefLoop','CoriolanLoop','CoriolanGlass','ChristopherLoop','JuliaLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Rose','Lucilla','Janus','Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Helbert','Hestia','Gram','Giselle','Josephine','Hippolytus','Josef','Coriolan','Christopher','Julia','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(['JanusHalf','JanusFold','JanusWait','JanusRoll'].includes(k)?'?v=portraits26':['Julia','JuliaLoop'].includes(k)?'?v=frames35':k==='BellatrixLoop'?'?v=bella32':k==='HestiaLoop'?'?v=flight29':k==='AlexandriteLoop'?'?v=avery13':['KissLucilla','KissRose','HelbertLoop'].includes(k)?'?v=banter1':['NearLucilla','NearRose'].includes(k)?'?v=likeness1':k==='Lucilla'?'?v=healers2':'')]));
 assets.Janus=assets.Doctor;
 const glyphs={
  people:'M4 20a8 7 0 0116 0zM12 3a4 4 0 100 8 4 4 0 000-8zM3 3v18h18V3Z',
@@ -143,6 +143,7 @@ function prepareVisitor(c){
   image.id=id;image.alt=id==='face'?CAST[c.id].name:'';image.draggable=false;
   const badge=assets[c.id+'Pass'];
   if((badge||assets[c.id+'Loop'])&&id==='face')image.className='painted-guest';
+  if(id==='face'&&c.id==='Christopher')image.className+=' letter-guest';
   if(id==='face')Robe.fit(image,c.id);
   image.src=badge||assets[c.id];
   return image
@@ -227,6 +228,20 @@ function speechSlip(c,k){
 }
 // Inflect the known spoken forms without guessing unknown or future answers.
 const spokenForms=new Map([
+ ["Заявить о шантаже письмами",["Я по поводу шантажа. Мне присылают письма с угрозами","Я по поводу шантаже. Мне присылают письма с угрозами"]],
+ ["Опознать брошь покровительницы",["Меня попросили опознать брошь моей покровительницы"]],
+ ["22 года",["Мне двадцать два года","Мне двадцать два лет"]],
+ ["23 года",["Мне двадцать три года"]],
+ ["14:30",["На половину третьего","На половине третьего"]],
+ ["15:30",["На половину четвёртого"]],
+ ["От своего имени",["От своего имени","От своего имя"]],
+ ["По доверенности",["По доверенности, от имени подруги"]],
+ ["Два письма",["В описи два письма","В описи два писем"]],
+ ["Три письма",["Я указал три письма"]],
+ ["Подлинники",["К заявлению прилагаю подлинники","К заявление прилагаю подлинники"]],
+ ["Копии",["Только копии"]],
+ ["Лично в Аврорате",["Я сам заберу ответ в Аврорате. Так надёжнее","Я сам заберу ответ в Аврората. Так надёжнее"]],
+ ["Совиной почтой",["Пришлите мне ответ с совой"]],
  ["Оформить поставки из Парижа",["Оформляю поставки из Парижа","Оформляю поставки из Парижу"]],
  ["Согласовать открытие филиала",["Я здесь по поводу открытия филиала"]],
  ["Макнейр",["При рождении я носил фамилию Макнейр","При рождение я носил фамилию Макнейр"]],
@@ -623,7 +638,7 @@ function portrait(id){
  const photo=img(v.id,'portrait');
  const details=v.registry?registryLine(v)+'<p class="registry-history">Фамилия при рождении — '+v.facts[1].truth+'.<br>'+v.facts[2].truth+' · Владелец сети магических магазинов в Париже.</p>':'';
  panel('portrait',title(v.name,v.office?'Разовый пропуск · '+v.office:'Архив Министерства')+
-  (v.registry?'<div class="registry-portrait">'+photo+'</div>':photo)+details+
+  (v.registry||id==='Christopher'?'<div class="registry-portrait">'+photo+'</div>':photo)+details+
   '<p>'+v.facts[0].truth+'</p>'+(guest?'<p>Приходит по разовому пропуску в свободные от дежурства дни.</p>':'')+footer)
  if(!HEALERS[id])Film.preview(id)
 }

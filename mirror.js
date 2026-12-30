@@ -14,6 +14,7 @@ const guide=[
 ];
 // Coordinates are fixed to the painted neutral portrait, not the viewport.
 const mirrorPoints={
+  Christopher:[[51.18,27.67],[51.04,40.31],[33.04,72.04],[77.83,81.54]],
   Coriolan:[[50.14,31.66],[50.15,46.17],[29.24,74.9],[68.05,76.32]],
   "Josef":[[48.2,26.76],[47.45,38.75],[28.2,71.0],[78.7,80.47]],
   "Janus":[[43.76,21.36],[44.00,32.50],[55.42,50.92],[76.58,61.92]],
@@ -75,6 +76,7 @@ const mirrorPoints={
   "Millicent":[[49.3,28.3],[49.7,40.7],[49.7,61.7],[66.3,80.3]]
 };
 const pupilPair={
+  Christopher:[[45.14,27.3],[57.38,28.0]],
   Coriolan:[[43.34,31.34],[56.94,31.98]],
   "Josef":[[42.26,26.16],[54.15,27.35]],
   "Janus":[[39.65,21.38],[47.87,21.34]],
@@ -368,7 +370,7 @@ function holdMirror(c){
   const oldX=(dx-ox)/side,oldY=(dy-oy)/side;
   width=field.clientWidth;height=field.clientHeight;
   if(!width||!height)return;
-  const wideTargets=c.id==='Coriolan';
+  const wideTargets=c.id==='Coriolan'||c.id==='Christopher';
   side=Math.min(height*.988,width*(wideTargets?1.24:1.72));
   // In portrait mode centre the strip covering all four anatomical targets.
   ox=(width-side)/2-(wideTargets?0:Math.max(0,side-width)*.12);oy=height-side;

@@ -48,9 +48,11 @@ h1{font:normal clamp(1.5rem,min(2.56vw,4.2vh),3rem)/1.01 var(--serif);color:#ffe
 @keyframes walk{0%{opacity:0;filter:brightness(.5) blur(4px);transform:translate(-9%,-1%) scale(.82)}45%{opacity:.95;transform:translate(-3%,1%) scale(.935)}70%{transform:translate(-1%,0%) scale(.975)}100%{transform:none}}
 /* The rotated pass needs a gutter. Centre replies on the visitor,
    letting long lines shift left only as far as the pass requires. */
-.quote{
+:where(#actor:has(.letter-guest)),.quote{
  --room:min(54vw,calc(var(--pass-x) - var(--pass-w) / 2 - 3vw));
  --edge:calc(var(--pass-x) - var(--pass-w) / 2 - 1.5vw - var(--guest-x));
+}
+.quote{
  position:absolute;bottom:clamp(3px,.7%,7px);left:0;
  width:max-content;min-width:min(44%,var(--room));max-width:var(--room);
  transform:translateX(min(50cqw - 50%,var(--edge) - 100%));padding:.31em 1.52em .35em;
@@ -243,7 +245,8 @@ dialog p{margin:12px auto;font:normal 1.1rem/1.38 var(--body);max-width:60ch;tex
  .pass{height:92%;width:auto;aspect-ratio:1.22}.ministry{display:none}.pass-head{margin-top:6cqw}
  #actor{height:88%}
  /* Landscape pass is 92% of the scene height, with a 1.19 aspect ratio. */
- .quote,.quote.detection{--pass-w:109.48cqh;font-size:.90625rem;padding:.32em 1.38em .36em}
+ :where(#actor:has(.letter-guest)),.quote{--pass-w:109.48cqh}
+ .quote,.quote.detection{font-size:.90625rem;padding:.32em 1.38em .36em}
  .brand img{width:37px}.brand h1{font-size:1.24rem;max-width:unset}.progress{font-size:1rem}#steps i{width:4px}.round{width:33px;font-size:1rem}
  #tools strong,#choices .enamel{font-size:1.02rem}#tools small{font-size:.76rem}#tools div{height:45%}.legend{font-size:.78rem}#choices{height:60%}
 }
@@ -588,4 +591,21 @@ dialog.scope{
  dialog:has(.dossier-table) .dialog-head{margin-bottom:8px}
  dialog:has(.dossier-table) .notice{margin:8px 0;min-height:40px}
  .dossier-table~.dialog-buttons{margin-top:12px}
+}
+
+/* On a short stage the caption can hide the seal before the letter takes off.
+   Reserve the measured caption height, letting it overlap only the coat hem. */
+.visitor:has(.letter-guest){display:flex;flex-direction:column;justify-content:flex-end}
+@container (max-height: 550px) or (aspect-ratio < 1 / 1){
+ #actor:has(.letter-guest){
+   position:relative;bottom:0;min-height:0;margin-top:2cqh;
+   width:var(--room);left:min(50cqw - var(--room) / 2,var(--edge) - var(--room))
+ }
+ #actor:has(.letter-guest) ~ .quote{
+   position:relative;flex:none;width:var(--room);bottom:0;
+   margin:calc(-1 * min(10cqh,var(--room) / 9)) 0 3px
+ }
+}
+@media(max-width:800px) and (orientation:portrait),(max-width:680px){
+ #actor:has(.letter-guest){--room:97%;--edge:98.5cqw}
 }
