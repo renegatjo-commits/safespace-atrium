@@ -1,5 +1,5 @@
 'use strict';
-const assets=Object.fromEntries([...ids,'ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','HelbertLoop','HestiaLoop','GramLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Helbert','Hestia','Gram','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(k==='AlexandriteLoop'?'?v=avery13':'')]));
+const assets=Object.fromEntries([...ids,'ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','HelbertLoop','HestiaLoop','GramLoop','GiselleLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Helbert','Hestia','Gram','Giselle','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(k==='AlexandriteLoop'?'?v=avery13':'')]));
 const glyphs={
  people:'M4 20a8 7 0 0116 0zM12 3a4 4 0 100 8 4 4 0 000-8zM3 3v18h18V3Z',
  renew:'M16 3H4Q2 3 2 5V19Q2 21 4 21H18Q20 21 20 19V12M6 8H11M6 12H8M10 17L11 13L20 4L23 7L14 16Z',
@@ -219,6 +219,17 @@ function speechSlip(c,k){
 }
 // Inflect the known spoken forms without guessing unknown or future answers.
 const spokenForms=new Map([
+ ['Опознать поддельный антидот',['Меня пригласили на опознание поддельного антидота','Меня пригласили на опознании поддельного антидота']],
+ ['Проверить пломбы на флаконах',['Мне нужно проверить пломбы на флаконах']],
+ ['Ива, волос вейлы, 10 дюймов',['Ива с волосом вейлы. Десять дюймов','Ива с волосом вейле. Десять дюймов']],
+ ['Ива, волос единорога, 10 дюймов',['Ива с волосом единорога. Десять дюймов']],
+ ['Академия магии Шармбатон',['Я окончила академию магии Шармбатон','Я окончила академии магии Шармбатон']],
+ ['Собственная смерть',['Боггарт показывает мне мою собственную смерть','Боггарт показывает мне мою собственной смерть']],
+ ['Смерть мужа',['Я вижу смерть мужа']],
+ ['Ветивер, кашмеран, пион, мускатный орех, ревень и дождь',['Сначала пионом и дождём. Потом различаю ветивер, кашмеран, мускатный орех и ревень','Сначала пионом и дождя. Потом различаю ветивер, кашмеран, мускатный орех и ревень']],
+ ['Ветивер, кашмеран, роза, мускатный орех, ревень и дождь',['Сначала розой и дождём. Потом различаю ветивер, кашмеран, мускатный орех и ревень']],
+ ['Зельеварение',['Я обожала уроки зельеварения','Я обожала уроки зельеварению']],
+ ['Заклинания',['Больше всего любила заклинания']],
  ['Сообщить о нашествии мандрагор',['Я пришёл сообщить о нашествии мандрагор','Я пришёл сообщить о нашествие мандрагор']],
  ['Вызвать помощь в оранжерею',['Хочу вызвать помощь в оранжерею']],
  ['Грецкий орех, сердечная жила дракона',['Из грецкого ореха, с сердечной жилой дракона','Из грецкого ореха, с сердечной жилой дракону']],
