@@ -1,5 +1,5 @@
 'use strict';
-const banterArt=['CaradocReact','JanusHalf','JanusFold','JanusWait','JanusRoll','CaradocLook','CaradocGrin','CaradocReply','CaradocExit'];
+const banterArt=['CaradocReact','JanusHalf','JanusFold','JanusWait','JanusBlink','JanusRoll','CaradocLook','CaradocGrin','CaradocReply','CaradocExit'];
 const quips=[
  {speaker:'Янус Тики',parts:['Свободен,','не отлынивай от работы.']},
  {speaker:'Карадок Дирборн',parts:['Не нравится, что заставляю','работать тебя?']}
@@ -138,37 +138,9 @@ const Film=(()=>{
  function wait(id){rest();idle=rehearsal(id,$('face'))}
  function preview(id){
   posePreview?.();posePreview=null;
-  if(id)posePreview=rehearsal(id,document.querySelector('.portrait'),true)
+  if(id&&!HEALERS[id])posePreview=rehearsal(id,document.querySelector('.portrait'),true)
  }
 
- function previewHealer(screen,healer='Janus',personal=false){
-  const c={id:personal&&HEALERS[healer].partner||'Caradoc',kind:'curse',mask:null,healer,omitCloseUp:!personal},k='heal';
-  preview();
-  let active=true,frameId=0,previous=0,last=0,clock=0;
-  const pen=screen.getContext('2d',{alpha:false});
-  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const duration=healingTime(c);
-  const portrait=hasBanter(c)?11.61:isRomanticCure(c,healer)?6.98:2.16;
-  function paint(time){
-   if(!active||!screen.isConnected)return;
-   if(previous&&!document.hidden)clock+=Math.min(.1,(time-previous)/1000);
-   previous=time;
-   const end=still||clock>=duration;
-   if(end||(!document.hidden&&time-last>30)){
-    last=time;
-    const saved=[g,W,H];
-    try{
-     g=pen;W=screen.width;H=screen.height;g.imageSmoothingQuality='high';
-     drawScene(c,k,end?portrait:filmTime(c,k,clock),true);
-    }finally{ [g,W,H]=saved }
-   }
-   if(!end)frameId=requestAnimationFrame(paint)
-  }
-  posePreview=()=>{active=false;cancelAnimationFrame(frameId)};
-  Promise.all(scenePictures(c,k).map(id=>picture(id).decode()))
-   .then(()=>{if(active)frameId=requestAnimationFrame(paint)})
-   .catch(()=>{if(active)screen.replaceWith(document.createTextNode('Не удалось открыть сцену. Попробуйте ещё раз.'))})
- }
  function plate(k,x,y,h,opacity=1){
   if(opacity<=0)return;
   const im=picture(k),w=h*im.naturalWidth/im.naturalHeight;
@@ -318,13 +290,14 @@ const Film=(()=>{
   const away=t>=9.75,finalSize=Math.min(H*1.37,W*1.65),janus=mix(scale,finalSize,close);
   const base=mix(bottom,Math.max(H*.955,H*.062+finalSize),close);
   const dx=mix(W/2+gap,W*.499,close);
-  // Painted cels, with the gaze held in place as the sleeves cross.
+  // Hold the original portrait in place as the sleeves come up.
   let pose='Doctor';
-  if(t>=3.42)pose=t<3.72?'JanusHalf':t<6.48?'JanusFold':t<11.06?'JanusWait':'JanusRoll';
-  if(t>5.99&&t<6.48)pose='JanusWait';
-  const adjust=pose==='Doctor'?0:1;
+  if(t>=3.42)pose=t<3.72?'JanusHalf':'JanusWait';
+  if((t>=3.93&&t<4.54)||(t>=4.8&&t<5.32)||(t>=5.49&&t<6.08))pose='JanusFold';
+  if((t>=7.52&&t<7.64)||(t>=10.92&&t<11.06))pose='JanusBlink';
+  if(t>=11.06)pose='JanusRoll';
   const stillness=.0035*Math.sin(t*3.1);
-  const jx=dx-.033*janus*adjust;
+  const jx=dx;
   const jy=base+janus*(stillness+.021*Math.sin(pi*fade(t,3.4,3.98)));
   hall(t);
   if(out<1){
@@ -748,5 +721,5 @@ const Film=(()=>{
   Promise.all(ready).then(()=>{if(alive)raf=requestAnimationFrame(frame)}).catch(()=>end());
   if(!simple)setTimeout(()=>{if(alive)skipButton.hidden=false},1400)
  }
- return {wait,rest,prime,play,preview,previewHealer,skip(){if(stop)stop()}}
+ return {wait,rest,prime,play,preview,skip(){if(stop)stop()}}
 })();
