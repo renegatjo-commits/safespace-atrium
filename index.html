@@ -8,6 +8,17 @@
 <link rel="icon" href="art/crest.webp">
 <link rel="stylesheet" href="style.css?v=dossier10">
 <style id="ward-style">
+.gallery img{object-fit:contain;object-position:50% 100%}
+.cinematic .scene{align-self:end;height:100%;max-height:100dvh}
+@media(max-height:480px){
+ .cinematic #skip{font-size:.87rem;padding:5px 9px;bottom:2%}
+ .treating .healer-name{top:auto;bottom:2%;left:2%;transform:none;text-align:left;font-size:.75rem;padding:.35em .6em}
+ .treating .healer-name strong{font-size:1.25em}
+}
+@media(max-height:480px) and (max-width:440px){
+ .treating .healer-name{font-size:0;padding:6px}
+ .treating .healer-name strong{font-size:.9rem}
+}
 .ward button{position:relative;display:flex;flex-direction:column;align-items:center;gap:.3rem;border:1px solid #604222}
 .ward button img{margin:0 0 .31rem;background:radial-gradient(ellipse at 48% 40%,#938363,#304c46 69%,#142728)}
 .ward button span{flex:1;margin:0 4px}
@@ -79,12 +90,12 @@
 </footer>
 </main>
 <dialog id="modal" aria-labelledby="modalTitle"></dialog>
-<script src="cast.js?v=offduty1"></script>
+<script src="cast.js?v=mungo27"></script>
 <script src="foley.js"></script>
-<script src="mail.js?v=offduty1"></script>
-<script src="extra.js?v=offduty1"></script>
-<script src="rules.js?v=offduty1"></script>
+<script src="mail.js?v=mungo27"></script>
+<script src="extra.js?v=mungo27"></script>
+<script src="rules.js?v=mungo27"></script>
 <script src="mirror.js?v=offduty1"></script>
-<script src="motion.js?v=portraits26"></script>
-<script src="game.js?v=portraits26"></script>
+<script src="motion.js?v=mungo27"></script>
+<script src="game.js?v=mungo27"></script>
 </body></html>

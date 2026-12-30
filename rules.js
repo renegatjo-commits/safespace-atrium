@@ -14,9 +14,10 @@ const HEALERS={
  Lucilla:{name:'Луцилла Руквуд',partner:'Anthony',female:true,offDutyGuest:true},
  Rose:{name:'Роуз Харланд',partner:'Damocles',female:true,offDutyGuest:true},
  Emmeline:{name:'Эммелина Вэнс',partner:null,female:true},
- Damocles:{name:'Дамокл Белби',partner:null,female:false}
+ Damocles:{name:'Дамокл Белби',partner:'Rose',coupleArt:'Rose',female:false}
 };
 const healerIds=Object.keys(HEALERS);
+function coupleArt(id){return HEALERS[id]?.coupleArt||id}
 function healerArt(id){return id==='Janus'||!id?'Doctor':id}
 // Use the same eligibility rules for new shifts and unplayed slots in old saves.
 const ids=Object.keys(CAST);
@@ -25,9 +26,10 @@ function canVisit(id,healer){
  if(id==='Damocles')return healer==='Rose';
  return !HEALERS[id]||HEALERS[id].offDutyGuest===true
 }
+// Affection depends on identity. The verdict still depends on the curse.
 function isRomanticCure(c,healerId){
  const partner=HEALERS[healerId]?.partner;
- return !!partner&&c?.id===partner&&!c.omitCloseUp&&c.kind==='curse'&&!c.mask
+ return !!partner&&c?.id===partner&&!c.omitCloseUp&&c.kind!=='double'&&!c.mask
 }
 function nextHealer(last){
  // The duty rota is independent of the patients, their identities and their spells.
@@ -227,18 +229,15 @@ function advance(s){
 const maskReports={
  Riddle:{
   allow:['Дежурный аврор','Красные глаза в лифте','В зеркале лифта я увидел красные глаза. Оборачиваюсь, а за спиной уже Том Реддл в чёрной мантии. Он пожелал мне хорошей смены и вышел на девятом уровне. Мы перекрыли все выходы.'],
-  renew:['Бюро пропусков','Подпись на обороте','Посетитель вывел на бланке «Том Реддл». Я попросила свериться с пропуском. Он поднял на меня красные глаза и спросил, какая из двух фамилий мне больше нравится. Под столом я успела нажать тревожную кнопку.'],
-  heal:[null,'Чистая история болезни','На кушетке вместо вашего посетителя оказался Том Реддл. Он взял мою карту, аккуратно зачеркнул своё имя и вернул перо. В следующий раз сразу зовите авроров.']
+  renew:['Бюро пропусков','Подпись на обороте','Посетитель вывел на бланке «Том Реддл». Я попросила свериться с пропуском. Он поднял на меня красные глаза и спросил, какая из двух фамилий мне больше нравится. Под столом я успела нажать тревожную кнопку.']
  },
  DeathEater:{
   allow:['Дежурный аврор','Серебро под капюшоном','У каминов у вашего посетителя сполз капюшон. Под ним блеснула серебряная маска. Пожиратель смерти успел бросить в огонь летучий порох. Выясняем, с каким камином он связался.'],
-  renew:['Бюро пропусков','Снимок на новый пропуск','На первом снимке у нас вполне обычный волшебник. На втором, сделанном секундой позже, уже Пожиратель смерти в маске. Оба снимка забрал Аврорат вместе с их обладателем.'],
-  heal:[null,'Маска в приёмной','Прошу пациента открыть рот. Как раз тогда зелье выдохлось, и передо мной оказался Пожиратель смерти в глухой серебряной маске. Пришлось запереть палату до приезда патруля.']
+  renew:['Бюро пропусков','Снимок на новый пропуск','На первом снимке у нас вполне обычный волшебник. На втором, сделанном секундой позже, уже Пожиратель смерти в маске. Оба снимка забрал Аврорат вместе с их обладателем.']
  },
  Vampire:{
   allow:['Дежурный аврор','Портрет у лестницы','Вахтёр на портрете заметил, как у посетителя за пару шагов отросли волосы до пояса. Когда тот улыбнулся, стали видны клыки. Вампир прошёл по чужому пропуску. Теперь вахтёр требует перевесить его повыше.'],
-  renew:['Бюро пропусков','Год рождения','Я попросила уточнить год рождения. Посетитель переспросил, с какого века начинать. Тут зелье и выветрилось. Вампир с длинными каштановыми локонами ещё пытался убедить меня, что в досье опечатка. За ним уже пришли авроры.'],
-  heal:[null,'Пульса нет','Пациент любезно предупредил, что искать пульс бесполезно. Через минуту на кушетке сидел длинноволосый вампир и застёгивал кружевные манжеты. Лечить его было не от чего. За чужой пропуск он теперь отвечает перед аврорами.']
+  renew:['Бюро пропусков','Год рождения','Я попросила уточнить год рождения. Посетитель переспросил, с какого века начинать. Тут зелье и выветрилось. Вампир с длинными каштановыми локонами ещё пытался убедить меня, что в досье опечатка. За ним уже пришли авроры.']
  }
 };
 // Only the healer in a patient's complaint changes. Other pronouns may
@@ -290,26 +289,44 @@ function medicalComplaint(id,duty){
  return text.replace(/([Цц])елител([ьяю])(?![а-яё])/gu,(_,first,ending)=>
    first+'елительниц'+(ending==='я'?'ы':ending==='ю'?'е':'а'))
 }
+// A separate id keeps old per-visitor read marks and journal links valid.
+function dutyLetter(s,post,from){
+ let missed=false,extra=false,impostor=false,partner=false,visit=false;
+ for(const [i,{choice}] of s.log.entries()){
+  const c=s.cases[i];
+  if(choice==='heal'){
+   if(c.mask||c.kind==='double')impostor=true;
+   else if(c.kind!=='curse'){
+    if(isRomanticCure(c,s.healer))visit=true;else extra=true
+   }
+   else if(isRomanticCure(c,s.healer))partner=true;
+  }else if(c.kind==='curse')missed=true
+ }
+ const result=impostor?'double':missed?'missed':extra?'extra':visit?'visit':'good';
+ const body=post[result]+(partner&&post.partner&&result==='good'?' '+post.partner:'');
+ return {i:s.cases.length,duty:true,from,subject:post.subject,body}
+}
 function letters(s){
- if(s.at!==s.cases.length)return [];
- const messages=[];
+ if(!s.cases.length||s.at!==s.cases.length||s.log.length!==s.cases.length)return [];
+ const post=DUTY_POST[s.healer]||DUTY_POST.Janus;
  const duty=HEALERS[s.healer]||HEALERS.Janus;
  const signature=duty.name+', '+(duty.female?'целительница':'целитель')+' Святого Мунго';
+ const messages=[dutyLetter(s,post,signature)];
  s.log.forEach(({choice},i)=>{
   const c=s.cases[i],person=CAST[c.id],want=expected(c);
   if(choice===want)return;
   let from=person.name,subject,body;
-  if(maskReports[c.mask]){
-   [from,subject,body]=maskReports[c.mask][choice];
-   if(choice==='heal')from=signature
+  if(choice==='heal'&&INFIRMARY_INCIDENT[c.mask]){
+   from=signature;
+   [subject,body]=INFIRMARY_INCIDENT[c.mask];
+   body+=' '+post.signoff
+  }else if(maskReports[c.mask]){
+   [from,subject,body]=maskReports[c.mask][choice]
   }else if(c.mask==='Serpent'){
    const pass='Пропуск № '+c.serial;
    if(choice==='renew'){
     from='Бюро пропусков';subject='Кому возвращать мантию?';
     body=pass+' всё ещё у нас. Попросили посетителя расписаться, в ответ услышали шипение. Мантия осела на пол, а из рукава выползла огромная изумрудная змея. Авроры поймали её за шкафом с бланками. В следующий раз вызывайте их прямо к арке.'
-   }else if(choice==='heal'){
-    from=signature;subject='Сбежала с кушетки';
-    body=pass+' нашли в кармане пустой мантии. Едва я '+(duty.female?'отвернулась':'отвернулся')+' за палочкой, как действие Оборотного зелья закончилось. Изумрудная змея скользнула с кушетки в вентиляционную решётку. Теперь у нас в приёмной шестеро авроров и ни одного пациента.'
    }else{
     from='Дежурный аврор';subject='Лифт до Отдела тайн';
     body=pass+' и сброшенную мантию нашли в лифте. Когда двери открылись, наружу выползла изумрудная змея. На девятом уровне перекрыты все выходы. Впредь, если в ответ на вопрос слышите шипение, сразу вызывайте патруль.'
@@ -324,12 +341,13 @@ function letters(s){
    body='По устаревшему пропуску № '+c.serial+' прошли через вашу арку. Владелец застрял у лифта, пока мы меняли запись в графе «'+person.facts[c.mismatch].label+'». В следующий раз направьте посетителя к нам сразу.'
   }else if(c.mask){
    from='Дежурный аврор';
-   subject=choice==='heal'?'Побег из приёмной':'Проникновение в Министерство';
-   body='Личность владельца пропуска № '+c.serial+' установлена. Под чужим именем у арки '+(c.mask==='Crone'?'появилась ':'появился ')+identities[c.mask]+'. '+(choice==='heal'?'После осмотра двойник исчез из приёмной.':'Самозванец прошёл в Министерство. Мы перекрыли камины и обыскиваем этажи.')+' Прошу объяснить, почему вы не вызвали патруль.'
+   subject='Проникновение в Министерство';
+   body='Личность владельца пропуска № '+c.serial+' установлена. Под чужим именем у арки '+(c.mask==='Crone'?'появилась ':'появился ')+identities[c.mask]+'. Самозванец прошёл в Министерство. Мы перекрыли камины и обыскиваем этажи. Прошу объяснить, почему вы не вызвали патруль.'
   }else{
    const type=choice==='aurors'?'arrest':choice==='heal'?'medical':'neglect';
    subject={arrest:'Незаконное задержание',medical:'Необоснованный осмотр',neglect:'Пропущенное проклятие'}[type];
    if(choice==='renew')body='Сотрудники бюро вызвали мне целителя. Врач подтвердил диагноз — '+c.spell.toLowerCase()+'. В следующий раз проверьте, пожалуйста, чары, прежде чем отправлять человека в очередь.';
+   else if(type==='medical'&&isRomanticCure(c,s.healer))body=VISIT_NOTES[c.id];
    else body=type==='medical'?medicalComplaint(c.id,duty):PERSONAL_MAIL[c.id][type];
   }
   if(c.kind==='curse'&&choice==='aurors')body+=' Проклятие удалось снять только в Аврорате.';

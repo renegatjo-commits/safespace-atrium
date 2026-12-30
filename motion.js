@@ -219,18 +219,29 @@ const Film=(()=>{
    twinkle(X,Y-h*((t*.99+j*.349)%1)**2*.38,h*.008*(1+Math.cos(j*2+t*18)),j%3?'#ffc86a':'#fff4fc',f)
   }
  }
+ // On narrow screens lift a group together, then shade the lower edge of
+ // the painted portraits into the hall. A waistline must not float in mid-air.
+ function groupBase(size){return Math.min(H,H*.47+size*.62)}
+ function lowerEdge(edge,size){
+  if(edge>=H-.5)return;
+  const start=edge-.154*size;
+  const shade=g.createLinearGradient(0,start,0,H);
+  shade.addColorStop(0,'#0b161300');shade.addColorStop((edge-.004*size-start)/(H-start),'#0b1613');shade.addColorStop(1,'#0b161340');
+  g.save();g.globalAlpha*=fade(H-edge,0,size*.08);g.fillStyle=shade;g.fillRect(0,start,W,Math.ceil(H-start));g.restore()
+ }
  function arrest(c,t){
   hall(t);
-  const x=W/2,h=Math.min(H*.94,W*.84),base=H+h*.03,approach=fade(t,.05,1.21);
-  const d=mix(W*.55+h*.35,h*.49,approach);
+  const x=W/2,h=Math.min(H*.931,W*.68),base=groupBase(h),approach=fade(t,.05,1.21);
+  const d=mix(Math.min(.5*W-.31*h,.85*h),h*.49,approach);
   const guardH=h*(.82+.21*approach);
   for(let i of [-1,1]){
    const rise=(1-Math.abs(Math.cos(t*9.4+i*.52)))*.026*h*(1-fade(t,.85,1.21));
-   plate(i<0?'OfficerL':'OfficerR',x+i*d,base+rise+Math.sin(4*t+i)*2,guardH)
+   plate(i<0?'OfficerL':'OfficerR',x+i*d,base+rise+Math.sin(4*t+i)*2,guardH,fade(approach,0,.56))
   }
   unmask(c,x,base,h*(.961+.003*Math.sin(5*t)),t);
-  if(W/H<1.1){let v=g.createLinearGradient(0,H-h*1.35,0,H-h*.35);v.addColorStop(0,'#0009');v.addColorStop(1,'#0000');g.fillStyle=v;g.fillRect(0,0,W,H)}
+  lowerEdge(base-2,h)
  }
+ function treatmentSize(){return Math.min(H*.937,W*.564)}
  // Janus recognises Caradoc even on an unnecessary call, never his double.
  function hasBanter(c){
   return c.healer==='Janus'&&c.id==='Caradoc'&&!c.mask&&c.kind!=='double'&&!c.omitCloseUp
@@ -282,13 +293,12 @@ const Film=(()=>{
   // The camera moves from the two-shot to Janus as the last footsteps fade.
   const zoom=fade(t,3.22,4.03),out=fade(t,9.75,10.88);
   const close=fade(t,9.93,11.3),narrow=W/H<1.12;
-  const h=Math.min(H*.945,W*.99);
-  const spacing=Math.min(.371*h,W*.32);
-  const scale=mix(h,Math.min(H*(archive ? .88 : .81),W*.924),zoom);
-  const bottom=mix(H+.02*h,H*(archive ? .929 : narrow ? .798 : .855),zoom);
-  const gap=mix(spacing,Math.min(W*.241,scale*.393),zoom);
-  const away=t>=9.75,finalSize=Math.min(H*1.37,W*1.65),janus=mix(scale,finalSize,close);
-  const base=mix(bottom,Math.max(H*.955,H*.062+finalSize),close);
+  const h=treatmentSize();
+  const scale=mix(h,Math.min(H*(archive ? .87 : .789),W*.558),zoom);
+  const bottom=mix(groupBase(h),Math.min(H*(archive ? .929 : narrow ? .798 : .855),groupBase(scale)),zoom);
+  const gap=mix(.371*h,scale*.378,zoom);
+  const away=t>=9.75,finalSize=Math.min(H*1.23,W*.984),janus=mix(scale,finalSize,close);
+  const base=mix(bottom,Math.max(groupBase(finalSize),H*.052+finalSize),close);
   const dx=mix(W/2+gap,W*.499,close);
   // Hold the original portrait in place as the sleeves come up.
   let pose='Doctor';
@@ -311,36 +321,31 @@ const Film=(()=>{
    plate(who,x,bottom+rise,scale*(.962+.003*Math.cos(t*4)-out*.058))
   }
   plate(pose,jx,jy,janus);
-  // Extend the painted bust below the crop into a soft scrim, also on portrait phones.
-  const edge=mix(Math.min(bottom-.014*scale,jy),jy,fade(t,10.63,11.19));
-  if(edge<H+.13*scale){
-   const y=edge-scale*.158;
-   const veil=g.createLinearGradient(0,y,0,edge-.009*scale);
-   veil.addColorStop(0,'#0b161300');veil.addColorStop(1,'#0b1613');
-   g.save();g.globalAlpha=1-fade(t,10.86,11.18)*fade(jy,H,H+.12*scale);
-   g.fillStyle=veil;g.fillRect(0,y,W,H);g.restore()
-  }
+  lowerEdge(mix(Math.min(bottom-.014*scale,jy),jy,fade(t,10.63,11.19)),scale)
  }
- // The curse has fully dissolved before the two painted close-ups.
- // Frame each illustration from the centre to keep both faces on narrow screens.
+ // The original 3:2 illustrations stay intact. On tall and ultrawide
+ // displays the unused space shows the same hall as the treatment.
  function afterCure(c,t){
-  const rose=c.healer==='Rose',light=rose?'#ffc597':c.healer==='Lucilla'?'#fff3c1':'#bffff3';
+  const art=coupleArt(c.healer);
+  const rose=art==='Rose',light=rose?'#ffc597':art==='Lucilla'?'#fff3c1':'#bffff3';
   const enter=fade(t,3.23,3.66),kiss=fade(t,4.94,5.07);
-  const focus=fade(t,3.4,7.15);
-  const frame=Math.min(W,H*1.81),left=(W-frame)/2;
-  if(left>0){
-   g.save();g.beginPath();g.rect(left,0,frame,H);g.clip()
-  }
+  const focus=fade(t,3.4,7.15),im=picture('Kiss'+art);
+  const ratio=im.naturalWidth/im.naturalHeight;
+  const frame=Math.min(W,H*ratio)*(.953+.04*focus),height=frame/ratio;
+  const left=(W-frame)/2,top=(H-height)*.47;
+  g.save();g.globalAlpha=enter;g.fillStyle='#060f10ab';g.fillRect(0,0,W,H);g.restore();
   function cel(id,a){
    if(a<=0)return;
-   const im=picture(id),aspect=im.naturalWidth/im.naturalHeight;
-   const height=Math.max(H,frame/aspect)*(1+.055*focus),width=height*aspect;
-   g.save();g.globalAlpha=a;g.drawImage(im,(W-width)/2,(H-height)*.46,width,height);g.restore()
+   g.save();g.globalAlpha=a;
+   // The patient stays on the left even when the partners swap roles.
+   if(art!==c.healer){g.translate(W,0);g.scale(-1,1)}
+   g.drawImage(picture(id),left,top,frame,height);
+   g.restore()
   }
-  const lean=c.healer==='Gabriel'?0:fade(t,4.34,4.49);
-  if(lean<1&&kiss<1)cel('Near'+c.healer,enter);
-  if(lean&&kiss<1)cel('Lean'+c.healer,lean);
-  cel('Kiss'+c.healer,kiss);
+  const lean=art==='Gabriel'||c.omitLean?0:fade(t,4.34,4.49);
+  if(lean<1&&kiss<1)cel((c.omitNear?(art==='Gabriel'||c.omitLean?'Kiss':'Lean'):'Near')+art,enter);
+  if(lean&&kiss<1)cel('Lean'+art,lean);
+  cel('Kiss'+art,kiss);
   const bloom=Math.sin(pi*enter);
   ray(W*.5,H*.51,H*.87,light,.7*bloom);
   ray(W*.48,H*.63,H*.48,light,.39*Math.sin(pi*kiss));
@@ -354,26 +359,22 @@ const Film=(()=>{
    ray(x,y,r*4.6,light,a*.45);
    twinkle(x,y,r,light,a*.9)
   }
-  if(left>0){
-   g.restore();
-   g.save();g.globalAlpha=enter;
-   for(const x of [left,W-left]){
-    const shade=g.createLinearGradient(x-H*.07,0,x+H*.07,0);
-    shade.addColorStop(0,'#12090000');shade.addColorStop(.5,'#100a03bb');shade.addColorStop(1,'#12090000');
-    g.fillStyle=shade;g.fillRect(x-H*.07,0,H*.14,H);
-    g.fillStyle='#c89249';g.fillRect(x-1,0,2,H)
-   }
-   g.restore()
-  }
+  g.save();g.globalAlpha=enter;
+  const line=Math.max(1,height*.0024);
+  g.lineWidth=line;g.strokeStyle='#ddb674';
+  g.strokeRect(left+line,top+line,frame-2*line,height-2*line);
+  g.restore()
  }
  function doctor(c,t){
   const pair=isRomanticCure(c,c.healer);
-  if(pair&&t>=3.66){if(W>H*1.81)hall(t);afterCure(c,t);return}
-  hall(t);const h=Math.min(H*.945,W*.99),base=H+.02*h;
+  if(pair&&t>=3.66){hall(t);afterCure(c,t);return}
+  hall(t);const h=treatmentSize(),base=groupBase(h);
   const k=fade(t,.04,1.05),a=fade(t,.89,1.28)*(1-fade(t,3,3.44)),f=fade(t,1.16,1.44)*(1-fade(t,2.54,3.08));
-  const gap=Math.min(.371,W/h*.32),x=W/2-gap*h*k,dx=mix(W+h*.49,W/2+gap*h,k),dy=base+.024*h*Math.abs(Math.sin(t*9.5))*(1-k);
+  const gap=.371,x=W/2-gap*h*k,dx=mix(Math.min(W-.38*h,W/2+.715*h),W/2+gap*h,k),dy=base+.024*h*Math.abs(Math.sin(t*9.5))*(1-k);
+  g.save();
+  if(pair)g.globalAlpha=1-fade(t,3.23,3.66);
   plate(c.id,x,base,h*(.956+.004*Math.cos(t*5)));
-  plate(healerArt(c.healer),dx,dy,h);
+  plate(healerArt(c.healer),dx,dy,h*(.75+.25*k),fade(k,0,.58));
   // The sleeve is a separate painted layer pivoting at the elbow.
   // Compute the glow in that same frame of reference, including the wrist motion.
   const arm=1-a,tilt=.20*arm+.045*Math.sin(5.2*t)*f-.037*f;
@@ -411,6 +412,7 @@ const Film=(()=>{
    }
    g.restore()
   }
+  lowerEdge(base,h);g.restore();
   if(pair&&t>3.23)afterCure(c,t)
  }
 
@@ -505,7 +507,7 @@ const Film=(()=>{
   hall(t,true);
   const group=picture('Walk'+(c.mask||'')),tw=group.width/2,th=group.height/2;
   const phase=t*TAU*1.36,frame=Math.floor(t*5.44)%4;
-  const p=t/2.5,size=Math.min(H*1.14,W*1.13)/(1+1.6*p);
+  const p=t/2.5,size=Math.min(H*.94,W*.96)/(1+1.6*p);
   const x=W*.5+.013*size*Math.sin(phase),y=H*.72+.265*size-.011*size*Math.abs(Math.sin(phase));
   oval(x,y-size*.058,size*.416,.041*size,'#1b160d71');
   g.drawImage(group,tw*(frame%2),th*(frame>>1),tw,th,x-size*.5,y-size,size,size)
@@ -592,7 +594,7 @@ const Film=(()=>{
  function escortSerpent(t){
   hall(t+4.89,true);
   const sheet=picture('Walk'),frame=Math.floor(t*5.44)%4;
-  const size=Math.min(H,W*.74)/(1+.64*t),phase=t*TAU*1.36;
+  const size=Math.min(H*.94,W*.66)/(1+.64*t),phase=t*TAU*1.36;
   const x=W*.5+.013*size*Math.sin(phase),y=H*.779+.205*size-.011*size*Math.abs(Math.sin(phase));
   const sy=y-size*(.615+.015*Math.sin(t*5.2));
   oval(x,y-size*.058,size*.57,.041*size,'#1b160d71');
@@ -637,8 +639,9 @@ const Film=(()=>{
   }
  }
  function scenePictures(c,k){
+  const art=coupleArt(c.healer);
   return k==='heal'?['hall',c.id,healerArt(c.healer),'DoctorCast',...(hasBanter(c)?banterArt:isRomanticCure(c,c.healer)?
-    ['Near'+c.healer,...(c.healer==='Gabriel'?[]:['Lean'+c.healer]),'Kiss'+c.healer]:[])]:
+    ['Near'+art,...(art==='Gabriel'?[]:['Lean'+art]),'Kiss'+art]:[])]:
    c.mask==='Serpent'?['hall',c.id,'OfficerL','OfficerR','GloveL','GloveR','Walk','Serpent']:
    ['hall',c.id,'OfficerL','OfficerR','PalmL','PalmR','GloveL','GloveR','Coat','Walk'+(c.mask||''),...(c.mask?[c.mask]:[])];
  }
@@ -676,7 +679,7 @@ const Film=(()=>{
    if(!alive)return;
    if(last&&!document.hidden){
     const elapsed=(time-last)/1000;
-    t+=k==='heal'?elapsed:Math.min(.1,elapsed)
+    t+=Math.min(k==='heal' ? .25 : .1,elapsed)
    }
    last=time;
    if(t>=duration){end();return}
@@ -687,6 +690,7 @@ const Film=(()=>{
      else if(k==='allow')$('actor').classList.add('depart');
      else{
       canvas.hidden=false;skipButton.hidden=false;stage.classList.add('cinematic');
+      canvas.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'});
       stage.classList.toggle('treating',k==='heal');
       canvas.setAttribute('aria-label',k==='heal'?HEALERS[c.healer].name+' осматривает посетителя.':serpent?'Личина спадает. Авроры заключают змею в магические кольца и уносят её.':'Двое авроров надевают на посетителя наручники и уводят его.');
      }
@@ -694,7 +698,7 @@ const Film=(()=>{
     const film=filmTime(c,k,t);
     if(k==='heal'&&film>3.23&&isRomanticCure(c,c.healer)&&!stage.classList.contains('after-cure')){
      stage.classList.add('after-cure');
-     canvas.setAttribute('aria-label','Проклятие снято. '+HEALERS[c.healer].name+' и '+CAST[c.id].name+' целуются.')
+     canvas.setAttribute('aria-label',(c.kind==='curse'?'Проклятие снято. ':'Осмотр завершён. ')+HEALERS[c.healer].name+' и '+CAST[c.id].name+' целуются.')
     }
     if(k==='heal'&&hasBanter(c)&&film>=3.22){
      stage.classList.add('after-cure');
@@ -711,10 +715,20 @@ const Film=(()=>{
    }
    raf=requestAnimationFrame(frame)
   }
-  const ready=wanted.map(key=>picture(key).decode().catch(err=>{
+  // Retry a failed image once. A missing lead-in must not suppress a loaded kiss.
+  async function load(key){
+   try{await picture(key).decode()}
+   catch(err){
+    if(!alive)return;
+    cache.delete(key);
+    try{await picture(key).decode()}catch(retry){cache.delete(key);throw retry}
+   }
+  }
+  const ready=wanted.map(key=>load(key).catch(err=>{
    // An unavailable optional close-up must never skip the treatment.
    if(!/^(Near|Lean|Kiss)/.test(key)&&!banterArt.includes(key))throw err;
-   if(key.startsWith('Lean')){cache.set(key,picture('Near'+c.healer));return}
+   if(key.startsWith('Lean')){c={...c,omitLean:true};return}
+   if(key.startsWith('Near')){c={...c,omitNear:true};return}
    if(hasBanter(c))cues.splice(5);
    c={...c,omitCloseUp:true};duration=3.76
   }));

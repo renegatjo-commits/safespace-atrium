@@ -12,6 +12,7 @@
 - В разделе «Портреты» собраны 56 досье, включая пятерых целителей вне дежурства. Отдельно собраны статичные портреты [всех семерых целителей Мунго](https://renegatjo-commits.github.io/safespace-atrium/#portraits/healers). Просмотр из архива не влияет на смену.
 - Каждый дежурит одну полную смену. За семь смен вы встретите всех семерых. Дежурство сохраняется при перезагрузке. Имя указано в журнале.
 - Вне своего дежурства [Габриэль](https://renegatjo-commits.github.io/safespace-atrium/#portraits/guest/Gabriel), [Роуз](https://renegatjo-commits.github.io/safespace-atrium/#portraits/guest/Rose), [Янус](https://renegatjo-commits.github.io/safespace-atrium/#portraits/guest/Janus), [Луцилла](https://renegatjo-commits.github.io/safespace-atrium/#portraits/guest/Lucilla) и [Гелберт](https://renegatjo-commits.github.io/safespace-atrium/#portraits/guest/Helbert) могут прийти с разовым пропуском. Они проходят обычную проверку. Дежурный целитель в очередь не попадает.
+- По окончании смены дежурный целитель присылает личное письмо, даже если все решения верны. Письма о конкретных ошибках по-прежнему доступны из журнала.
 
 ## Запуск
 

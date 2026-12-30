@@ -1,5 +1,5 @@
 'use strict';
-const assets=Object.fromEntries([...ids.filter(id=>!HEALERS[id]),...healerIds.map(healerArt),...healerIds.filter(id=>HEALERS[id].partner).flatMap(id=>['Near'+id,'Kiss'+id]),...banterArt.filter(k=>k!=='CaradocReact'),'LeanRose','LeanLucilla','RoseLoop','LucillaLoop','JanusLoop','ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','HelbertLoop','HestiaLoop','GramLoop','GiselleLoop','JosephineLoop','HippolytusLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Rose','Lucilla','Janus','Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Helbert','Hestia','Gram','Giselle','Josephine','Hippolytus','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(['JanusHalf','JanusFold','JanusWait','JanusRoll'].includes(k)?'?v=portraits26':k==='AlexandriteLoop'?'?v=avery13':['KissLucilla','KissRose','HelbertLoop'].includes(k)?'?v=banter1':['NearLucilla','NearRose'].includes(k)?'?v=likeness1':k==='Lucilla'?'?v=healers2':'')]));
+const assets=Object.fromEntries([...ids.filter(id=>!HEALERS[id]),...healerIds.map(healerArt),...[...new Set(healerIds.filter(id=>HEALERS[id].partner).map(coupleArt))].flatMap(id=>['Near'+id,'Kiss'+id]),...banterArt.filter(k=>k!=='CaradocReact'),'LeanRose','LeanLucilla','RoseLoop','LucillaLoop','JanusLoop','ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','HelbertLoop','HestiaLoop','GramLoop','GiselleLoop','JosephineLoop','HippolytusLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Rose','Lucilla','Janus','Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Helbert','Hestia','Gram','Giselle','Josephine','Hippolytus','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(['JanusHalf','JanusFold','JanusWait','JanusRoll'].includes(k)?'?v=portraits26':k==='AlexandriteLoop'?'?v=avery13':['KissLucilla','KissRose','HelbertLoop'].includes(k)?'?v=banter1':['NearLucilla','NearRose'].includes(k)?'?v=likeness1':k==='Lucilla'?'?v=healers2':'')]));
 assets.Janus=assets.Doctor;
 const glyphs={
  people:'M4 20a8 7 0 0116 0zM12 3a4 4 0 100 8 4 4 0 000-8zM3 3v18h18V3Z',
@@ -178,6 +178,7 @@ async function showVisitor(i=scene.at){
  animate($('actor'),'arrive');animate($('pass'),'deal');
  stage.classList.remove('vacant');
  if(!gameOver){
+  $('actor').scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'});
   Film.wait(c.id);
   if(scene.cases[i+1])upcoming=prepareVisitor(scene.cases[i+1]);
  }
@@ -249,12 +250,12 @@ const spokenForms=new Map([
  ["Повар в «Дырявом котле»",["Я повар в «Дырявом котле»"]],
  ["22 года",["Мне двадцать два года","Мне двадцать два лет"]],
  ["24 года",["Мне двадцать четыре года"]],
- ["Укрепляющий раствор",["У меня получился укрепляющий раствор","У меня получилось укрепляющий раствор"]],
- ["Бодроперцовое зелье",["У меня получилось бодроперцовое зелье"]],
- ["Кровь саламандры",["Я добавил кровь саламандры","Я добавил кровь саламандре"]],
- ["Кровь дракона",["Кровь дракона. Всего пару капель"]],
- ["Габриэль Лавгуд",["Я просил передать его Габриэлю Лавгуду","Я просил передать его Габриэлю Лавгуда"]],
- ["Гелберт Сплин",["Я просил передать его Гелберту Сплину"]],
+ ["Кухня Святого Мунго",["На кухне больницы Святого Мунго","На кухни больницы Святого Мунго"]],
+ ["Кухня «Дырявого котла»",["На кухне «Дырявого котла»"]],
+ ["Готовил крем",["Я как раз взбивал крем для десерта","Я как раз взбивал крем для десерту"]],
+ ["Варил суп",["Я варил суп к обеду"]],
+ ["Шесть порций",["Как раз на шесть порций","Как раз на шесть порции"]],
+ ["Десять порций",["На десять порций"]],
  ["Две скрещённые ложки",["Застёжка в виде двух скрещённых ложек","Застёжка в виде двух скрещённых ложки"]],
  ["Две скрещённые вилки",["Две скрещённые вилки"]],
  ["Согласовать перевозку партии противоядия",["Мне нужно согласовать перевозку партии противоядия","Мне нужно согласовать перевозку партию противоядия"]],
@@ -574,7 +575,7 @@ function envelope(){
 function report(arrival=false){
  const n=rightCount(scene),mail=letters(scene),unread=mail.filter(l=>!scene.read.includes(l.i)).length;
  panel('end',img('crest')+title(n===scene.cases.length?'Безупречная смена':n>=scene.cases.length*.75?'Успешная смена':'Смена окончена','Журнал дежурного')+
- '<p>'+(n===scene.cases.length?'Все решения верны. В совятне тихо, жалоб нет.':'Откройте запись в журнале, чтобы узнать, что случилось с посетителем.')+'</p>'+
+ '<p>'+(n===scene.cases.length?'Все решения верны. Жалоб нет, а из Мунго уже прилетела сова.':'Откройте запись в журнале, чтобы узнать, что случилось с посетителем.')+'</p>'+
  (mail.length?btn('mail',envelope()+'<span>Совиная почта<small>'+(unread?'Непрочитанных писем — '+unread:'Все письма прочитаны')+'</small></span><b>›</b>','post'+(arrival?' delivery':'')):'')+
  logBook()+actions(btn('gallery','Портреты','secondary'),btn('replay','Начать новую смену')));
  if(arrival&&mail.length)setTimeout(()=>{if(view==='end')foley('mail')},420)
@@ -582,16 +583,17 @@ function report(arrival=false){
 function mailbox(){
  const mail=letters(scene);foley('paper');
  panel('mail',title('Совиная почта','Корреспонденция за смену')+
- '<div class="letters">'+mail.map(({i,subject,from},j)=>'<button data-action="letter-'+i+'" style="animation-delay:'+j*.055+'s" class="post delivery '+(scene.read.includes(i)?'seen':'')+'">'+envelope()+'<span>'+from+'<small>'+subject+' · № '+scene.cases[i].serial+'</small></span><b>›</b></button>').join('')+'</div>'+
+ '<div class="letters">'+mail.map(({i,subject,from,duty},j)=>'<button data-action="letter-'+i+'" style="animation-delay:'+j*.055+'s" class="post delivery '+(scene.read.includes(i)?'seen':'')+'">'+envelope()+'<span>'+from+'<small>'+subject+(duty?' · За смену':' · № '+scene.cases[i].serial)+'</small></span><b>›</b></button>').join('')+'</div>'+
  actions(btn('summary','К итогам')))
 }
 function readLetter(i){
  const mail=letters(scene),j=mail.findIndex(l=>l.i===i);
  if(j<0)return;
  const l=mail[j],c=scene.cases[i];
+ const heading=l.duty?'Дежурному у арки<br>Больница Святого Мунго':'Дежурному у арки · Пропуск № '+c.serial+'<br>'+CAST[c.id].name;
  if(!scene.read.includes(i)){scene.read.push(i);save()}
  foley('mail');
- panel('letter',title(l.subject,'Письмо '+(j+1)+' из '+mail.length)+'<div class="sheet"><div>Дежурному у арки · Пропуск № '+c.serial+'<br>'+CAST[c.id].name+'</div>'+
+ panel('letter',title(l.subject,'Письмо '+(j+1)+' из '+mail.length)+'<div class="sheet"><div>'+heading+'</div>'+
  '<p>'+l.body+'</p><div class="signature">'+img('seal','')+l.from+'</div></div>'+
  actions(btn('mail','Вся почта','secondary'),j+1<mail.length?btn('letter-'+mail[j+1].i,'Следующее письмо'):btn('summary','К итогам')))
 }
