@@ -554,6 +554,16 @@ dialog.scope{
 @keyframes brushshine{0%,15%,45%,100%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(10deg)}26%{opacity:1;transform:translate(-50%,-50%) scale(1.46) rotate(66deg)}38%{opacity:.55;transform:translate(-50%,-50%) scale(.72) rotate(98deg)}}
 
 #face.painted-guest{animation:none}
+.registry-portrait{position:relative;width:min(100%,49vh);margin:12px auto;border:1px solid #715628;background:radial-gradient(#ffe8bc,#bd9460)}
+.registry-portrait .portrait{width:100%;margin:0;display:block;border:none;background:none;aspect-ratio:1}
+.familiar{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.registry-seal{display:inline-block;text-transform:uppercase;white-space:nowrap;letter-spacing:.08em;font:normal .85em/1.05 var(--body);color:#882e3d;border:3px double currentColor;border-radius:.22em;padding:.23em .6em;transform:rotate(-5deg);mix-blend-mode:multiply}
+.number .registry-seal{position:absolute;z-index:2;bottom:19%;left:55%;transform:translateX(-40%) rotate(-7deg);color:#791429;letter-spacing:.1em;background:#f9e9c2f2;mix-blend-mode:normal;box-shadow:0 0 0 1px #ffedc9;font-size:2.68cqw}
+.registry-line{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.45em 1em;color:#58362c;font:normal 1rem/1.2 var(--body);text-align:center;margin:.55em auto .75em;text-wrap:balance}
+.registry-history{line-height:1.35}
+#pulseLine:not(:empty){position:absolute;z-index:3;pointer-events:none;inset:auto 3% 3%;width:fit-content;margin-inline:auto;border:1px solid #ceab6d;background:#0b211ef5;color:#ffebc8;padding:.45em .95em;border-radius:4px;text-align:center;text-wrap:balance;font:normal clamp(1rem,1.58vw,1.42rem)/1.12 var(--serif);box-shadow:0 2px 6px #03050556}
+@media(max-height:500px){#pulseLine:not(:empty){font-size:.87rem;bottom:1%;padding:.28em .6em}}
+@media(prefers-reduced-motion:reduce){.familiar{display:none}}
 .avery-gem{display:block;position:absolute;z-index:1;pointer-events:none;aspect-ratio:0.78;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse,#52ffdc 0%,#00ffab91 34%,transparent 72%);mix-blend-mode:screen;animation:alexandrite-shift 5.8s ease-in-out infinite}
 .avery-gem:after{content:'';position:absolute;left:34%;top:32%;width:23%;aspect-ratio:.6;background:#fff;clip-path:polygon(50% 0,58% 39%,100% 50%,58% 61%,50% 100%,42% 61%,0 50%,42% 39%);animation:avery-light 5.8s ease-in-out infinite}
 @keyframes alexandrite-shift{0%,100%{opacity:.15;filter:hue-rotate(0deg)}20%{opacity:.96;filter:hue-rotate(0deg)}52%,70%{opacity:.98;filter:hue-rotate(131deg)}85%{opacity:.12;filter:hue-rotate(131deg)}}

@@ -14,6 +14,7 @@ const guide=[
 ];
 // Coordinates are fixed to the painted neutral portrait, not the viewport.
 const mirrorPoints={
+  Coriolan:[[50.14,31.66],[50.15,46.17],[29.24,74.9],[68.05,76.32]],
   "Josef":[[48.2,26.76],[47.45,38.75],[28.2,71.0],[78.7,80.47]],
   "Janus":[[43.76,21.36],[44.00,32.50],[55.42,50.92],[76.58,61.92]],
   "Lucilla":[[44.07,23.02],[44.00,34.33],[53.75,52.08],[76.58,63.08]],
@@ -74,6 +75,7 @@ const mirrorPoints={
   "Millicent":[[49.3,28.3],[49.7,40.7],[49.7,61.7],[66.3,80.3]]
 };
 const pupilPair={
+  Coriolan:[[43.34,31.34],[56.94,31.98]],
   "Josef":[[42.26,26.16],[54.15,27.35]],
   "Janus":[[39.65,21.38],[47.87,21.34]],
   "Lucilla":[[39.10,23.44],[49.04,22.61]],
@@ -207,6 +209,7 @@ function renderMirror(c){
   '<ol>'+guide.map(memoRow).join('')+'</ol><div class="guide-note"><b>Безвредные чары</b><div>'+everyday.map(everydayRow).join('')+'</div></div></aside>'+
   '<div id="scopeField" tabindex="0" role="group" aria-label="Осмотреть посетителя. Ведите зеркало по портрету или двигайте его стрелками." aria-describedby="scopeHint">'+
    '<div class="patient">'+img(c.id,'still')+'</div>'+
+   (c.id==='Coriolan'&&c.mask!=='Serpent'?'<div id="pulseLine" role="status"></div>':'')+
    '<div class="hand-mirror">'+img('lookingglass','gilt')+'<canvas aria-hidden="true"></canvas></div>'+
   '</div>'+
   '<div class="scope-bottom"><div id="scopeHint" role="status"><div id="scopeCount"></div><div id="scopeNote"></div></div>'+
@@ -279,6 +282,14 @@ function holdMirror(c){
   glass=field.querySelector('.hand-mirror'),canvas=glass.querySelector('canvas'),g=canvas.getContext('2d');
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  Robe.fit(face,c.id);
+ // The mirror sees the borrowed appearance too. Neither the reflection nor
+ // a spoken aside tests for Polyjuice or records a curse.
+ const reflection=assets[c.id+'Glass']?new Image():null;
+ const aside=c.id==='Coriolan'&&c.mask!=='Serpent'?$('pulseLine'):null;
+ if(reflection){
+  reflection.addEventListener('load',queue);
+  reflection.src=assets[c.id+'Glass'];
+ }
  const positions=mirrorPoints[c.id],curse=CURSES.indexOf(c.spell),clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
  const ward=household(c),wardIndex=wards.indexOf(c.spell);
  let width,height,side,ox,oy,dx,dy,mw,zoom,first=true,
@@ -308,9 +319,10 @@ function holdMirror(c){
   g.setTransform(1,0,0,1,0,0);
   g.clearRect(0,0,pixels,pixels);
   g.setTransform(q,0,0,q,pixels*.5+(ox-dx)*q,pixels*.5+(oy-dy)*q);
-  if(face.complete&&face.naturalWidth){
+  const source=reflection?.complete&&reflection.naturalWidth?reflection:face;
+  if(source.complete&&source.naturalWidth){
    g.save();Robe.clip(g,c.id,0,0,side,side);
-   g.drawImage(face,0,0,side,side);g.restore()
+   g.drawImage(source,0,0,side,side);g.restore()
   }
   g.scale(side/100,side/100);
   if(effect){
@@ -340,6 +352,10 @@ function holdMirror(c){
    const d=((a-px)/rx)**2+((b-py)/ry)**2;
    if(d<=dist){dist=d;next=i}
   });
+  if(aside){
+   const text=next===0||next===1?'«У вас участился пульс. А осматривают, кажется, меня».':'';
+   if(aside.textContent!==text)aside.textContent=text;
+  }
   if(next!==active){
    clearTimeout(hold);active=next;sync();
    if(active!==-1&&!tracked(active))hold=setTimeout(record,85)
@@ -352,9 +368,10 @@ function holdMirror(c){
   const oldX=(dx-ox)/side,oldY=(dy-oy)/side;
   width=field.clientWidth;height=field.clientHeight;
   if(!width||!height)return;
-  side=Math.min(height*.988,width*1.72);
+  const wideTargets=c.id==='Coriolan';
+  side=Math.min(height*.988,width*(wideTargets?1.24:1.72));
   // In portrait mode centre the strip covering all four anatomical targets.
-  ox=(width-side)/2-Math.max(0,side-width)*.12;oy=height-side;
+  ox=(width-side)/2-(wideTargets?0:Math.max(0,side-width)*.12);oy=height-side;
   patient.style.cssText='left:'+ox+'px;top:'+oy+'px;width:'+side+'px;height:'+side+'px';
   mw=clamp(side*.48,Math.min(126,width*.57,height*.51),Math.min(268,width*.66));
   glass.style.width=mw+'px';
@@ -405,7 +422,7 @@ function holdMirror(c){
  observer.observe(field);
  face.addEventListener('load',queue);
  layout();sync();
- return ()=>{live=false;observer.disconnect();cancelAnimationFrame(raf);clearTimeout(hold);modal.removeEventListener('keydown',keys)}
+ return ()=>{live=false;reflection?.removeEventListener('load',queue);observer.disconnect();cancelAnimationFrame(raf);clearTimeout(hold);modal.removeEventListener('keydown',keys)}
 }
 
 function drawHousehold(g,kind,x,y,t){

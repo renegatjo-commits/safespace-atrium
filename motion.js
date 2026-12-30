@@ -24,7 +24,9 @@ const Robe=(()=>{
  const cap=[90,560, 54,641,42,712,38,747, 34,803,11,920,4,1000];
  const soft=[49,507, 43,581,40,659,36,706, 31,777,10,876,3,1000];
  const josef=[60,680, 36,724,24,778,19,819, 13,877,9,942,3,1000];
+ const lapel=[82,681,43,725,28,795,22,848, 15,893,8,965,3,1000];
  const profiles={
+  Coriolan:[lapel,lapel],
   Josef:[josef,josef],
   Helbert:[gold,goldR],Gabriel:[gold,goldR],Damocles:[mantle,mantle],
   Hestia:[[68,602, 62,666,48,698,39,771, 30,833,13,907,4,1000],fitted],Gram:[folds,wide],Giselle:[velvet,velvet],
@@ -181,7 +183,28 @@ const Film=(()=>{
    if(playback&&playback!==loop)URL.revokeObjectURL(playback);
   }
  }
+ // Transparent animation over the loaded illustration. The two squares share
+ // the same lower edge, including narrow windows where the image is letterboxed.
+ function familiar(face){
+  const media=matchMedia('(prefers-reduced-motion: reduce)');
+  const light=new Image();
+  light.className='familiar';light.alt='';light.draggable=false;
+  const refresh=()=>{
+   if(media.matches||document.hidden){light.remove();return}
+   if(!light.src)light.src=assets.CoriolanLoop;
+   face.parentElement.append(light)
+  };
+  media.addEventListener?.('change',refresh);
+  document.addEventListener('visibilitychange',refresh);
+  refresh();
+  return ()=>{
+   media.removeEventListener?.('change',refresh);
+   document.removeEventListener('visibilitychange',refresh);
+   light.remove()
+  }
+ }
  function rehearsal(id,face,preview=false){
+  if(id==='Coriolan')return familiar(face);
   if(assets[id+'Loop']){
    const stopFace=facialLoop(id,face);
    if(id!=='Aurora'&&id!=='Alexandrite')return stopFace;

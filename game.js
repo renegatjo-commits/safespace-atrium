@@ -1,5 +1,5 @@
 'use strict';
-const assets=Object.fromEntries([...ids.filter(id=>!HEALERS[id]),...healerIds.map(healerArt),...[...new Set(healerIds.filter(id=>HEALERS[id].partner).map(coupleArt))].flatMap(id=>['Near'+id,'Kiss'+id]),...banterArt.filter(k=>k!=='CaradocReact'),'LeanRose','LeanLucilla','RoseLoop','LucillaLoop','JanusLoop','ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','HelbertLoop','HestiaLoop','GramLoop','GiselleLoop','JosephineLoop','HippolytusLoop','JosefLoop','JuliaLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Rose','Lucilla','Janus','Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Helbert','Hestia','Gram','Giselle','Josephine','Hippolytus','Josef','Julia','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(['JanusHalf','JanusFold','JanusWait','JanusRoll'].includes(k)?'?v=portraits26':['Julia','JuliaLoop'].includes(k)?'?v=frames35':k==='BellatrixLoop'?'?v=bella32':k==='HestiaLoop'?'?v=flight29':k==='AlexandriteLoop'?'?v=avery13':['KissLucilla','KissRose','HelbertLoop'].includes(k)?'?v=banter1':['NearLucilla','NearRose'].includes(k)?'?v=likeness1':k==='Lucilla'?'?v=healers2':'')]));
+const assets=Object.fromEntries([...ids.filter(id=>!HEALERS[id]),...healerIds.map(healerArt),...[...new Set(healerIds.filter(id=>HEALERS[id].partner).map(coupleArt))].flatMap(id=>['Near'+id,'Kiss'+id]),...banterArt.filter(k=>k!=='CaradocReact'),'LeanRose','LeanLucilla','RoseLoop','LucillaLoop','JanusLoop','ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','HelbertLoop','HestiaLoop','GramLoop','GiselleLoop','JosephineLoop','HippolytusLoop','JosefLoop','CoriolanLoop','CoriolanGlass','JuliaLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Rose','Lucilla','Janus','Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Helbert','Hestia','Gram','Giselle','Josephine','Hippolytus','Josef','Coriolan','Julia','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(['JanusHalf','JanusFold','JanusWait','JanusRoll'].includes(k)?'?v=portraits26':['Julia','JuliaLoop'].includes(k)?'?v=frames35':k==='BellatrixLoop'?'?v=bella32':k==='HestiaLoop'?'?v=flight29':k==='AlexandriteLoop'?'?v=avery13':['KissLucilla','KissRose','HelbertLoop'].includes(k)?'?v=banter1':['NearLucilla','NearRose'].includes(k)?'?v=likeness1':k==='Lucilla'?'?v=healers2':'')]));
 assets.Janus=assets.Doctor;
 const glyphs={
  people:'M4 20a8 7 0 0116 0zM12 3a4 4 0 100 8 4 4 0 000-8zM3 3v18h18V3Z',
@@ -37,7 +37,7 @@ function panel(k,html,wide=false,keep=false){
  modal.scrollTop=keep?scroll:0;
  if(!keep){let heading=$('modalTitle');heading.tabIndex=-1;heading.focus({preventScroll:true})}
 }
-function close(){putAwayGlass();modal.close();view='';if(location.hash.startsWith('#portraits')){try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}}}
+function close(){putAwayGlass();if(view==='portrait')Film.preview();modal.close();view='';if(location.hash.startsWith('#portraits')){try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}}}
 function save(){
  try{localStorage.setItem(settingsKey,JSON.stringify({scene,quiet}))}catch(_){}
 }
@@ -165,6 +165,7 @@ async function showVisitor(i=scene.at){
  $('face').replaceWith(face);$('passportPhoto').replaceWith(photo);
  $('actor').classList.remove('depart','redirect');
  $('serial').textContent='№ '+c.serial;
+ if(who.registry)$('serial').innerHTML='№ '+c.serial+registrySeal(who.registry);
  $('name').textContent=who.name;
  $('office').textContent=who.office||'Министерство магии';
  $('passKind').textContent=who.office?'Разовый пропуск':'Служебный пропуск';
@@ -226,6 +227,20 @@ function speechSlip(c,k){
 }
 // Inflect the known spoken forms without guessing unknown or future answers.
 const spokenForms=new Map([
+ ["Оформить поставки из Парижа",["Оформляю поставки из Парижа","Оформляю поставки из Парижу"]],
+ ["Согласовать открытие филиала",["Я здесь по поводу открытия филиала"]],
+ ["Макнейр",["При рождении я носил фамилию Макнейр","При рождение я носил фамилию Макнейр"]],
+ ["Макмиллан",["В свидетельстве записано «Макмиллан»"]],
+ ["56 лет",["Мне пятьдесят шесть лет","Мне пятьдесят шесть года"]],
+ ["54 года",["Пятьдесят четыре года"]],
+ ["Владелец",["Я владелец фирмы","Я владелец фирмой"]],
+ ["Управляющий",["Я управляю делами фирмы"]],
+ ["Сеть магических магазинов",["У нас сеть магических магазинов","У нас сеть магическими магазинами"]],
+ ["Торговый дом",["Я представляю торговый дом"]],
+ ["Париж",["В Париже","В Парижу"]],
+ ["Лион",["В Лионе"]],
+ ["Опись товаров",["К заявке я приложил опись товаров","К заявки я приложил опись товаров"]],
+ ["Копия договора",["Копию договора"]],
  ["Прочесть руны на улике",["Меня попросили прочесть руны на улике","Меня попросили прочесть руны на улики"]],
  ["Уточнить перевод завещания",["Нужно уточнить перевод завещания"]],
  ["Хогвартс",["Преподаю в Хогвартсе","Преподаю в Хогвартса"]],
@@ -470,12 +485,20 @@ function interview(keep=false){
  adviceLine(c)+'<div class="choice-list">'+list+'</div>'+
  actions(btn('close','К арке','secondary'),btn('dossier','К досье',nextTool(c)?'secondary':'primary'),nextTool(c)||''),false,keep)
 }
+function registrySeal(r){
+ return '<span class="registry-seal">'+r.stamp+'</span>'
+}
+function registryLine(v){
+ const r=v.registry;
+ if(!r)return '';
+ return '<div class="registry-line">'+registrySeal(r)+'<span>'+r.office+' · '+r.species+' · '+r.status+'</span></div>'
+}
 function dossier(keep=false){
  if(!keep)foley('paper');
  const c=now(),v=visitor();
  const rows=fileOrder(v).map(k=>{const f=v.facts[k];return '<tr><th scope="row">'+f.label+'</th><td data-caption="Досье">'+f.truth+'</td><td data-caption="Пропуск">'+(c.fields.includes(k)?printFact(c,k):'<span class="empty">—</span>')+'</td><td data-caption="'+(c.asked.includes(k)?'Ответ · ':'')+'">'+askButton(c,k,false)+'</td></tr>'}).join('');
  const last=c.asked.at(-1),spoken=keep&&last!==undefined;
- panel('dossier','<div class="dialog-head">'+img('book','')+'<div>'+title(v.name,(v.office?'Разовый пропуск · '+v.office:'Личное дело')+' · № '+c.serial)+'</div></div>'+
+ panel('dossier','<div class="dialog-head">'+img('book','')+'<div>'+title(v.name,(v.office?'Разовый пропуск · '+v.office:'Личное дело')+' · № '+c.serial)+'</div></div>'+registryLine(v)+
  '<div class="notice'+(spoken?' said':'')+'" role="status">'+(spoken?v.facts[last].question+' '+answered(c,last):'Сверьте три записи на пропуске. Можно задать до трёх вопросов по любым из семи строк.')+'</div>'+
  '<table class="dossier-table"><thead><tr><th>Сведения</th><th>Досье</th><th>Пропуск</th><th>Вопросы · '+c.asked.length+'/3</th></tr></thead><tbody>'+rows+'</tbody></table>'+
  adviceLine(c)+
@@ -597,7 +620,10 @@ function portrait(id){
  const guest=HEALERS[id]?.offDutyGuest;
  const footer=actions(btn('gallery','Все портреты','secondary'),guest?btn('healer-'+id,'В Мунго','secondary'):'',
    btn('portrait-'+visitors[(visitors.indexOf(id)+1)%visitors.length],'Дальше'));
- panel('portrait',title(v.name,v.office?'Разовый пропуск · '+v.office:'Архив Министерства')+img(v.id,'portrait')+
+ const photo=img(v.id,'portrait');
+ const details=v.registry?registryLine(v)+'<p class="registry-history">Фамилия при рождении — '+v.facts[1].truth+'.<br>'+v.facts[2].truth+' · Владелец сети магических магазинов в Париже.</p>':'';
+ panel('portrait',title(v.name,v.office?'Разовый пропуск · '+v.office:'Архив Министерства')+
+  (v.registry?'<div class="registry-portrait">'+photo+'</div>':photo)+details+
   '<p>'+v.facts[0].truth+'</p>'+(guest?'<p>Приходит по разовому пропуску в свободные от дежурства дни.</p>':'')+footer)
  if(!HEALERS[id])Film.preview(id)
 }
