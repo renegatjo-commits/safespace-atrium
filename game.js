@@ -1,5 +1,5 @@
 'use strict';
-const assets=Object.fromEntries([...ids,'AntoninLoop','ArmanLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp']));
+const assets=Object.fromEntries([...ids,'AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp']));
 const glyphs={
  people:'M4 20a8 7 0 0116 0zM12 3a4 4 0 100 8 4 4 0 000-8zM3 3v18h18V3Z',
  renew:'M16 3H4Q2 3 2 5V19Q2 21 4 21H18Q20 21 20 19V12M6 8H11M6 12H8M10 17L11 13L20 4L23 7L14 16Z',
@@ -29,7 +29,7 @@ const escapeAllowed=()=>view!=='end';
 function panel(k,html,wide=false,keep=false){
  putAwayGlass();
  const scroll=modal.scrollTop;
- if(view==='portrait'||view==='healer'||view==='unmask')Film.preview();
+ if(view==='portrait'||view==='healer')Film.preview();
  view=k;modal.className=wide?'wide':'';
  modal.innerHTML=(escapeAllowed()?closeBtn:'')+html;
  if(!modal.open)modal.showModal();
@@ -138,7 +138,7 @@ function prepareVisitor(c){
   image.id=id;image.alt=id==='face'?CAST[c.id].name:'';image.draggable=false;
   const badge=assets[c.id+'Pass'];
   if((badge||assets[c.id+'Loop'])&&id==='face')image.className='painted-guest';
-  image.src=id==='passportPhoto'&&badge?badge:assets[c.id];
+  image.src=badge||assets[c.id];
   return image
  });
  const ready=Promise.all(images.map(async image=>{
@@ -325,24 +325,8 @@ function journal(){
 
 function gallery(){
  foley('paper');panel('gallery',title('Посетители','Архив Министерства · '+ids.length+' досье')+'<p>Выберите портрет, чтобы рассмотреть посетителя и узнать, зачем он пришёл.</p>'+
- actions(btn('healer','Янус Тики · Дежурный целитель','secondary'),btn('masks','Сцены разоблачения','secondary'))+
+ actions(btn('healer','Янус Тики · Дежурный целитель','secondary'))+
  '<div class="gallery">'+ids.map(id=>btn('portrait-'+id,img(id,'')+CAST[id].name,'')).join('')+'</div>'+actions(btn('close',gameOver?'К итогам':'К арке')),true)
-}
-const maskTitle=id=>identities[id][0].toUpperCase()+identities[id].slice(1);
-function maskGallery(){
- foley('paper');
- panel('masks',title('За чужой личиной','Архив Аврората')+
- '<p>Выберите облик, чтобы посмотреть задержание. Эти сцены не связаны с вашей сменой.</p>'+
- '<div class="gallery masks">'+maskKeys.map(id=>btn('mask-'+id,img(id,'')+maskTitle(id),'')).join('')+'</div>'+
- actions(btn('gallery','К портретам','secondary'),btn('close',gameOver?'К итогам':'К арке')),true)
-}
-function maskPortrait(id){
- if(!maskKeys.includes(id))return;
- const label=maskTitle(id),next=maskKeys[(maskKeys.indexOf(id)+1)%maskKeys.length];
- panel('unmask',title(label,'Архив Аврората · Оборотное зелье')+
- '<canvas id="maskPreview" width="1180" height="760" role="img" aria-label="'+label+'. Личина спадает, авроры уводят двойника."></canvas>'+
- actions(btn('masks','Все облики','secondary'),btn('mask-'+id,'Повторить сцену','secondary'),btn('mask-'+next,'Дальше')),true);
- Film.previewMask($('maskPreview'),id)
 }
 function healerPortrait(){
  panel('healer',title('Янус Тики','Целитель Святого Мунго')+
@@ -352,7 +336,7 @@ function healerPortrait(){
 }
 function portrait(id){
  const v=CAST[id];foley('paper');
- panel('portrait',title(v.name,v.office?'Разовый пропуск · '+v.office:'Архив Министерства')+img(v.id,'portrait')+'<p>'+v.facts[0].truth+'</p><p class="gesture">'+Film.gesture(id)+'</p>'+actions(btn('gallery','Все портреты','secondary'),btn('portrait-'+ids[(ids.indexOf(id)+1)%ids.length],'Дальше')))
+ panel('portrait',title(v.name,v.office?'Разовый пропуск · '+v.office:'Архив Министерства')+img(v.id,'portrait')+'<p>'+v.facts[0].truth+'</p>'+actions(btn('gallery','Все портреты','secondary'),btn('portrait-'+ids[(ids.indexOf(id)+1)%ids.length],'Дальше')))
  Film.preview(id)
 }
 function replay(){
@@ -360,7 +344,6 @@ function replay(){
 }
 function dismiss(){
  if(!escapeAllowed())return;
- if(view==='unmask'){maskGallery();return}
  if(view==='portrait'||view==='healer'){gallery();return}
  if(view==='letter'){mailbox();return}
  if(gameOver){report();return}
@@ -386,8 +369,6 @@ document.addEventListener('click',e=>{
   if(a.startsWith('scene-'))return revisit(+a.slice(6));
  }
  if(a==='gallery')return gallery();
- if(a==='masks')return maskGallery();
- if(a.startsWith('mask-'))return maskPortrait(a.slice(5));
  if(a==='healer')return healerPortrait();
  if(a.startsWith('portrait-'))return portrait(a.slice(9));
  if(a==='restart')return panel('restart',title('Новая смена')+'<p>У арки соберутся 12 других посетителей. Вы получите три флакона антидота. Записи текущей смены будут потеряны.</p>'+actions(btn('journal','Назад','secondary'),btn('replay','Начать новую смену')));
@@ -403,13 +384,11 @@ document.addEventListener('click',e=>{
 });
 function showArchive(){
  if(locked)return;
- if(location.hash==='#portraits/masks')maskGallery();
- else if(location.hash.startsWith('#portraits/masks/'))maskPortrait(location.hash.slice('#portraits/masks/'.length));
- else if(location.hash==='#portraits')gallery();
+ if(location.hash==='#portraits')gallery();
  else if(location.hash==='#portraits/Janus')healerPortrait();
  else if(location.hash.startsWith('#portraits/')){
   const id=location.hash.slice('#portraits/'.length);
-  if(ids.includes(id))portrait(id)
+  if(ids.includes(id))portrait(id);else gallery()
  }
 }
 window.addEventListener('hashchange',showArchive);init().then(showArchive);

@@ -17,48 +17,44 @@ const Film=(()=>{
  // Each sheet has a standing, an anticipation, and an action drawing.
  // Delay, transition, hold, release (ms), torso angle and vertical shift.
  const acting={
-  Antonin:[0,0,0,0,0,0,'Сжимает губы, сводит брови и смотрит исподлобья'],
-  Arman:[0,0,0,0,0,0,"Моргает, косится в сторону и усмехается одним уголком губ"],
-  Alexandrite:[0,0,0,0,0,0,'Камень в броши меняет цвет с изумрудного на лиловый'],
-  Aurora:[0,0,0,0,0,0,'На броши художницы вспыхивает аметист'],
-  James:[2110,180,1180,147,-.73,.4,'Поправляет очки'],
-  Noah:[2780,175,1890,229,.48,-.4,'Хмурится и изучает вас'],
-  Anthony:[3680,133,845,110,-1,-1.2,'Закатывает глаза'],
-  Arnold:[2490,105,1430,149,.8,-.4,'Косится в сторону с усмешкой'],
-  Kellay:[2890,220,1700,181,-1.6,.34,'Трогает серьгу'],
-  Max:[3310,113,1660,172,1.63,.32,'Оглядывается через плечо'],
-  John:[2450,234,2310,192,-.66,.47,'Сверяет время','tick'],
-  Marlene:[2620,184,1580,153,.82,.22,'Убирает прядь за ухо'],
-  Charity:[3710,183,1230,298,.49,1.35,'Закрывает глаза и выдыхает'],
-  Lily:[2290,161,1930,184,.86,-.21,'Улыбается кому-то справа'],
-  Regulus:[3500,134,1730,174,-.61,-.58,'Надменно вскидывает подбородок'],
-  Sirius:[2340,92,510,91,.83,-.35,'Подмигивает'],
-  Dirk:[2990,208,2050,174,-.26,.51,'Поправляет галстук-бабочку'],
-  Barty:[2460,127,980,110,-.86,.24,'Прикусывает губу и косится в сторону'],
-  Caradoc:[1950,310,2410,350,-.9,.26,'Чуть прищуривается и улыбается уголком губ'],
-  Rodolphus:[2930,195,1810,183,.2,.3,'Исподлобья смотрит на вас'],
-  Remus:[3300,181,946,266,-.64,1.1,'Опускает взгляд и устало прикрывает глаза'],
-  Peter:[2530,154,1440,178,-.37,.64,'Смущённо опускает глаза'],
-  Gideon:[2960,154,1590,212,.9,-.85,'Прислушивается к звуку сверху'],
-  Evan:[3180,206,1320,169,1.1,-.7,'Снисходительно усмехается'],
-  Arthur:[2610,224,2200,246,.86,.54,'Разглядывает механизм часов','tick'],
-  Millicent:[2960,128,2080,204,-1.32,-.13,'Вопросительно поднимает бровь'],
-  Simona:[3040,180,1900,164,-.15,.85,'Проверяет карманные часы','tick'],
-  Whisper:[2510,120,925,112,.97,-.66,'Раздражённо закатывает глаза'],
-  Judith:[2590,175,1740,171,-1.01,.24,'Резко оборачивается влево'],
-  Aldo:[3240,201,1460,156,.21,.66,'Хмурится, опустив взгляд'],
-  Emmett:[2790,216,1870,201,-.16,.83,'Поправляет застёжку мантии'],
-  Julia:[2500,134,1860,161,-.65,-.72,'Радостно улыбается'],
-  Victor:[3190,228,1290,232,-.37,1.26,'Запрокидывает голову и вздыхает'],
-  Ellen:[2980,182,1910,205,-.92,.17,'Улыбаясь, касается уха'],
-  Dalia:[3300,262,1820,240,.79,.69,'Устало прикрывает глаза ладонью'],
-  Lavinia:[2410,183,1270,177,.45,-.94,'Смотрит вбок, подняв подбородок'],
-  Georgie:[3690,180,1450,190,.33,-.25,'Чуть заметно улыбается']
+  James:[2110,180,1180,147,-.73,.4],
+  Noah:[2780,175,1890,229,.48,-.4],
+  Anthony:[3680,133,845,110,-1,-1.2],
+  Arnold:[2490,105,1430,149,.8,-.4],
+  Kellay:[2890,220,1700,181,-1.6,.34],
+  Max:[3310,113,1660,172,1.63,.32],
+  John:[2450,234,2310,192,-.66,.47,'tick'],
+  Marlene:[2620,184,1580,153,.82,.22],
+  Charity:[3710,183,1230,298,.49,1.35],
+  Lily:[2290,161,1930,184,.86,-.21],
+  Regulus:[3500,134,1730,174,-.61,-.58],
+  Sirius:[2340,92,510,91,.83,-.35],
+  Dirk:[2990,208,2050,174,-.26,.51],
+  Barty:[2460,127,980,110,-.86,.24],
+  Caradoc:[1950,310,2410,350,-.9,.26],
+  Rodolphus:[2930,195,1810,183,.2,.3],
+  Remus:[3300,181,946,266,-.64,1.1],
+  Peter:[2530,154,1440,178,-.37,.64],
+  Gideon:[2960,154,1590,212,.9,-.85],
+  Evan:[3180,206,1320,169,1.1,-.7],
+  Arthur:[2610,224,2200,246,.86,.54,'tick'],
+  Millicent:[2960,128,2080,204,-1.32,-.13],
+  Simona:[3040,180,1900,164,-.15,.85,'tick'],
+  Whisper:[2510,120,925,112,.97,-.66],
+  Judith:[2590,175,1740,171,-1.01,.24],
+  Aldo:[3240,201,1460,156,.21,.66],
+  Emmett:[2790,216,1870,201,-.16,.83],
+  Julia:[2500,134,1860,161,-.65,-.72],
+  Victor:[3190,228,1290,232,-.37,1.26],
+  Ellen:[2980,182,1910,205,-.92,.17],
+  Dalia:[3300,262,1820,240,.79,.69],
+  Lavinia:[2410,183,1270,177,.45,-.94],
+  Georgie:[3690,180,1450,190,.33,-.25]
  };
  // Only the active portrait plays. The pass, mirror and cutscenes use the still.
  function facialLoop(id,face){
   const media=matchMedia('(prefers-reduced-motion: reduce)');
-  const still=assets[id],loop=assets[id+'Loop'];
+  const still=assets[id+'Pass']||assets[id],loop=assets[id+'Loop'];
   let active=true,broken=false;
   const refresh=()=>{
    if(!active)return;
@@ -82,11 +78,12 @@ const Film=(()=>{
   }
  }
  function rehearsal(id,face,preview=false){
-  if(assets[id+'Loop'])return facialLoop(id,face);
-  if(id==='Aurora'||id==='Alexandrite'){
+  if(assets[id+'Loop']){
+   const stopFace=facialLoop(id,face);
+   if(id!=='Aurora'&&id!=='Alexandrite')return stopFace;
    const gem=id==='Alexandrite';
    // Anchor each light effect to its jewel in the painted square.
-   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return ()=>{};
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return stopFace;
    const host=face.parentElement,star=document.createElement('span');
    star.className=gem?'avery-gem':'brush-glint';star.setAttribute('aria-hidden','true');
    host.append(star);
@@ -100,9 +97,9 @@ const Film=(()=>{
    const watcher=typeof ResizeObserver==='function'?new ResizeObserver(pin):null;
    watcher?.observe(face);
    face.addEventListener('load',pin);window.addEventListener('resize',pin);
-   return ()=>{watcher?.disconnect();face.removeEventListener('load',pin);window.removeEventListener('resize',pin);star.remove()}
+   return ()=>{stopFace();watcher?.disconnect();face.removeEventListener('load',pin);window.removeEventListener('resize',pin);star.remove()}
   }
-  const [delay,inTime,hold,outTime,angle,lift,title,sound]=acting[id];
+  const [delay,inTime,hold,outTime,angle,lift,sound]=acting[id];
   const frames=id==='Simona'?[id,id+'Mid',id+'Watch']:[id,id+'Turn',id+'React'];
   const shots=frames.map(picture);
   let timer=0,alive=true,cycle;
@@ -136,21 +133,14 @@ const Film=(()=>{
   if(id)posePreview=rehearsal(id,document.querySelector('.portrait'),true)
  }
 
- // Archive scenes use fixed volunteers, never the shift's current assignments.
  function previewHealer(screen){
-  previewScene(screen,{id:'Caradoc'},'heal')
- }
- function previewMask(screen,mask){
-  const volunteers={Riddle:'Noah',Vampire:'Lily',DeathEater:'Emmett',Serpent:'Whisper',Crone:'Judith',Elder:'James',Goblin:'Simona'};
-  previewScene(screen,{id:volunteers[mask],mask},'aurors')
- }
- function previewScene(screen,c,k){
+  const c={id:'Caradoc'},k='heal';
   preview();
   let active=true,frameId=0,previous=0,last=0,clock=0;
   const pen=screen.getContext('2d',{alpha:false});
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const duration=k==='heal'?3.74:7.39+holdTime(c);
-  const portrait=k==='heal'?2.16:2.33;
+  const duration=3.74;
+  const portrait=2.16;
   function paint(time){
    if(!active||!screen.isConnected)return;
    if(previous&&!document.hidden)clock+=Math.min(.1,(time-previous)/1000);
@@ -590,5 +580,5 @@ const Film=(()=>{
   Promise.all(ready).then(()=>{if(alive)raf=requestAnimationFrame(frame)}).catch(()=>end());
   if(!simple)setTimeout(()=>{if(alive)skipButton.hidden=false},1400)
  }
- return {wait,rest,prime,play,preview,previewHealer,previewMask,gesture:id=>acting[id][6],skip(){if(stop)stop()}}
+ return {wait,rest,prime,play,preview,previewHealer,skip(){if(stop)stop()}}
 })();
