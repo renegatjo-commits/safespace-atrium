@@ -1,5 +1,5 @@
 'use strict';
-const assets=Object.fromEntries([...ids.filter(id=>!HEALERS[id]),...healerIds.map(healerArt),...healerIds.filter(id=>HEALERS[id].partner).flatMap(id=>['Near'+id,'Kiss'+id]),'RoseLoop','LucillaLoop','JanusLoop','ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','HelbertLoop','HestiaLoop','GramLoop','GiselleLoop','JosephineLoop','HippolytusLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Rose','Lucilla','Janus','Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Helbert','Hestia','Gram','Giselle','Josephine','Hippolytus','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(k==='AlexandriteLoop'?'?v=avery13':['KissLucilla','KissRose'].includes(k)?'?v=kiss2':['NearLucilla','NearRose'].includes(k)?'?v=likeness1':k==='Lucilla'?'?v=healers2':'')]));
+const assets=Object.fromEntries([...ids.filter(id=>!HEALERS[id]),...healerIds.map(healerArt),...healerIds.filter(id=>HEALERS[id].partner).flatMap(id=>['Near'+id,'Kiss'+id]),...banterArt.filter(k=>k!=='CaradocReact'),'LeanRose','LeanLucilla','RoseLoop','LucillaLoop','JanusLoop','ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','HelbertLoop','HestiaLoop','GramLoop','GiselleLoop','JosephineLoop','HippolytusLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Rose','Lucilla','Janus','Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Helbert','Hestia','Gram','Giselle','Josephine','Hippolytus','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(k==='AlexandriteLoop'?'?v=avery13':['KissLucilla','KissRose','HelbertLoop'].includes(k)?'?v=banter1':['NearLucilla','NearRose'].includes(k)?'?v=likeness1':k==='Lucilla'?'?v=healers2':'')]));
 assets.Janus=assets.Doctor;
 const glyphs={
  people:'M4 20a8 7 0 0116 0zM12 3a4 4 0 100 8 4 4 0 000-8zM3 3v18h18V3Z',
@@ -613,27 +613,28 @@ function staff(){
  '<p class="schedule">На смену назначают одного целителя. У некоторых целителей есть и разовый пропуск. Выберите портрет, чтобы посмотреть лечение или визит к арке.</p>'+
  '<div class="gallery ward">'+roster.map(id=>{
    const {name,partner}=HEALERS[id];
-   const sub=partner?'Пациент · '+CAST[partner].name.split(' ')[0]:'Лечение';
+   const sub=id==='Janus'?'Пациент · Карадок':partner?'Пациент · '+CAST[partner].name.split(' ')[0]:'Лечение';
    return btn('healer-'+id,img(healerArt(id),'')+'<span>'+name+'</span><small>'+sub+'</small>'+(id===scene.healer?'<em>Дежурит</em>':''),'')
  }).join('')+'</div>'+actions(btn('gallery','Посетители','secondary'),btn('close',gameOver?'К итогам':'К арке')),true)
 }
 function healerPortrait(id,personal=true){
  const medic=HEALERS[id],partner=medic.partner;
- const pair=personal&&!!partner,patient=pair?CAST[partner].name:'Карадок Дирборн';
- const repeat=(pair?'healer-':'treat-')+id;
- panel('healer',title(medic.name,'Святой Мунго · '+(pair?'Парная сцена':'Снятие проклятия'))+
-  '<canvas id="healerPreview" width="1180" height="760" role="img" aria-label="'+medic.name+' снимает проклятие. Пациент — '+patient+'.'+(pair?' После лечения они целуются.':'')+'"></canvas>'+
+ const banter=personal&&id==='Janus',pair=personal&&!!partner,patient=pair?CAST[partner].name:'Карадок Дирборн';
+ const repeat=(pair||banter?'healer-':'treat-')+id;
+ panel('healer',title(banter?'Янус Тики и Карадок Дирборн':medic.name,'Святой Мунго · '+(pair||banter?'Парная сцена':'Снятие проклятия'))+
+  '<canvas id="healerPreview" width="1180" height="760" role="img" aria-label="'+medic.name+' снимает проклятие. Пациент — '+patient+'.'+(pair?' После лечения они целуются.':banter?' Янус скрещивает руки на груди. '+quips[0].text+' Карадок усмехается. '+quips[1].text+' Карадок уходит, Янус закатывает глаза.':'')+'"></canvas>'+
   actions(btn('healers','Все целители','secondary'),
    id==='Damocles'?btn('portrait-Damocles','Дамокл у арки','secondary'):
    medic.offDutyGuest?btn('portrait-'+id,'Визит к арке','secondary'):'',
+   id==='Janus'?btn(banter?'treat-Janus':'healer-Janus',banter?'Обычное лечение':'Сцена с Карадоком','secondary'):
    partner?btn((pair?'treat-':'healer-')+id,pair?'Обычное лечение':'Пациент · '+CAST[partner].name.split(' ')[0],'secondary'):'',
    btn(repeat,'Повторить сцену')),true);
- Film.previewHealer($('healerPreview'),id,pair)
+ Film.previewHealer($('healerPreview'),id,pair||banter)
 }
 function portrait(id){
  const v=CAST[id];foley('paper');
  const special=id==='Damocles',guest=HEALERS[id]?.offDutyGuest;
- const footer=special?actions(btn('healers','Все целители','secondary'),btn('healer-Rose','В смену Роуз')):actions(btn('gallery','Все портреты','secondary'),guest?btn('healer-'+id,'На дежурстве','secondary'):'',btn('portrait-'+visitors[(visitors.indexOf(id)+1)%visitors.length],'Дальше'));
+ const footer=special?actions(btn('healers','Все целители','secondary'),btn('healer-Rose','В смену Роуз')):actions(btn('gallery','Все портреты','secondary'),id==='Caradoc'?btn('healer-Janus','Сцена с Янусом','secondary'):guest?btn('healer-'+id,'На дежурстве','secondary'):'',btn('portrait-'+visitors[(visitors.indexOf(id)+1)%visitors.length],'Дальше'));
  panel('portrait',title(v.name,v.office?'Разовый пропуск · '+v.office:'Архив Министерства')+img(v.id,'portrait')+'<p>'+v.facts[0].truth+'</p>'+(special?'<p>Приходит к арке только в дежурство Роуз Харланд.</p>':guest?'<p>Приходит по разовому пропуску в свободные от дежурства дни.</p>':'')+footer)
  Film.preview(id)
 }

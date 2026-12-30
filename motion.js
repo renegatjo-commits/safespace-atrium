@@ -1,4 +1,9 @@
 'use strict';
+const banterArt=['CaradocReact','JanusHalf','JanusFold','JanusWait','JanusRoll','CaradocLook','CaradocGrin','CaradocReply','CaradocExit'];
+const quips=[
+ {speaker:'Янус Тики',parts:['Свободен,','не отлынивай от работы.']},
+ {speaker:'Карадок Дирборн',parts:['Не нравится, что заставляю','работать тебя?']}
+].map(q=>({...q,text:q.parts.join(' ')}));
 const Film=(()=>{
  const cache=new Map(),canvas=document.getElementById('cinema'),skipButton=document.getElementById('skip');
  const pi=Math.PI,TAU=2*pi;
@@ -136,14 +141,14 @@ const Film=(()=>{
   if(id)posePreview=rehearsal(id,document.querySelector('.portrait'),true)
  }
 
- function previewHealer(screen,healer='Janus',romantic=false){
-  const c={id:romantic&&HEALERS[healer].partner||'Caradoc',kind:'curse',mask:null,healer},k='heal';
+ function previewHealer(screen,healer='Janus',personal=false){
+  const c={id:personal&&HEALERS[healer].partner||'Caradoc',kind:'curse',mask:null,healer,omitCloseUp:!personal},k='heal';
   preview();
   let active=true,frameId=0,previous=0,last=0,clock=0;
   const pen=screen.getContext('2d',{alpha:false});
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const duration=healingTime(c);
-  const portrait=isRomanticCure(c,healer)?6.98:2.16;
+  const portrait=hasBanter(c)?11.61:isRomanticCure(c,healer)?6.98:2.16;
   function paint(time){
    if(!active||!screen.isConnected)return;
    if(previous&&!document.hidden)clock+=Math.min(.1,(time-previous)/1000);
@@ -154,7 +159,7 @@ const Film=(()=>{
     const saved=[g,W,H];
     try{
      g=pen;W=screen.width;H=screen.height;g.imageSmoothingQuality='high';
-     drawScene(c,k,end?portrait:filmTime(c,k,clock));
+     drawScene(c,k,end?portrait:filmTime(c,k,clock),true);
     }finally{ [g,W,H]=saved }
    }
    if(!end)frameId=requestAnimationFrame(paint)
@@ -254,7 +259,95 @@ const Film=(()=>{
   unmask(c,x,base,h*(.961+.003*Math.sin(5*t)),t);
   if(W/H<1.1){let v=g.createLinearGradient(0,H-h*1.35,0,H-h*.35);v.addColorStop(0,'#0009');v.addColorStop(1,'#0000');g.fillStyle=v;g.fillRect(0,0,W,H)}
  }
- function healingTime(c){return isRomanticCure(c,c.healer)?7.15:3.76}
+ // Janus recognises Caradoc even on an unnecessary call, never his double.
+ function hasBanter(c){
+  return c.healer==='Janus'&&c.id==='Caradoc'&&!c.mask&&c.kind!=='double'&&!c.omitCloseUp
+ }
+ function healingTime(c){return hasBanter(c)?12.4:isRomanticCure(c,c.healer)?7.15:3.76}
+ function lineAt(t){
+  return t<3.94?-1:t<6.48?0:t<6.76?-1:t<9.55?1:-1
+ }
+ function exchangeCaption(t,archive){
+  const i=lineAt(t);
+  if(i<0)return;
+  const a=i?6.76:3.94,b=i?9.55:6.48;
+  const unit=Math.min(H,W*.71),x=W/2;
+  const font=Math.min(unit*.068,W*.049),name=font*.62;
+  const narrow=W/H<1.25,top=H-(archive ? .029 : .138)*H;
+  const lines=narrow?quips[i].parts:[quips[i].text];
+  const baseline=top-(lines.length-.5)*font*1.025;
+  const titleY=baseline-font*1.05;
+  const ink=i?'#ffe4bd':'#ffdc81';
+  g.save();
+  g.globalAlpha=fade(t,a,a+.14)*(1-fade(t,b-.15,b));
+  const bar=g.createLinearGradient(0,titleY-font*1.6,0,H);
+  bar.addColorStop(0,'#09151300');
+  bar.addColorStop(.46,'#061512eb');
+  bar.addColorStop(1,'#05100ffd');
+  g.fillStyle=bar;g.fillRect(0,titleY-font*1.6,W,H);
+  g.textAlign='center';g.textBaseline='middle';
+  g.shadowColor='#040c0c';g.shadowBlur=font*.14;
+  g.font=name+'px Ministry, Georgia, serif';
+  g.fillStyle=ink;
+  const speaker=quips[i].speaker.toUpperCase();
+  g.fillText(speaker,x,titleY);
+  const gap=g.measureText(speaker).width*.5+name*.94;
+  g.shadowBlur=0;
+  for(const dir of [-1,1]){
+   g.save();g.translate(x+dir*gap,titleY);g.scale(dir,1);
+   const rule=g.createLinearGradient(0,0,font*2.7,0);
+   rule.addColorStop(0,ink);rule.addColorStop(1,'#ebbb6300');
+   g.fillStyle=rule;g.fillRect(0,-font*.014,font*2.7,font*.028);
+   g.rotate(pi/4);g.fillStyle=ink;g.fillRect(-font*.065,-font*.065,font*.13,font*.13);
+   g.restore()
+  }
+  g.shadowBlur=font*.1;g.font=font+'px Imperial, Georgia, serif';
+  g.fillStyle='#fff6dd';
+  lines.forEach((line,n)=>g.fillText(line,x,baseline+n*font*1.025,W*.941));
+  g.restore()
+ }
+ function exchange(t,archive){
+  // The camera moves from the two-shot to Janus as the last footsteps fade.
+  const zoom=fade(t,3.22,4.03),out=fade(t,9.75,10.88);
+  const close=fade(t,9.93,11.3),narrow=W/H<1.12;
+  const h=Math.min(H*.945,W*.99);
+  const spacing=Math.min(.371*h,W*.32);
+  const scale=mix(h,Math.min(H*(archive ? .88 : .81),W*.924),zoom);
+  const bottom=mix(H+.02*h,H*(archive ? .929 : narrow ? .798 : .855),zoom);
+  const gap=mix(spacing,Math.min(W*.241,scale*.393),zoom);
+  const away=t>=9.75,finalSize=Math.min(H*1.37,W*1.65),janus=mix(scale,finalSize,close);
+  const base=mix(bottom,Math.max(H*.955,H*.062+finalSize),close);
+  const dx=mix(W/2+gap,W*.499,close);
+  // Painted cels, with the gaze held in place as the sleeves cross.
+  let pose='Doctor';
+  if(t>=3.42)pose=t<3.72?'JanusHalf':t<6.48?'JanusFold':t<11.06?'JanusWait':'JanusRoll';
+  if(t>5.99&&t<6.48)pose='JanusWait';
+  const adjust=pose==='Doctor'?0:1;
+  const stillness=.0035*Math.sin(t*3.1);
+  const jx=dx-.033*janus*adjust;
+  const jy=base+janus*(stillness+.021*Math.sin(pi*fade(t,3.4,3.98)));
+  hall(t);
+  if(out<1){
+   const stride=away?Math.sin(2*pi*2.13*(t-9.75)):0;
+   const left=W/2-gap;
+   const x=mix(left,-.61*scale,out);
+   const rise=.013*stride*scale-.011*scale*Math.sin(pi*fade(t,6.44,6.96));
+   const who=away?'CaradocExit':t>=9.53?'CaradocReact':
+    t>=6.5?((t>=7.08&&t<7.41)||(t>=7.97&&t<8.58)||(t>=8.75&&t<9.07)?'CaradocReply':'CaradocGrin'):
+    t>=3.46?'CaradocLook':'Caradoc';
+   plate(who,x,bottom+rise,scale*(.962+.003*Math.cos(t*4)-out*.058))
+  }
+  plate(pose,jx,jy,janus);
+  // Extend the painted bust below the crop into a soft scrim, also on portrait phones.
+  const edge=mix(Math.min(bottom-.014*scale,jy),jy,fade(t,10.63,11.19));
+  if(edge<H+.13*scale){
+   const y=edge-scale*.158;
+   const veil=g.createLinearGradient(0,y,0,edge-.009*scale);
+   veil.addColorStop(0,'#0b161300');veil.addColorStop(1,'#0b1613');
+   g.save();g.globalAlpha=1-fade(t,10.86,11.18)*fade(jy,H,H+.12*scale);
+   g.fillStyle=veil;g.fillRect(0,y,W,H);g.restore()
+  }
+ }
  // The curse has fully dissolved before the two painted close-ups.
  // Frame each illustration from the centre to keep both faces on narrow screens.
  function afterCure(c,t){
@@ -271,7 +364,9 @@ const Film=(()=>{
    const height=Math.max(H,frame/aspect)*(1+.055*focus),width=height*aspect;
    g.save();g.globalAlpha=a;g.drawImage(im,(W-width)/2,(H-height)*.46,width,height);g.restore()
   }
-  if(kiss<1)cel('Near'+c.healer,enter);
+  const lean=c.healer==='Gabriel'?0:fade(t,4.34,4.49);
+  if(lean<1&&kiss<1)cel('Near'+c.healer,enter);
+  if(lean&&kiss<1)cel('Lean'+c.healer,lean);
   cel('Kiss'+c.healer,kiss);
   const bloom=Math.sin(pi*enter);
   ray(W*.5,H*.51,H*.87,light,.7*bloom);
@@ -550,8 +645,10 @@ const Film=(()=>{
   g.imageSmoothingQuality='high';
   drawScene(c,k,t)
  }
- function drawScene(c,k,t){
-  if(k==='heal')doctor(c,t);
+ function drawScene(c,k,t,archive=false){
+  const dialogue=k==='heal'&&hasBanter(c)&&t>=3.22;
+  if(dialogue)exchange(t,archive);
+  else if(k==='heal')doctor(c,t);
   else if(t<2.66)arrest(c,t);
   else if(c.mask==='Serpent'){
    if(t<4.89)bindSerpent(t-2.66);
@@ -560,13 +657,15 @@ const Film=(()=>{
   else if(t<4.89)restrain(c,t-2.66);
   else march(c,t-4.89);
   corners();
+  if(dialogue)exchangeCaption(t,archive);
   if(k==='aurors')for(let at of [2.66,4.89]){
     const a=clamp(1-Math.abs(t-at)*9.4);
     if(a){g.fillStyle='rgba(16,12,9,'+a+')';g.fillRect(0,0,W,H)}
   }
  }
  function scenePictures(c,k){
-  return k==='heal'?['hall',c.id,healerArt(c.healer),'DoctorCast',...(isRomanticCure(c,c.healer)?['Near'+c.healer,'Kiss'+c.healer]:[])]:
+  return k==='heal'?['hall',c.id,healerArt(c.healer),'DoctorCast',...(hasBanter(c)?banterArt:isRomanticCure(c,c.healer)?
+    ['Near'+c.healer,...(c.healer==='Gabriel'?[]:['Lean'+c.healer]),'Kiss'+c.healer]:[])]:
    c.mask==='Serpent'?['hall',c.id,'OfficerL','OfficerR','GloveL','GloveR','Walk','Serpent']:
    ['hall',c.id,'OfficerL','OfficerR','PalmL','PalmR','GloveL','GloveR','Coat','Walk'+(c.mask||''),...(c.mask?[c.mask]:[])];
  }
@@ -584,6 +683,8 @@ const Film=(()=>{
   const wanted=simple?[]:scenePictures(c,k);
   const cues=k==='renew'?[[.18,'paper'],[.72,'step'],[1.1,'step']]:k==='allow'?[[.25,'step'],[.61,'step']]:k==='heal'?[[.18,'step'],[.59,'step'],[.93,'step'],[1.21,'wand'],[2.26,'antidote']]:
    [[.08,'step'],[.36,'step'],[.71,'step'],[1.03,'step'],[1.22,c.mask?'reveal':'paper'],[2.84,'chain'],[3.49,'cuff'],[4.11,'cuff'],[4.37,'chain'],[5.02,'step'],[5.39,'step'],[5.76,'step'],[6.13,'step'],[6.5,'step'],[6.87,'step']];
+  if(k==='heal'&&hasBanter(c))cues.push([9.82,'step'],[10.2,'step'],[10.61,'step']);
+  let lastCaption='';
   let raf,started=false,t=-.34,last=0;
   let alive=true;
   const resetClock=()=>{last=0};
@@ -622,6 +723,13 @@ const Film=(()=>{
      stage.classList.add('after-cure');
      canvas.setAttribute('aria-label','Проклятие снято. '+HEALERS[c.healer].name+' и '+CAST[c.id].name+' целуются.')
     }
+    if(k==='heal'&&hasBanter(c)&&film>=3.22){
+     stage.classList.add('after-cure');
+     const line=quips[lineAt(film)];
+     const label=line?line.speaker+'. '+line.text:film>=11.06?'Янус закатывает глаза.':
+      film>=9.55?'Карадок уходит.':film>=6.48?'Карадок усмехается.':'Янус скрещивает руки на груди.';
+     if(lastCaption!==label){canvas.setAttribute('aria-label',label);lastCaption=label}
+    }
     while(cues.length&&cues[0][0]<=film)foley(cues.shift()[1]);
     if(!simple){
      canvas.style.opacity=String(Math.min(fade(t,0,.21),1-fade(t,duration-.29,duration)));
@@ -632,7 +740,9 @@ const Film=(()=>{
   }
   const ready=wanted.map(key=>picture(key).decode().catch(err=>{
    // An unavailable optional close-up must never skip the treatment.
-   if(!/^(Near|Kiss)/.test(key))throw err;
+   if(!/^(Near|Lean|Kiss)/.test(key)&&!banterArt.includes(key))throw err;
+   if(key.startsWith('Lean')){cache.set(key,picture('Near'+c.healer));return}
+   if(hasBanter(c))cues.splice(5);
    c={...c,omitCloseUp:true};duration=3.76
   }));
   Promise.all(ready).then(()=>{if(alive)raf=requestAnimationFrame(frame)}).catch(()=>end());
