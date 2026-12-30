@@ -594,9 +594,8 @@ function healerPortrait(id){
 }
 function portrait(id){
  const v=CAST[id];foley('paper');
- const special=id==='Damocles',guest=HEALERS[id]?.offDutyGuest;
- const footer=special?actions(btn('healers','Все целители','secondary'),btn('healer-'+id,'К портрету')):
-  actions(btn('gallery','Все портреты','secondary'),guest?btn('healer-'+id,'В Мунго','secondary'):'',
+ const guest=HEALERS[id]?.offDutyGuest;
+ const footer=actions(btn('gallery','Все портреты','secondary'),guest?btn('healer-'+id,'В Мунго','secondary'):'',
    btn('portrait-'+visitors[(visitors.indexOf(id)+1)%visitors.length],'Дальше'));
  panel('portrait',title(v.name,v.office?'Разовый пропуск · '+v.office:'Архив Министерства')+img(v.id,'portrait')+
   '<p>'+v.facts[0].truth+'</p>'+(guest?'<p>Приходит по разовому пропуску в свободные от дежурства дни.</p>':'')+footer)
@@ -607,7 +606,7 @@ function replay(){
 }
 function dismiss(){
  if(!escapeAllowed())return;
- if(view==='healer'||(view==='portrait'&&modal.querySelector('[data-action="healers"]'))){staff();return}
+ if(view==='healer'){staff();return}
  if(view==='portrait'){gallery();return}
  if(view==='letter'){mailbox();return}
  if(gameOver){report();return}

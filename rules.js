@@ -9,12 +9,12 @@ function shuffled(list){
 }
 const HEALERS={
  Janus:{name:'Янус Тики',partner:null,female:false,offDutyGuest:true},
- Gabriel:{name:'Габриэль Лавгуд',partner:'Ethan',female:false,offDutyGuest:true},
+ Gabriel:{name:'Габриэль Лавгуд',partner:'Ethan',partnerBoost:0.2,female:false,offDutyGuest:true},
  Helbert:{name:'Гелберт Сплин',partner:null,female:false,offDutyGuest:true},
  Lucilla:{name:'Луцилла Руквуд',partner:'Anthony',female:true,offDutyGuest:true},
- Rose:{name:'Роуз Харланд',partner:'Damocles',female:true,offDutyGuest:true},
+ Rose:{name:'Роуз Харланд',partner:'Damocles',partnerBoost:0.2,female:true,offDutyGuest:true},
  Emmeline:{name:'Эммелина Вэнс',partner:null,female:true},
- Damocles:{name:'Дамокл Белби',partner:'Rose',coupleArt:'Rose',female:false}
+ Damocles:{name:'Дамокл Белби',partner:'Rose',coupleArt:'Rose',female:false,offDutyGuest:true}
 };
 const healerIds=Object.keys(HEALERS);
 function coupleArt(id){return HEALERS[id]?.coupleArt||id}
@@ -23,7 +23,6 @@ function healerArt(id){return id==='Janus'||!id?'Doctor':id}
 const ids=Object.keys(CAST);
 function canVisit(id,healer){
  if(id===healer||!Object.hasOwn(CAST,id))return false;
- if(id==='Damocles')return healer==='Rose';
  return !HEALERS[id]||HEALERS[id].offDutyGuest===true
 }
 // Affection depends on identity. The verdict still depends on the curse.
@@ -152,10 +151,11 @@ function newShift(last){
  const pool=shuffled(ids.filter(id=>canVisit(id,duty.healer)&&!previous.includes(id)));
  const eligible=pool.filter(id=>!recent.includes(id));
  const unseen=[...eligible.filter(id=>!older.includes(id)),...eligible.filter(id=>older.includes(id))];
- // Give the partner a chance to visit when eligible. Spells and disguises
- // are still assigned independently after all twelve places are shuffled.
- const patient=unseen.indexOf(HEALERS[duty.healer].partner);
- if(patient>=shiftSize)unseen.unshift(...unseen.splice(patient,1));
+ // Only offer a second chance to an eligible partner who missed the draw.
+ // Keep the original priority for the other couples and the two-shift rest for all.
+ const medic=HEALERS[duty.healer];
+ const patient=unseen.indexOf(medic.partner);
+ if(patient>=shiftSize&&Math.random()<(medic.partnerBoost??1))unseen.unshift(...unseen.splice(patient,1));
  const rotation=pool.filter(id=>recent.includes(id));
  const queue=shuffled([...unseen,...rotation].slice(0,shiftSize));
  const kinds=shuffled(['slip','double','double','double','curse','curse','curse','stale','stale','clear','clear','clear']);
