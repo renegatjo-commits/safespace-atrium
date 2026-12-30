@@ -143,14 +143,29 @@ const Film=(()=>{
  function facialLoop(id,face){
   const media=matchMedia('(prefers-reduced-motion: reduce)');
   const still=assets[id+'Pass']||assets[id],loop=assets[id+'Loop'];
-  let active=true,broken=false;
+  // A portrait opened while Julia is at the gate must start at her first
+  // drawing too. A separate URL gives each view its own animation clock.
+  const independent=id==='Julia'&&typeof fetch==='function'&&typeof URL.createObjectURL==='function'&&
+   (location.protocol!=='file:'||loop.startsWith('data:'));
+  let active=true,broken=false,pending=false,playback=independent?null:loop;
   const refresh=()=>{
    if(!active)return;
-   const source=media.matches||document.hidden||broken?still:loop;
+   const play=!media.matches&&!document.hidden&&!broken;
+   if(play&&!playback&&!pending){
+    pending=true;
+    fetch(loop).then(r=>{
+     if(!r.ok)throw Error('Loop unavailable');
+     return r.blob()
+    }).then(data=>{
+     if(!active)return;
+     playback=URL.createObjectURL(data);refresh()
+    }).catch(()=>{playback=loop;refresh()});
+   }
+   const source=play&&playback?playback:still;
    if(face.getAttribute('src')!==source)face.src=source;
   };
   function recover(){
-   if(face.getAttribute('src')!==loop)return;
+   if(face.getAttribute('src')!==playback)return;
    broken=true;refresh()
   }
   media.addEventListener?.('change',refresh);
@@ -163,6 +178,7 @@ const Film=(()=>{
    document.removeEventListener('visibilitychange',refresh);
    face.removeEventListener('error',recover);
    if(face.isConnected&&face.getAttribute('src')!==still)face.src=still;
+   if(playback&&playback!==loop)URL.revokeObjectURL(playback);
   }
  }
  function rehearsal(id,face,preview=false){
