@@ -1,5 +1,5 @@
 'use strict';
-const assets=Object.fromEntries([...ids,'ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(k==='AlexandriteLoop'?'?v=avery13':'')]));
+const assets=Object.fromEntries([...ids,'ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','HelbertLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Helbert','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(k==='AlexandriteLoop'?'?v=avery13':'')]));
 const glyphs={
  people:'M4 20a8 7 0 0116 0zM12 3a4 4 0 100 8 4 4 0 000-8zM3 3v18h18V3Z',
  renew:'M16 3H4Q2 3 2 5V19Q2 21 4 21H18Q20 21 20 19V12M6 8H11M6 12H8M10 17L11 13L20 4L23 7L14 16Z',
@@ -219,6 +219,16 @@ function speechSlip(c,k){
 }
 // Inflect the known spoken forms without guessing unknown or future answers.
 const spokenForms=new Map([
+ ['Заказать портключ для больного',['Хочу заказать портключ для больного','Хочу заказать портключ для больному']],
+ ['Вернуть аварийный портключ',['Мне нужно вернуть аварийный портключ']],
+ ['Ранения от живых существ',['В отделении ранений от живых существ','В отделение ранений от живых существ']],
+ ['Недуги от заклятий',['В отделении недугов от заклятий']],
+ ['Тыквенный мармелад',['Всегда угощаю их тыквенным мармеладом','Всегда угощаю их тыквенный мармеладом']],
+ ['Яблочный мармелад',['Всегда угощаю их яблочным мармеладом']],
+ ['Монетка у нюхлера',['Монетку у нюхлера. Зря он за ней полез','Монетку у нюхлера. Зря он за ней полезла']],
+ ['Перо у гиппогрифа',['Перо у гиппогрифа. Зря он за ним полез']],
+ ['Сыпь при драконьей оспе',['Сыпь при драконьей оспе. Один в один','Сыпь при драконьей оспы. Один в один']],
+ ['Следы укусов докси',['Следы укусов докси. Один в один']],
  ['Утвердить состав «Гарпий»',['Я пришла утвердить состав «Гарпий» на сезон','Я пришла утвердить состав «Гарпий» на сезона']],
  ['Перенести домашний матч «Гарпий»',['Хочу перенести домашний матч «Гарпий»']],
  ['Тренер «Холихедских гарпий»',['Я работаю тренером «Холихедских гарпий»','Я работаю тренеру «Холихедских гарпий»']],
