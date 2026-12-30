@@ -1,5 +1,5 @@
 'use strict';
-const assets=Object.fromEntries([...ids,'ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','HelbertLoop','HestiaLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Helbert','Hestia','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(k==='AlexandriteLoop'?'?v=avery13':'')]));
+const assets=Object.fromEntries([...ids,'ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','HelbertLoop','HestiaLoop','GramLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Helbert','Hestia','Gram','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(k==='AlexandriteLoop'?'?v=avery13':'')]));
 const glyphs={
  people:'M4 20a8 7 0 0116 0zM12 3a4 4 0 100 8 4 4 0 000-8zM3 3v18h18V3Z',
  renew:'M16 3H4Q2 3 2 5V19Q2 21 4 21H18Q20 21 20 19V12M6 8H11M6 12H8M10 17L11 13L20 4L23 7L14 16Z',
@@ -219,6 +219,16 @@ function speechSlip(c,k){
 }
 // Inflect the known spoken forms without guessing unknown or future answers.
 const spokenForms=new Map([
+ ['Сообщить о нашествии мандрагор',['Я пришёл сообщить о нашествии мандрагор','Я пришёл сообщить о нашествие мандрагор']],
+ ['Вызвать помощь в оранжерею',['Хочу вызвать помощь в оранжерею']],
+ ['Грецкий орех, сердечная жила дракона',['Из грецкого ореха, с сердечной жилой дракона','Из грецкого ореха, с сердечной жилой дракону']],
+ ['Грецкий орех, перо феникса',['Из грецкого ореха, с пером феникса']],
+ ['Сапсан',['Мой патронус принимает форму сапсана','Мой патронус принимает форму сапсану']],
+ ['Пустельга',['Мой патронус принимает форму пустельги']],
+ ['Хвоя и море',['Хвоей и морем. Как на побережье','Хвоей и морем. Как на побережья']],
+ ['Хвоя и дождь',['Пахнет хвоей и дождём']],
+ ['Живопись',['Увлекаюсь живописью. Это у меня от бабушки','Увлекаюсь живописью. Это у меня от бабушке']],
+ ['Скульптура',['Увлекаюсь скульптурой. Это у меня от бабушки']],
  ['Сдать снитч на проверку',['Я принесла снитч на проверку','Я принесла снитч на проверке']],
  ['Заявить о порче метлы',['Хочу заявить о порче метлы']],
  ['Ловец «Уимбурнских Ос»',['За «Уимбурнских Ос», на позиции ловца','За «Уимбурнских Ос», на позиции ловце']],
