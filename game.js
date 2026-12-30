@@ -1,5 +1,5 @@
 'use strict';
-const assets=Object.fromEntries([...ids,'ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(k==='AlexandriteLoop'?'?v=avery13':'')]));
+const assets=Object.fromEntries([...ids,'ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(k==='AlexandriteLoop'?'?v=avery13':'')]));
 const glyphs={
  people:'M4 20a8 7 0 0116 0zM12 3a4 4 0 100 8 4 4 0 000-8zM3 3v18h18V3Z',
  renew:'M16 3H4Q2 3 2 5V19Q2 21 4 21H18Q20 21 20 19V12M6 8H11M6 12H8M10 17L11 13L20 4L23 7L14 16Z',
@@ -219,6 +219,16 @@ function speechSlip(c,k){
 }
 // Inflect the known spoken forms without guessing unknown or future answers.
 const spokenForms=new Map([
+ ['Сверить клеймо на табакерке',['Хочу сверить клеймо на табакерке','Хочу сверить клеймо на табакерки']],
+ ['Проверить подпись на гравюре',['Хочу проверить подпись на гравюре']],
+ ['Ученица оценщика антиквариата',['Я учусь у оценщика магического антиквариата','Я учусь у оценщика магического антиквариату']],
+ ['Ученица реставратора антиквариата',['Я учусь у реставратора магического антиквариата']],
+ ['Орешник, перо феникса',['Из орешника, с пером феникса','Из орешника, с пером фениксу']],
+ ['Ива, перо феникса',['Из ивы, с пером феникса']],
+ ['Отражение, которое движется само',['В моё отражение. Я замираю, а оно продолжает двигаться','В моё отражение. Я замираю, а оно продолжают двигаться']],
+ ['Зеркало, в котором меня нет',['В зеркало, в котором я себя не вижу']],
+ ['Старый пергамент, бергамот, пчелиный воск, горький миндаль',['Старым пергаментом, бергамотом, пчелиным воском и горьким миндалём','Старым пергаментом, бергамотом, пчелиным воском и горьком миндалём']],
+ ['Старый пергамент, бергамот, пчелиный воск, корица',['Старым пергаментом, бергамотом, пчелиным воском и корицей']],
  ['Проверить партию оберегов',['Я принесла на проверку партию оберегов','Я принесла на проверке партию оберегов']],
  ['Заявить о подделке амулетов',['Я пришла заявить о подделке амулетов']],
  ['Магический Лондон, подвал',['В магической части Лондона, в подвале','В магической части Лондона, в подвала']],
