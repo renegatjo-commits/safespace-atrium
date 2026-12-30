@@ -23,7 +23,9 @@ const Robe=(()=>{
  const narrow=[30,680, 21,777,8,966,4,1000];
  const cap=[90,560, 54,641,42,712,38,747, 34,803,11,920,4,1000];
  const soft=[49,507, 43,581,40,659,36,706, 31,777,10,876,3,1000];
+ const josef=[60,680, 36,724,24,778,19,819, 13,877,9,942,3,1000];
  const profiles={
+  Josef:[josef,josef],
   Helbert:[gold,goldR],Gabriel:[gold,goldR],Damocles:[mantle,mantle],
   Hestia:[[68,602, 62,666,48,698,39,771, 30,833,13,907,4,1000],fitted],Gram:[folds,wide],Giselle:[velvet,velvet],
   Virsavia:[pleat,pleat],Gwendolyn:[pleat,fitted],Hippolytus:[cap,drape],

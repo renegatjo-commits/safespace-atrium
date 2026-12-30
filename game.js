@@ -1,5 +1,5 @@
 'use strict';
-const assets=Object.fromEntries([...ids.filter(id=>!HEALERS[id]),...healerIds.map(healerArt),...[...new Set(healerIds.filter(id=>HEALERS[id].partner).map(coupleArt))].flatMap(id=>['Near'+id,'Kiss'+id]),...banterArt.filter(k=>k!=='CaradocReact'),'LeanRose','LeanLucilla','RoseLoop','LucillaLoop','JanusLoop','ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','HelbertLoop','HestiaLoop','GramLoop','GiselleLoop','JosephineLoop','HippolytusLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Rose','Lucilla','Janus','Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Helbert','Hestia','Gram','Giselle','Josephine','Hippolytus','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(['JanusHalf','JanusFold','JanusWait','JanusRoll'].includes(k)?'?v=portraits26':k==='HestiaLoop'?'?v=flight29':k==='AlexandriteLoop'?'?v=avery13':['KissLucilla','KissRose','HelbertLoop'].includes(k)?'?v=banter1':['NearLucilla','NearRose'].includes(k)?'?v=likeness1':k==='Lucilla'?'?v=healers2':'')]));
+const assets=Object.fromEntries([...ids.filter(id=>!HEALERS[id]),...healerIds.map(healerArt),...[...new Set(healerIds.filter(id=>HEALERS[id].partner).map(coupleArt))].flatMap(id=>['Near'+id,'Kiss'+id]),...banterArt.filter(k=>k!=='CaradocReact'),'LeanRose','LeanLucilla','RoseLoop','LucillaLoop','JanusLoop','ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','HelbertLoop','HestiaLoop','GramLoop','GiselleLoop','JosephineLoop','HippolytusLoop','JosefLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Rose','Lucilla','Janus','Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Helbert','Hestia','Gram','Giselle','Josephine','Hippolytus','Josef','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(['JanusHalf','JanusFold','JanusWait','JanusRoll'].includes(k)?'?v=portraits26':k==='HestiaLoop'?'?v=flight29':k==='AlexandriteLoop'?'?v=avery13':['KissLucilla','KissRose','HelbertLoop'].includes(k)?'?v=banter1':['NearLucilla','NearRose'].includes(k)?'?v=likeness1':k==='Lucilla'?'?v=healers2':'')]));
 assets.Janus=assets.Doctor;
 const glyphs={
  people:'M4 20a8 7 0 0116 0zM12 3a4 4 0 100 8 4 4 0 000-8zM3 3v18h18V3Z',
@@ -226,6 +226,19 @@ function speechSlip(c,k){
 }
 // Inflect the known spoken forms without guessing unknown or future answers.
 const spokenForms=new Map([
+ ["Прочесть руны на улике",["Меня попросили прочесть руны на улике","Меня попросили прочесть руны на улики"]],
+ ["Уточнить перевод завещания",["Нужно уточнить перевод завещания"]],
+ ["Хогвартс",["Преподаю в Хогвартсе","Преподаю в Хогвартса"]],
+ ["24 года",["Мне двадцать четыре года","Мне двадцать четыре лет"]],
+ ["26 лет",["Мне двадцать шесть лет"]],
+ ["Древние руны",["Читаю лекции по древним рунам","Читаю лекции по древним рунах"]],
+ ["Нумерология",["Веду курс нумерологии"]],
+ ["Приглашённый эксперт",["Меня пригласили в качестве эксперта","Меня пригласили в качестве эксперту"]],
+ ["Свидетель",["Я выступаю свидетелем"]],
+ ["Серебряный перстень",["В описи значится серебряный перстень","В описи значатся серебряный перстень"]],
+ ["Бронзовый браслет",["В описи значится бронзовый браслет"]],
+ ["11:30",["На половину двенадцатого","На половине двенадцатого"]],
+ ["12:30",["На половину первого"]],
  ["Передать отчёт о рикошете чар",["Меня попросили передать отчёт о рикошете чар","Меня попросили передать отчёт о рикошета чар"]],
  ["Уточнить число пострадавших",["Мне нужно уточнить число пострадавших"]],
  ["Колдомедик-стажёр",["Я пока на должности колдомедика-стажёра","Я пока на должносте колдомедика-стажёра"]],
