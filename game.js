@@ -1,5 +1,5 @@
 'use strict';
-const assets=Object.fromEntries([...ids,'ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(k==='AlexandriteLoop'?'?v=avery13':'')]));
+const assets=Object.fromEntries([...ids,'ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(k==='AlexandriteLoop'?'?v=avery13':'')]));
 const glyphs={
  people:'M4 20a8 7 0 0116 0zM12 3a4 4 0 100 8 4 4 0 000-8zM3 3v18h18V3Z',
  renew:'M16 3H4Q2 3 2 5V19Q2 21 4 21H18Q20 21 20 19V12M6 8H11M6 12H8M10 17L11 13L20 4L23 7L14 16Z',
@@ -219,6 +219,16 @@ function speechSlip(c,k){
 }
 // Inflect the known spoken forms without guessing unknown or future answers.
 const spokenForms=new Map([
+ ['Утвердить состав «Гарпий»',['Я пришла утвердить состав «Гарпий» на сезон','Я пришла утвердить состав «Гарпий» на сезона']],
+ ['Перенести домашний матч «Гарпий»',['Хочу перенести домашний матч «Гарпий»']],
+ ['Тренер «Холихедских гарпий»',['Я работаю тренером «Холихедских гарпий»','Я работаю тренеру «Холихедских гарпий»']],
+ ['Капитан «Холихедских гарпий»',['Я капитан «Холихедских гарпий»']],
+ ['«Гейдельбергские гончие»',['С «Гейдельбергскими гончими». Семь дней на мётлах','С «Гейдельбергскими гончими». Семь дня на мётлах']],
+ ['«Кенмарские коршуны»',['С «Кенмарскими коршунами». Семь дней на мётлах']],
+ ['Рудольф Бранд',['Рудольф Бранд. Прямо на поле','Рудольф Бранд. Прямо на поля']],
+ ['Генрих Бранд',['Генрих Бранд. Прямо на поле']],
+ ['«Чистомёт-5»',['Моим верным «Чистомётом-5»','Моим верный «Чистомётом-5»']],
+ ['«Чистомёт-4»',['Моим верным «Чистомётом-4»']],
  ['Определить вид чар по ожогу',['Меня попросили определить по ожогу, какие чары применили','Меня попросили определить по ожога, какие чары применили']],
  ['Передать заключение о ране',['Мне нужно передать аврорам заключение о ране']],
  ['Св. Мунго, отделение недугов от заклятий',['В Мунго, в отделении недугов от заклятий','В Мунго, в отделение недугов от заклятий']],
