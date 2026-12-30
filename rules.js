@@ -45,6 +45,9 @@ function nextHealer(last){
  }
  return {healer:queue.shift(),healerQueue:queue}
 }
+// Family details can be checked in the file but aren't printed on new passes.
+const dossierOnly=new Set(['Статус крови','Имя матери','Имя отца','Старший брат','Младший брат',
+ 'Младшая сестра','Супруг','Имя супруги','Девичья фамилия жены']);
 const factIndices=id=>CAST[id].facts.map((_,index)=>index);
 const CURSES=['Проклятие подчинения','Проклятие спутанной речи','Проклятие забвения','Проклятие кровавых рун'];
 const wards=['Защитные чары на подкладке','Согревающие чары','Чары от дождя','Бытовые чары против складок'];
@@ -165,7 +168,8 @@ function newShift(last){
  const cases=queue.map((id,i)=>{
   const kind=kinds[i];
   const indices=factIndices(id);
-  const fields=(CAST[id].office?[0,...shuffled(indices.slice(1)).slice(0,2)]:shuffled(indices).slice(0,3)).sort((a,b)=>a-b);
+  const printable=indices.filter(k=>!dossierOnly.has(CAST[id].facts[k].label));
+  const fields=(CAST[id].office?[0,...shuffled(printable.slice(1)).slice(0,2)]:shuffled(printable).slice(0,3)).sort((a,b)=>a-b);
   const mismatch=(kind==='stale'||kind==='double'&&paper.pop()||kind==='curse'&&rand(2))?fields[rand(3)]:-1;
   // With any three distinct questions only two doubles and one nervous
   // visitor can have exactly one wrong answer. Three phials always suffice.
