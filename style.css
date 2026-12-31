@@ -599,7 +599,7 @@ dialog.scope{
 /* Leave room for the raised sleeve next to the tilted pass. */
 @container (height > 550px) and (aspect-ratio >= 1 / 1){
  #actor:has([data-gesture="bow"]){max-height:80cqw}
- #actor:has([data-gesture="clock"]),#actor:has([data-gesture="raven"]),#actor:has([data-gesture="smoke"]),#actor:has([data-gesture="strap"]){max-height:75cqw;bottom:-1%}
+ #actor:has([data-gesture="clock"]),#actor:has([data-gesture="raven"]),#actor:has([data-gesture="smoke"]),#actor:has([data-gesture="strap"]),#actor:has([data-gesture="note"]){max-height:75cqw;bottom:-1%}
 }
 @container (max-height: 550px) or (aspect-ratio < 1 / 1){
  #actor:has(.letter-guest){
@@ -610,6 +610,8 @@ dialog.scope{
    position:relative;flex:none;width:var(--room);bottom:0;
    margin:calc(-1 * min(10cqh,var(--room) / 9)) 0 3px
  }
+ /* Keep the pocket visible above the caption. */
+ #actor:has([data-gesture="note"]) ~ .quote{margin-top:calc(-1 * min(5cqh,var(--room) / 18))}
 }
 @media(max-width:800px) and (orientation:portrait),(max-width:680px){
  #actor:has(.letter-guest){--room:97%;--edge:98.5cqw}
