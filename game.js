@@ -1,5 +1,5 @@
 'use strict';
-const assets=Object.fromEntries([...ids.filter(id=>!HEALERS[id]),...healerIds.map(healerArt),...[...new Set(healerIds.filter(id=>HEALERS[id].partner).map(coupleArt))].flatMap(id=>['Near'+id,'Kiss'+id]),...banterArt.filter(k=>k!=='CaradocReact'),'LeanRose','LeanLucilla','RoseLoop','LucillaLoop','JanusLoop','ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','HelbertLoop','HestiaLoop','GramLoop','GiselleLoop','JosephineLoop','HippolytusLoop','JosefLoop','CoriolanLoop','CoriolanGlass','ChristopherLoop','LuciusLoop','MollyLoop','MorvranLoop','NeftidaLoop','ObsidianLoop','PetuniaLoop','ElstanLoop','TayalaLoop','JuliaLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Rose','Lucilla','Janus','Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Helbert','Hestia','Gram','Giselle','Josephine','Hippolytus','Josef','Coriolan','Christopher','Lucius','Molly','Morvran','Neftida','Obsidian','Petunia','Elstan','Tayala','Julia','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(['JanusHalf','JanusFold','JanusWait','JanusRoll'].includes(k)?'?v=portraits26':['Julia','JuliaLoop'].includes(k)?'?v=frames35':k==='BellatrixLoop'?'?v=bella32':k==='HestiaLoop'?'?v=flight29':k==='AlexandriteLoop'?'?v=avery13':['KissLucilla','KissRose','HelbertLoop'].includes(k)?'?v=banter1':['NearLucilla','NearRose'].includes(k)?'?v=likeness1':k==='PetuniaLoop'?'?v=petunia53':k==='Lucilla'?'?v=healers2':'')]));
+const assets=Object.fromEntries([...ids.filter(id=>!HEALERS[id]),...healerIds.map(healerArt),...[...new Set(healerIds.filter(id=>HEALERS[id].partner).map(coupleArt))].flatMap(id=>['Near'+id,'Kiss'+id]),...banterArt.filter(k=>k!=='CaradocReact'),'LeanRose','LeanLucilla','RoseLoop','LucillaLoop','JanusLoop','ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','HelbertLoop','HestiaLoop','GramLoop','GiselleLoop','JosephineLoop','HippolytusLoop','JosefLoop','CoriolanLoop','CoriolanGlass','ChristopherLoop','LuciusLoop','MollyLoop','MorvranLoop','NeftidaLoop','ObsidianLoop','PetuniaLoop','ElstanLoop','TayalaLoop','TikhonLoop','JuliaLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Rose','Lucilla','Janus','Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Helbert','Hestia','Gram','Giselle','Josephine','Hippolytus','Josef','Coriolan','Christopher','Lucius','Molly','Morvran','Neftida','Obsidian','Petunia','Elstan','Tayala','Tikhon','Julia','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(['JanusHalf','JanusFold','JanusWait','JanusRoll'].includes(k)?'?v=portraits26':['Julia','JuliaLoop'].includes(k)?'?v=frames35':k==='BellatrixLoop'?'?v=bella32':k==='HestiaLoop'?'?v=flight29':k==='AlexandriteLoop'?'?v=avery13':['KissLucilla','KissRose','HelbertLoop'].includes(k)?'?v=banter1':['NearLucilla','NearRose'].includes(k)?'?v=likeness1':k==='PetuniaLoop'?'?v=petunia53':k==='Lucilla'?'?v=healers2':'')]));
 assets.Janus=assets.Doctor;
 const glyphs={
  people:'M4 20a8 7 0 0116 0zM12 3a4 4 0 100 8 4 4 0 000-8zM3 3v18h18V3Z',
@@ -143,7 +143,7 @@ function prepareVisitor(c){
   image.id=id;image.alt=id==='face'?CAST[c.id].name:'';image.draggable=false;
   const badge=assets[c.id+'Pass'];
   if((badge||assets[c.id+'Loop'])&&id==='face')image.className='painted-guest';
-  if(id==='face'&&(c.id==='Christopher'||c.id==='Lucius'||c.id==='Molly'||c.id==='Morvran'||c.id==='Neftida'||c.id==='Obsidian'||c.id==='Petunia'||c.id==='Elstan'||c.id==='Tayala'))image.className+=' letter-guest';
+  if(id==='face'&&(c.id==='Christopher'||c.id==='Lucius'||c.id==='Molly'||c.id==='Morvran'||c.id==='Neftida'||c.id==='Obsidian'||c.id==='Petunia'||c.id==='Elstan'||c.id==='Tayala'||c.id==='Tikhon'))image.className+=' letter-guest';
   if(id==='face'&&c.id==='Lucius')image.dataset.gesture='bow';
   if(id==='face'&&c.id==='Molly')image.dataset.gesture='clock';
   if(id==='face'&&c.id==='Morvran')image.dataset.gesture='raven';
@@ -152,6 +152,7 @@ function prepareVisitor(c){
   if(id==='face'&&c.id==='Petunia')image.dataset.gesture='note';
   if(id==='face'&&c.id==='Elstan')image.dataset.gesture='calla';
   if(id==='face'&&c.id==='Tayala')image.dataset.gesture='dragon';
+  if(id==='face'&&c.id==='Tikhon')image.dataset.gesture='snowflake';
   if(id==='face')Robe.fit(image,c.id);
   image.src=badge||assets[c.id];
   return image
@@ -236,6 +237,19 @@ function speechSlip(c,k){
 }
 // Inflect the known spoken forms without guessing unknown or future answers.
 const spokenForms=new Map([
+ ["Согласовать обмен зельеварами",["Хочу согласовать обмен зельеварами","Хочу согласовать обмен зельеварам"]],
+ ["Согласовать лекции в Хогвартсе",["Мне нужно согласовать лекции в Хогвартсе"]],
+ ["33 года",["Мне тридцать три года","Мне тридцать три лет"]],
+ ["34 года",["Мне тридцать четыре года"]],
+ ["Колдовстворец",["Я веду занятия в Колдовстворце","Я веду занятия в Колдовстворца"]],
+ ["Преподаватель зельеварения",["Я преподаватель зельеварения","Я преподаватель зельеварению"]],
+ ["Преподаватель чар",["Я преподаватель чар"]],
+ ["Варка зелий на заказ",["Варю зелья на заказ. Рецепты свои","Варю зелья на заказ. Рецепты свой"]],
+ ["Оценка артефактов",["Оцениваю артефакты"]],
+ ["Один семестр",["На один семестр, до экзаменов","На один семестр, до экзаменам"]],
+ ["Два семестра",["На два семестра"]],
+ ["Охлаждающее зелье",["Охлаждающее. Не ставьте рядом с чаем","Охлаждающее. Не ставьте рядом с чая"]],
+ ["Согревающее зелье",["Согревающее зелье"]],
  ["Согласовать вывоз чешуи дракона",["Нужно согласовать вывоз чешуи дракона","Нужно согласовать вывоз чешуи дракону"]],
  ["Получить пропуск в резервацию",["Мне нужен пропуск в резервацию"]],
  ["Драконолог",["Я драконолог. Перчатки показать?","Я драконолог. Перчаткам показать?"]],
