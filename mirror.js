@@ -14,6 +14,7 @@ const guide=[
 ];
 // Coordinates are fixed to the painted neutral portrait, not the viewport.
 const mirrorPoints={
+  Fenrir:[[50.04,24.32],[50.24,39.56],[33.25,74.30],[54.14,73.21]],
   Phoebus:[[50.72,27.47],[52.39,40.90],[48.40,86.05],[78.07,80.30]],
   Tikhon:[[51.12,27.47],[51.20,41.47],[39.87,70.73],[75.76,84.53]],
   Tayala:[[49.52,28.99],[50.00,42.66],[50.64,84.53],[68.98,78.55]],
@@ -86,6 +87,7 @@ const mirrorPoints={
   "Millicent":[[49.3,28.3],[49.7,40.7],[49.7,61.7],[66.3,80.3]]
 };
 const pupilPair={
+  Fenrir:[[43.94,24.56],[56.14,24.08]],
   Phoebus:[[45.13,28.27],[56.30,26.80]],
   Tikhon:[[45.14,27.75],[57.10,27.19]],
   Tayala:[[43.14,29.03],[55.90,28.95]],
@@ -223,6 +225,10 @@ function everydayRow(w){
 }
 let releaseGlass=null;
 function putAwayGlass(){releaseGlass?.();releaseGlass=null}
+// A physical observation, independent of the four marks and the decision.
+function hasWarmReflection(c){
+ return (c.id==='Phoebus'||c.id==='Fenrir')&&!c.mask&&c.kind!=='double'
+}
 function renderMirror(c){
  const label=CAST[c.id].name;
  panel('mirror','<div class="scope-wrap">'+
@@ -232,6 +238,7 @@ function renderMirror(c){
   '<div id="scopeField" tabindex="0" role="group" aria-label="Осмотреть посетителя. Ведите зеркало по портрету или двигайте его стрелками." aria-describedby="scopeHint">'+
    '<div class="patient">'+img(c.id,'still')+'</div>'+
    (c.id==='Coriolan'&&c.mask!=='Serpent'?'<div id="pulseLine" role="status"></div>':'')+
+   (hasWarmReflection(c)?'<div id="heatLine" role="status" aria-atomic="true"></div>':'')+
    '<div class="hand-mirror">'+img('lookingglass','gilt')+'<canvas aria-hidden="true"></canvas></div>'+
   '</div>'+
   '<div class="scope-bottom"><div id="scopeHint" role="status"><div id="scopeCount"></div><div id="scopeNote"></div></div>'+
@@ -308,6 +315,7 @@ function holdMirror(c){
  // a spoken aside tests for Polyjuice or records a curse.
  const reflection=assets[c.id+'Glass']?new Image():null;
  const aside=c.id==='Coriolan'&&c.mask!=='Serpent'?$('pulseLine'):null;
+ const heat=hasWarmReflection(c)?$('heatLine'):null;
  if(reflection){
   reflection.addEventListener('load',queue);
   reflection.src=assets[c.id+'Glass'];
@@ -378,6 +386,12 @@ function holdMirror(c){
    const text=next===0||next===1?'«У вас участился пульс. А осматривают, кажется, меня».':'';
    if(aside.textContent!==text)aside.textContent=text;
   }
+  if(heat&&next!==active){
+   const warm=next===0||next===1;
+   field.classList.toggle('warmReading',warm);
+   if(warm&&!heat.innerHTML)heat.innerHTML='<b>38,6 °C</b> <span>Хм… У вас температура?</span><br>«Ничего страшного, я приболел, но мне уже легче».';
+   else if(!warm)heat.innerHTML='';
+  }
   if(next!==active){
    clearTimeout(hold);active=next;sync();
    if(active!==-1&&!tracked(active))hold=setTimeout(record,85)
@@ -390,8 +404,10 @@ function holdMirror(c){
   const oldX=(dx-ox)/side,oldY=(dy-oy)/side;
   width=field.clientWidth;height=field.clientHeight;
   if(!width||!height)return;
-  const wideTargets=c.id==='Coriolan'||c.id==='Christopher'||c.id==='Lucius'||c.id==='Molly'||c.id==='Morvran'||c.id==='Neftida'||c.id==='Obsidian'||c.id==='Petunia'||c.id==='Elstan'||c.id==='Tayala'||c.id==='Tikhon'||c.id==='Phoebus';
-  side=Math.min(height*.988,width*(wideTargets?1.24:1.72));
+  const wideTargets=c.id==='Coriolan'||c.id==='Christopher'||c.id==='Lucius'||c.id==='Molly'||c.id==='Morvran'||c.id==='Neftida'||c.id==='Obsidian'||c.id==='Petunia'||c.id==='Elstan'||c.id==='Tayala'||c.id==='Tikhon'||c.id==='Phoebus'||c.id==='Fenrir';
+  const fullShoulders=c.id==='Phoebus'||c.id==='Fenrir';
+  side=Math.min(height*.988,width*(fullShoulders ? .98 : wideTargets?1.24:1.72));
+  field.classList.toggle('spaceAbove',fullShoulders&&height-side>116);
   // In portrait mode centre the strip covering all four anatomical targets.
   ox=(width-side)/2-(wideTargets?0:Math.max(0,side-width)*.12);oy=height-side;
   patient.style.cssText='left:'+ox+'px;top:'+oy+'px;width:'+side+'px;height:'+side+'px';
