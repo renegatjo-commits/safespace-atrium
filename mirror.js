@@ -14,6 +14,9 @@ const guide=[
 ];
 // Coordinates are fixed to the painted neutral portrait, not the viewport.
 const mirrorPoints={
+  Evelyn:[[50.84,29.3],[53.72,42.14],[53.03,70.12],[75.76,71.21]],
+  Seamus:[[51.44,29.3],[52.4,42.66],[52.87,79.48],[71.21,72.55]],
+  Fergus:[[51.90,30.23],[52.17,42],[51.40,66.65],[64.83,82.40]],
   Fenrir:[[50.04,24.32],[50.24,39.56],[33.25,74.30],[54.14,73.21]],
   Phoebus:[[50.72,27.47],[52.39,40.90],[48.40,86.05],[78.07,80.30]],
   Tikhon:[[51.12,27.47],[51.20,41.47],[39.87,70.73],[75.76,84.53]],
@@ -87,6 +90,9 @@ const mirrorPoints={
   "Millicent":[[49.3,28.3],[49.7,40.7],[49.7,61.7],[66.3,80.3]]
 };
 const pupilPair={
+  Evelyn:[[44.65,29.98],[57.02,28.47]],
+  Seamus:[[45.6,29.7],[57.28,28.83]],
+  Fergus:[[46.46,29.8],[57.33,29.4]],
   Fenrir:[[43.94,24.56],[56.14,24.08]],
   Phoebus:[[45.13,28.27],[56.30,26.80]],
   Tikhon:[[45.14,27.75],[57.10,27.19]],
@@ -227,7 +233,7 @@ let releaseGlass=null;
 function putAwayGlass(){releaseGlass?.();releaseGlass=null}
 // A physical observation, independent of the four marks and the decision.
 function hasWarmReflection(c){
- return (c.id==='Phoebus'||c.id==='Fenrir')&&!c.mask&&c.kind!=='double'
+ return (c.id==='Phoebus'||c.id==='Fenrir'||c.id==='Fergus')&&!c.mask&&c.kind!=='double'
 }
 function renderMirror(c){
  const label=CAST[c.id].name;
@@ -404,8 +410,8 @@ function holdMirror(c){
   const oldX=(dx-ox)/side,oldY=(dy-oy)/side;
   width=field.clientWidth;height=field.clientHeight;
   if(!width||!height)return;
-  const wideTargets=c.id==='Coriolan'||c.id==='Christopher'||c.id==='Lucius'||c.id==='Molly'||c.id==='Morvran'||c.id==='Neftida'||c.id==='Obsidian'||c.id==='Petunia'||c.id==='Elstan'||c.id==='Tayala'||c.id==='Tikhon'||c.id==='Phoebus'||c.id==='Fenrir';
-  const fullShoulders=c.id==='Phoebus'||c.id==='Fenrir';
+  const wideTargets=c.id==='Coriolan'||c.id==='Christopher'||c.id==='Lucius'||c.id==='Molly'||c.id==='Morvran'||c.id==='Neftida'||c.id==='Obsidian'||c.id==='Petunia'||c.id==='Elstan'||c.id==='Tayala'||c.id==='Tikhon'||c.id==='Phoebus'||c.id==='Fenrir'||c.id==='Fergus'||c.id==='Seamus'||c.id==='Evelyn';
+  const fullShoulders=c.id==='Phoebus'||c.id==='Fenrir'||c.id==='Fergus'||c.id==='Seamus'||c.id==='Evelyn';
   side=Math.min(height*.988,width*(fullShoulders ? .98 : wideTargets?1.24:1.72));
   field.classList.toggle('spaceAbove',fullShoulders&&height-side>116);
   // In portrait mode centre the strip covering all four anatomical targets.
