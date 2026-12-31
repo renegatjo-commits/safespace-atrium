@@ -14,6 +14,10 @@ const guide=[
 ];
 // Coordinates are fixed to the painted neutral portrait, not the viewport.
 const mirrorPoints={
+  Neftida:[[51.57,31.61],[52.15,45.30],[32.54,72.88],[70.09,74.56]],
+  Morvran:[[52.43,26.36],[52.63,40.99],[25.92,73.05],[72.55,70.60]],
+  Molly:[[53.50,26.40],[53.03,40.59],[36.44,62.91],[76.95,77.35]],
+  Lucius:[[50.84,27.96],[51.40,41.80],[30.88,71.40],[71.12,71.64]],
   Christopher:[[51.18,27.67],[51.04,40.31],[33.04,72.04],[77.83,81.54]],
   Coriolan:[[50.14,31.66],[50.15,46.17],[29.24,74.9],[68.05,76.32]],
   "Josef":[[48.2,26.76],[47.45,38.75],[28.2,71.0],[78.7,80.47]],
@@ -76,6 +80,10 @@ const mirrorPoints={
   "Millicent":[[49.3,28.3],[49.7,40.7],[49.7,61.7],[66.3,80.3]]
 };
 const pupilPair={
+  Neftida:[[45.14,31.66],[58.05,31.48]],
+  Morvran:[[46.09,26.52],[58.77,26.16]],
+  Molly:[[46.73,26.24],[60.37,26.56]],
+  Lucius:[[44.90,27.83],[56.86,28.08]],
   Christopher:[[45.14,27.3],[57.38,28.0]],
   Coriolan:[[43.34,31.34],[56.94,31.98]],
   "Josef":[[42.26,26.16],[54.15,27.35]],
@@ -370,7 +378,7 @@ function holdMirror(c){
   const oldX=(dx-ox)/side,oldY=(dy-oy)/side;
   width=field.clientWidth;height=field.clientHeight;
   if(!width||!height)return;
-  const wideTargets=c.id==='Coriolan'||c.id==='Christopher';
+  const wideTargets=c.id==='Coriolan'||c.id==='Christopher'||c.id==='Lucius'||c.id==='Molly'||c.id==='Morvran'||c.id==='Neftida';
   side=Math.min(height*.988,width*(wideTargets?1.24:1.72));
   // In portrait mode centre the strip covering all four anatomical targets.
   ox=(width-side)/2-(wideTargets?0:Math.max(0,side-width)*.12);oy=height-side;

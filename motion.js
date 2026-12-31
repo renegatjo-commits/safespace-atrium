@@ -26,7 +26,14 @@ const Robe=(()=>{
  const josef=[60,680, 36,724,24,778,19,819, 13,877,9,942,3,1000];
  const lapel=[82,681,43,725,28,795,22,848, 15,893,8,965,3,1000];
  const thorn=[70,646,37,684,29,741,24,798, 20,853,9,942,3,1000];
+ const raven=[61,668, 37,700,25,751,21,798, 17,856,10,943,3,1000];
+ // Neftida’s smoke rises beyond her shoulder. Limit the mask to the lower sleeves.
+ const sleeve=[8,870, 8,886,6,908,5,928, 4,954,4,974,2,1000];
  const profiles={
+  Neftida:[sleeve,sleeve],
+  Morvran:[raven,raven],
+  Molly:[null,null], // Preserve the silhouette of the loose curls.
+  Lucius:[null,null], // Both cels already follow the sleeve and cloak contours.
   Christopher:[thorn,thorn],
   Coriolan:[lapel,lapel],
   Josef:[josef,josef],
@@ -147,9 +154,9 @@ const Film=(()=>{
  function facialLoop(id,face){
   const media=matchMedia('(prefers-reduced-motion: reduce)');
   const still=assets[id+'Pass']||assets[id],loop=assets[id+'Loop'];
-  // A portrait opened while Julia is at the gate must start at her first
+  // A portrait opened while the visitor is at the gate must start at its first
   // drawing too. A separate URL gives each view its own animation clock.
-  const independent=id==='Julia'&&typeof fetch==='function'&&typeof URL.createObjectURL==='function'&&
+  const independent=(id==='Julia'||id==='Lucius'||id==='Molly'||id==='Morvran'||id==='Neftida')&&typeof fetch==='function'&&typeof URL.createObjectURL==='function'&&
    (location.protocol!=='file:'||loop.startsWith('data:'));
   let active=true,broken=false,pending=false,playback=independent?null:loop;
   const refresh=()=>{

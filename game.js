@@ -1,5 +1,5 @@
 'use strict';
-const assets=Object.fromEntries([...ids.filter(id=>!HEALERS[id]),...healerIds.map(healerArt),...[...new Set(healerIds.filter(id=>HEALERS[id].partner).map(coupleArt))].flatMap(id=>['Near'+id,'Kiss'+id]),...banterArt.filter(k=>k!=='CaradocReact'),'LeanRose','LeanLucilla','RoseLoop','LucillaLoop','JanusLoop','ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','HelbertLoop','HestiaLoop','GramLoop','GiselleLoop','JosephineLoop','HippolytusLoop','JosefLoop','CoriolanLoop','CoriolanGlass','ChristopherLoop','JuliaLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Rose','Lucilla','Janus','Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Helbert','Hestia','Gram','Giselle','Josephine','Hippolytus','Josef','Coriolan','Christopher','Julia','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(['JanusHalf','JanusFold','JanusWait','JanusRoll'].includes(k)?'?v=portraits26':['Julia','JuliaLoop'].includes(k)?'?v=frames35':k==='BellatrixLoop'?'?v=bella32':k==='HestiaLoop'?'?v=flight29':k==='AlexandriteLoop'?'?v=avery13':['KissLucilla','KissRose','HelbertLoop'].includes(k)?'?v=banter1':['NearLucilla','NearRose'].includes(k)?'?v=likeness1':k==='Lucilla'?'?v=healers2':'')]));
+const assets=Object.fromEntries([...ids.filter(id=>!HEALERS[id]),...healerIds.map(healerArt),...[...new Set(healerIds.filter(id=>HEALERS[id].partner).map(coupleArt))].flatMap(id=>['Near'+id,'Kiss'+id]),...banterArt.filter(k=>k!=='CaradocReact'),'LeanRose','LeanLucilla','RoseLoop','LucillaLoop','JanusLoop','ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','HelbertLoop','HestiaLoop','GramLoop','GiselleLoop','JosephineLoop','HippolytusLoop','JosefLoop','CoriolanLoop','CoriolanGlass','ChristopherLoop','LuciusLoop','MollyLoop','MorvranLoop','NeftidaLoop','JuliaLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Rose','Lucilla','Janus','Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Helbert','Hestia','Gram','Giselle','Josephine','Hippolytus','Josef','Coriolan','Christopher','Lucius','Molly','Morvran','Neftida','Julia','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(['JanusHalf','JanusFold','JanusWait','JanusRoll'].includes(k)?'?v=portraits26':['Julia','JuliaLoop'].includes(k)?'?v=frames35':k==='BellatrixLoop'?'?v=bella32':k==='HestiaLoop'?'?v=flight29':k==='AlexandriteLoop'?'?v=avery13':['KissLucilla','KissRose','HelbertLoop'].includes(k)?'?v=banter1':['NearLucilla','NearRose'].includes(k)?'?v=likeness1':k==='Lucilla'?'?v=healers2':'')]));
 assets.Janus=assets.Doctor;
 const glyphs={
  people:'M4 20a8 7 0 0116 0zM12 3a4 4 0 100 8 4 4 0 000-8zM3 3v18h18V3Z',
@@ -143,7 +143,11 @@ function prepareVisitor(c){
   image.id=id;image.alt=id==='face'?CAST[c.id].name:'';image.draggable=false;
   const badge=assets[c.id+'Pass'];
   if((badge||assets[c.id+'Loop'])&&id==='face')image.className='painted-guest';
-  if(id==='face'&&c.id==='Christopher')image.className+=' letter-guest';
+  if(id==='face'&&(c.id==='Christopher'||c.id==='Lucius'||c.id==='Molly'||c.id==='Morvran'||c.id==='Neftida'))image.className+=' letter-guest';
+  if(id==='face'&&c.id==='Lucius')image.dataset.gesture='bow';
+  if(id==='face'&&c.id==='Molly')image.dataset.gesture='clock';
+  if(id==='face'&&c.id==='Morvran')image.dataset.gesture='raven';
+  if(id==='face'&&c.id==='Neftida')image.dataset.gesture='smoke';
   if(id==='face')Robe.fit(image,c.id);
   image.src=badge||assets[c.id];
   return image
@@ -228,6 +232,43 @@ function speechSlip(c,k){
 }
 // Inflect the known spoken forms without guessing unknown or future answers.
 const spokenForms=new Map([
+ ["Записаться на экзамен",["Хочу записаться на экзамен по трансгрессии","Хочу записаться на экзамен по трансгрессию"]],
+ ["Перенести урок трансгрессии",["Мне нужно перенести урок трансгрессии"]],
+ ["17 лет",["Мне семнадцать лет","Мне семнадцать года"]],
+ ["18 лет",["Мне восемнадцать лет"]],
+ ["1980 год",["В 1980 году","В 1980 года"]],
+ ["1981 год",["В 1981 году"]],
+ ["Похоронное бюро E.L.M.",["В похоронном бюро E.L.M.","В похоронным бюро E.L.M."]],
+ ["Похоронное бюро E.M.L.",["В похоронном бюро E.M.L."]],
+ ["Передать жалобу духа на эпитафию",["Передать жалобу духа на собственную эпитафию","Передать жалобу духа на собственную эпитафии"]],
+ ["Найти родных призрака из склепа",["Разыскиваю родных призрака из склепа"]],
+ ["Владелец похоронного бюро",["Я владею похоронным бюро","Я владею похоронного бюро"]],
+ ["Управляющий кладбищем",["Я управляю кладбищем"]],
+ ["E.L.M.",["В реестре оно значится как E.L.M.","В реестра оно значится как E.L.M."]],
+ ["E.M.L.",["В реестре оно значится как E.M.L."]],
+ ["Закрыть детям доступ к сети",["Хочу закрыть детям доступ к каминной сети","Хочу закрыть детям доступ к каминную сети"]],
+ ["Проверить адрес «Норы» в сети",["Мне нужно проверить адрес «Норы» в каминной сети"]],
+ ["28 лет",["Мне двадцать восемь лет","Мне двадцать восемь года"]],
+ ["29 лет",["Мне двадцать девять лет"]],
+ ["Домохозяйка",["Я написала, что веду домашнее хозяйство","Я написала, что веду домашнюю хозяйство"]],
+ ["Портниха",["Я указала, что работаю портнихой"]],
+ ["«Нора»",["Дом записан в реестре как «Нора»","Дом записан в реестра как «Нора»"]],
+ ["«Ивовая роща»",["В реестре он записан как «Ивовая роща»"]],
+ ["Совой на дом",["Пришлите мне ответ домой с совой","Пришлите мне ответ домой с сову"]],
+ ["Лично в управлении",["Заберу его сама в управлении"]],
+ ["Подключить к сети новое поместье",["Хочу подключить новое поместье к каминной сети","Хочу подключить новое поместье к каминному сети"]],
+ ["Сменить владельца камина",["Хочу сменить владельца камина в реестре"]],
+ ["25 лет",["Мне двадцать пять лет","Мне двадцать пять года"]],
+ ["Недвижимость",["Я вкладываю средства в недвижимость","Я вкладываю средства в недвижимости"]],
+ ["Издательское дело",["В издательское дело"]],
+ ["Собственник",["Поместье принадлежит мне","Поместье принадлежат мне"]],
+ ["Представитель владельца",["Я представляю интересы владельца"]],
+ ["Большая гостиная",["В большой гостиной","В большом гостиной"]],
+ ["Зимний сад",["В зимнем саду"]],
+ ["Только для семьи",["Только членам моей семьи","Только членам моей семье"]],
+ ["Для всех гостей",["Всем гостям без исключения"]],
+ ["План дома",["К заявке я приложил план дома","К заявки я приложил план дома"]],
+ ["План участка",["План участка"]],
  ["Заявить о шантаже письмами",["Я по поводу шантажа. Мне присылают письма с угрозами","Я по поводу шантаже. Мне присылают письма с угрозами"]],
  ["Опознать брошь покровительницы",["Меня попросили опознать брошь моей покровительницы"]],
  ["22 года",["Мне двадцать два года","Мне двадцать два лет"]],

@@ -596,6 +596,11 @@ dialog.scope{
 /* On a short stage the caption can hide the seal before the letter takes off.
    Reserve the measured caption height, letting it overlap only the coat hem. */
 .visitor:has(.letter-guest){display:flex;flex-direction:column;justify-content:flex-end}
+/* Leave room for the raised sleeve next to the tilted pass. */
+@container (height > 550px) and (aspect-ratio >= 1 / 1){
+ #actor:has([data-gesture="bow"]){max-height:80cqw}
+ #actor:has([data-gesture="clock"]),#actor:has([data-gesture="raven"]),#actor:has([data-gesture="smoke"]){max-height:75cqw;bottom:-1%}
+}
 @container (max-height: 550px) or (aspect-ratio < 1 / 1){
  #actor:has(.letter-guest){
    position:relative;bottom:0;min-height:0;margin-top:2cqh;
