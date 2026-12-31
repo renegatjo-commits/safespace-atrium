@@ -14,6 +14,7 @@ const guide=[
 ];
 // Coordinates are fixed to the painted neutral portrait, not the viewport.
 const mirrorPoints={
+  Phoebus:[[50.72,27.47],[52.39,40.90],[48.40,86.05],[78.07,80.30]],
   Tikhon:[[51.12,27.47],[51.20,41.47],[39.87,70.73],[75.76,84.53]],
   Tayala:[[49.52,28.99],[50.00,42.66],[50.64,84.53],[68.98,78.55]],
   Elstan:[[51.44,24.32],[51.99,36.73],[37.56,63.64],[70.73,69.46]],
@@ -85,6 +86,7 @@ const mirrorPoints={
   "Millicent":[[49.3,28.3],[49.7,40.7],[49.7,61.7],[66.3,80.3]]
 };
 const pupilPair={
+  Phoebus:[[45.13,28.27],[56.30,26.80]],
   Tikhon:[[45.14,27.75],[57.10,27.19]],
   Tayala:[[43.14,29.03],[55.90,28.95]],
   Elstan:[[45.77,24.64],[57.18,24.00]],
@@ -388,7 +390,7 @@ function holdMirror(c){
   const oldX=(dx-ox)/side,oldY=(dy-oy)/side;
   width=field.clientWidth;height=field.clientHeight;
   if(!width||!height)return;
-  const wideTargets=c.id==='Coriolan'||c.id==='Christopher'||c.id==='Lucius'||c.id==='Molly'||c.id==='Morvran'||c.id==='Neftida'||c.id==='Obsidian'||c.id==='Petunia'||c.id==='Elstan'||c.id==='Tayala'||c.id==='Tikhon';
+  const wideTargets=c.id==='Coriolan'||c.id==='Christopher'||c.id==='Lucius'||c.id==='Molly'||c.id==='Morvran'||c.id==='Neftida'||c.id==='Obsidian'||c.id==='Petunia'||c.id==='Elstan'||c.id==='Tayala'||c.id==='Tikhon'||c.id==='Phoebus';
   side=Math.min(height*.988,width*(wideTargets?1.24:1.72));
   // In portrait mode centre the strip covering all four anatomical targets.
   ox=(width-side)/2-(wideTargets?0:Math.max(0,side-width)*.12);oy=height-side;
