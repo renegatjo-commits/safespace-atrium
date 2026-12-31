@@ -616,3 +616,13 @@ dialog.scope{
 @media(max-width:800px) and (orientation:portrait),(max-width:680px){
  #actor:has(.letter-guest){--room:97%;--edge:98.5cqw}
 }
+.scene:has([data-gesture="dragon"]) .pass.guest .ministry{font-size:2.9cqw;letter-spacing:.02em;text-transform:none}
+/* Leave the dragon visible during even a three-line answer, including a narrow pass gutter. */
+#actor:has([data-gesture="dragon"]){
+ position:relative;bottom:0;min-height:0;margin-top:2cqh;
+ width:var(--room);left:min(50cqw - var(--room) / 2,var(--edge) - var(--room))
+}
+#actor:has([data-gesture="dragon"]) ~ .quote{
+ position:relative;flex:none;width:var(--room);bottom:0;
+ margin:calc(-1 * min(5cqh,var(--room) / 18)) 0 3px
+}

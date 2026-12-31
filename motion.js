@@ -32,7 +32,9 @@ const Robe=(()=>{
  const strap=[56,708, 34,728,25,757,22,784, 16,856,10,943,3,1000];
  const tweed=[29,740, 18,756,14,783,13,801, 10,853,9,928,3,1000];
  const cloak=[63,682, 37,712,23,746,20,791, 16,856,10,943,3,1000];
+ const hide=[33,717, 21,731,14,753,12,782, 9,852,7,939,3,1000];
  const profiles={
+  Tayala:[hide,hide],
   Elstan:[cloak,cloak],
   Petunia:[tweed,tweed],
   Obsidian:[strap,strap],
@@ -162,7 +164,7 @@ const Film=(()=>{
   const still=assets[id+'Pass']||assets[id],loop=assets[id+'Loop'];
   // A portrait opened while the visitor is at the gate must start at its first
   // drawing too. A separate URL gives each view its own animation clock.
-  const independent=(id==='Julia'||id==='Lucius'||id==='Molly'||id==='Morvran'||id==='Neftida'||id==='Obsidian'||id==='Petunia'||id==='Elstan')&&typeof fetch==='function'&&typeof URL.createObjectURL==='function'&&
+  const independent=(id==='Julia'||id==='Lucius'||id==='Molly'||id==='Morvran'||id==='Neftida'||id==='Obsidian'||id==='Petunia'||id==='Elstan'||id==='Tayala')&&typeof fetch==='function'&&typeof URL.createObjectURL==='function'&&
    (location.protocol!=='file:'||loop.startsWith('data:'));
   let active=true,broken=false,pending=false,playback=independent?null:loop;
   const refresh=()=>{
