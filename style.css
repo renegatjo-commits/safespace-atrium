@@ -599,7 +599,7 @@ dialog.scope{
 /* Leave room for the raised sleeve next to the tilted pass. */
 @container (height > 550px) and (aspect-ratio >= 1 / 1){
  #actor:has([data-gesture="bow"]){max-height:80cqw}
- #actor:has([data-gesture="clock"]),#actor:has([data-gesture="raven"]),#actor:has([data-gesture="smoke"]),#actor:has([data-gesture="strap"]),#actor:has([data-gesture="note"]){max-height:75cqw;bottom:-1%}
+ #actor:has([data-gesture="clock"]),#actor:has([data-gesture="raven"]),#actor:has([data-gesture="smoke"]),#actor:has([data-gesture="strap"]),#actor:has([data-gesture="note"]),#actor:has([data-gesture="calla"]){max-height:75cqw;bottom:-1%}
 }
 @container (max-height: 550px) or (aspect-ratio < 1 / 1){
  #actor:has(.letter-guest){
