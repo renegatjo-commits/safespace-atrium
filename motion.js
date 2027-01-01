@@ -39,6 +39,8 @@ const Robe=(()=>{
  const royal=[64,618,48,634,37,652,33,677,29,700,34,729,40,749,43,760,43,770,39,782,29,816,23,852,22,870,21,882,23,891,22,900,20,925,7,960,5,1000];
  const royalR=[65,619,46,637,34,662,30,681,25,705,33,726,39,749,45,770,40,776,35,788,28,807,25,832,25,850,24,870,27,882,25,892,19,923,7,960,5,1000];
  const profiles={
+  Larunda:[null,null],
+  Xenophilius:[null,null],
   Evelyn:[null,null],
   Seamus:[null,null],
   Fergus:[null,null],
@@ -175,7 +177,7 @@ const Film=(()=>{
   const still=assets[id+'Pass']||assets[id],loop=assets[id+'Loop'];
   // A portrait opened while the visitor is at the gate must start at its first
   // drawing too. A separate URL gives each view its own animation clock.
-  const independent=(id==='Julia'||id==='Lucius'||id==='Molly'||id==='Morvran'||id==='Neftida'||id==='Obsidian'||id==='Petunia'||id==='Elstan'||id==='Tayala'||id==='Tikhon'||id==='Phoebus'||id==='Fenrir'||id==='Fergus'||id==='Seamus'||id==='Evelyn')&&typeof fetch==='function'&&typeof URL.createObjectURL==='function'&&
+  const independent=(id==='Julia'||id==='Lucius'||id==='Molly'||id==='Morvran'||id==='Neftida'||id==='Obsidian'||id==='Petunia'||id==='Elstan'||id==='Tayala'||id==='Tikhon'||id==='Phoebus'||id==='Fenrir'||id==='Fergus'||id==='Seamus'||id==='Evelyn'||id==='Xenophilius'||id==='Larunda')&&typeof fetch==='function'&&typeof URL.createObjectURL==='function'&&
    (location.protocol!=='file:'||loop.startsWith('data:'));
   let active=true,broken=false,pending=false,playback=independent?null:loop;
   const refresh=()=>{
@@ -515,6 +517,38 @@ const Film=(()=>{
   g.strokeRect(left+line,top+line,frame-2*line,height-2*line);
   g.restore()
  }
+ // The clock is the film's, so the healer never starts mid-blink on a replay.
+ // Entries are [start time in seconds, drawing]. Zero exposes the still.
+ // Only facial details are in these crops. The coat and the casting hand
+ // stay in the examination scene even when a visitor's expression is reused.
+ const examCels={
+  Janus:   [[1.14,1],[1.24,2],[2.28,1],[2.38,0]],
+  Lucilla: [[1.03,3],[1.09,4],[1.14,5],[2.59,4],[2.64,3],[2.70,0]],
+  Rose:    [[1.42,6],[1.48,7],[1.53,8],[2.83,7],[2.88,6],[2.94,0]],
+  Damocles:[[1.33,9],[1.44,0],[2.77,10],[3.57,0]],
+  Gabriel: [[1.17,11],[1.28,12],[2.43,13],[2.56,14],[3.47,0]],
+  Helbert: [[1.06,15],[1.16,16],[2.41,15],[2.51,0],[2.88,17],[3.22,0]],
+  Emmeline:[[1.22,20],[1.26,18],[1.34,20],[1.40,0],[2.45,19],[3.57,0]]
+ };
+ const lessMotion=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;
+ function examine(c,t,x,y,h){
+  const sheet=cache.get('WardFaces');
+  if(lessMotion?.matches||!sheet?.naturalWidth||hasBanter(c)||isRomanticCure(c,c.healer))return;
+  let cel=0;
+  for(const [at,n] of examCels[c.healer]||[]){
+   if(t<at)break;
+   cel=n
+  }
+  if(!cel)return;
+  const col=(cel-1)%4,row=Math.floor((cel-1)/4),s=h/1254;
+  const w=sheet.naturalWidth/4,b=sheet.naturalHeight/5;
+  // Only the two mouth-only drawings ease in. Eyelids cut on single frames.
+  g.save();
+  if(cel===19)g.globalAlpha*=fade(t,2.45,2.62)*(1-fade(t,3.38,3.57));
+  if(cel===10)g.globalAlpha*=fade(t,2.77,2.93)*(1-fade(t,3.41,3.57));
+  g.drawImage(sheet,col*w,row*b,w,b,x+(400-627)*s,y-h+150*s,432*s,400*s);
+  g.restore()
+ }
  function doctor(c,t){
   const pair=isRomanticCure(c,c.healer);
   if(pair&&t>=3.66){hall(t);afterCure(c,t);return}
@@ -524,7 +558,9 @@ const Film=(()=>{
   g.save();
   if(pair)g.globalAlpha=1-fade(t,3.23,3.66);
   plate(c.id,x,base,h*(.956+.004*Math.cos(t*5)));
-  plate(healerArt(c.healer),dx,dy,h*(.75+.25*k),fade(k,0,.58));
+  const doctorHeight=h*(.75+.25*k);
+  plate(healerArt(c.healer),dx,dy,doctorHeight,fade(k,0,.58));
+  examine(c,t,dx,dy,doctorHeight);
   // The sleeve is a separate painted layer pivoting at the elbow.
   // Compute the glow in that same frame of reference, including the wrist motion.
   const arm=1-a,tilt=.20*arm+.045*Math.sin(5.2*t)*f-.037*f;
@@ -791,7 +827,7 @@ const Film=(()=>{
  function scenePictures(c,k){
   const art=coupleArt(c.healer);
   return k==='heal'?['hall',c.id,healerArt(c.healer),'DoctorCast',...(hasBanter(c)?banterArt:isRomanticCure(c,c.healer)?
-    ['Near'+art,...(art==='Gabriel'?[]:['Lean'+art]),'Kiss'+art]:[])]:
+    ['Near'+art,...(art==='Gabriel'?[]:['Lean'+art]),'Kiss'+art]:lessMotion?.matches||!assets.WardFaces?[]:['WardFaces'])]:
    c.mask==='Serpent'?['hall',c.id,'OfficerL','OfficerR','GloveL','GloveR','Walk','Serpent']:
    ['hall',c.id,'OfficerL','OfficerR','PalmL','PalmR','GloveL','GloveR','Coat','Walk'+(c.mask||''),...(c.mask?[c.mask]:[])];
  }
@@ -875,6 +911,7 @@ const Film=(()=>{
    }
   }
   const ready=wanted.map(key=>load(key).catch(err=>{
+   if(key==='WardFaces')return;
    // An unavailable optional close-up must never skip the treatment.
    if(!/^(Near|Lean|Kiss)/.test(key)&&!banterArt.includes(key))throw err;
    if(key.startsWith('Lean')){c={...c,omitLean:true};return}

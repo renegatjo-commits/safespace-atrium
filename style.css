@@ -222,6 +222,7 @@ dialog p{margin:12px auto;font:normal 1.1rem/1.38 var(--body);max-width:60ch;tex
  #choices .enamel{font-size:clamp(1rem,3.8vw,1.25rem);width:31%;padding:3px}#choices .aurors{width:36%}#choices svg{font-size:1.26em}
  .deal{animation:open .3s ease-out}
  dialog{padding:30px 19px 23px}.dialog-head{gap:0}.dialog-head img{display:none}.eyebrow{font-size:.78rem}
+ dialog .dialog-head .eyebrow,dialog>.close+.eyebrow{padding-inline:34px;text-wrap:balance}
  .gallery{grid-template-columns:repeat(2,1fr)}
  .dossier-table,.dossier-table tbody,.dossier-table tr{display:block;width:100%}.dossier-table thead{display:none}
  .dossier-table tr{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #8e6537ab;padding:6px 0;gap:3px 8px;align-items:center}
@@ -616,19 +617,19 @@ dialog.scope{
 @media(max-width:800px) and (orientation:portrait),(max-width:680px){
  #actor:has(.letter-guest){--room:97%;--edge:98.5cqw}
 }
-.scene:has([data-gesture="dragon"],[data-gesture="snowflake"],[data-gesture="ace"],[data-gesture="wolf"],[data-gesture="lantern"],[data-gesture="notes"],[data-gesture="wand"]) .pass.guest .ministry{font-size:2.9cqw;letter-spacing:.02em;text-transform:none}
-/* Keep the dragon, potion bottle, cards, wolf clasp, lantern, notes and wand visible above the dialogue. */
-#actor:has([data-gesture="dragon"],[data-gesture="snowflake"],[data-gesture="ace"],[data-gesture="wolf"],[data-gesture="lantern"],[data-gesture="notes"],[data-gesture="wand"]){
+.scene:has([data-gesture="dragon"],[data-gesture="snowflake"],[data-gesture="ace"],[data-gesture="wolf"],[data-gesture="lantern"],[data-gesture="notes"],[data-gesture="wand"],[data-gesture="butterfly"],[data-gesture="sailboat"]) .pass.guest .ministry{font-size:2.9cqw;letter-spacing:.02em;text-transform:none}
+/* Keep the dragon, potion bottle, cards, wolf clasp, lantern, notes, wand, butterfly and sailboat visible above the dialogue. */
+#actor:has([data-gesture="dragon"],[data-gesture="snowflake"],[data-gesture="ace"],[data-gesture="wolf"],[data-gesture="lantern"],[data-gesture="notes"],[data-gesture="wand"],[data-gesture="butterfly"],[data-gesture="sailboat"]){
  position:relative;bottom:0;min-height:0;margin-top:2cqh;
  width:var(--room);left:min(50cqw - var(--room) / 2,var(--edge) - var(--room))
 }
-#actor:has([data-gesture="dragon"],[data-gesture="snowflake"],[data-gesture="ace"],[data-gesture="wolf"],[data-gesture="lantern"],[data-gesture="notes"],[data-gesture="wand"]) ~ .quote{
+#actor:has([data-gesture="dragon"],[data-gesture="snowflake"],[data-gesture="ace"],[data-gesture="wolf"],[data-gesture="lantern"],[data-gesture="notes"],[data-gesture="wand"],[data-gesture="butterfly"],[data-gesture="sailboat"]) ~ .quote{
  position:relative;flex:none;width:var(--room);bottom:0;
  margin:calc(-1 * min(5cqh,var(--room) / 18)) 0 3px
 }
 
 .registry-portrait.draped{width:min(100%,54vh)}
-#actor:has([data-gesture="wolf"],[data-gesture="lantern"],[data-gesture="notes"],[data-gesture="wand"]) ~ .quote{margin-top:-.6cqh}
+#actor:has([data-gesture="wolf"],[data-gesture="lantern"],[data-gesture="notes"],[data-gesture="wand"],[data-gesture="butterfly"],[data-gesture="sailboat"]) ~ .quote{margin-top:-.6cqh}
 
 /* Keep the glass free to move and preserve the healer's separate verdict. */
 #heatLine:not(:empty){

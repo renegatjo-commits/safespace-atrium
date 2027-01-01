@@ -247,6 +247,7 @@ const maskReports={
 // Only the healer in a patient's complaint changes. Other pronouns may
 // refer to a teacher, the patient, a talking frog or even an amulet.
 const medicalVariants={
+ Xenophilius:[['осмотрел','осмотрела']],
  Hippolytus:[['насчитал','насчитала'],['побледнел','побледнела']],
  Josephine:[['спросил','спросила'],['она сказала','жабка сказала']],
  Giselle:[['осмотрел','осмотрела'],['к глазам его супруги','к её глазам']],

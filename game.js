@@ -1,5 +1,5 @@
 'use strict';
-const assets=Object.fromEntries([...ids.filter(id=>!HEALERS[id]),...healerIds.map(healerArt),...[...new Set(healerIds.filter(id=>HEALERS[id].partner).map(coupleArt))].flatMap(id=>['Near'+id,'Kiss'+id]),...banterArt.filter(k=>k!=='CaradocReact'),'LeanRose','LeanLucilla','RoseLoop','LucillaLoop','JanusLoop','ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','HelbertLoop','HestiaLoop','GramLoop','GiselleLoop','JosephineLoop','HippolytusLoop','JosefLoop','CoriolanLoop','CoriolanGlass','ChristopherLoop','LuciusLoop','MollyLoop','MorvranLoop','NeftidaLoop','ObsidianLoop','PetuniaLoop','ElstanLoop','TayalaLoop','TikhonLoop','PhoebusLoop','FenrirLoop','FergusLoop','SeamusLoop','EvelynLoop','JuliaLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Rose','Lucilla','Janus','Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Helbert','Hestia','Gram','Giselle','Josephine','Hippolytus','Josef','Coriolan','Christopher','Lucius','Molly','Morvran','Neftida','Obsidian','Petunia','Elstan','Tayala','Tikhon','Phoebus','Fenrir','Fergus','Seamus','Evelyn','Julia','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(['JanusHalf','JanusFold','JanusWait','JanusRoll'].includes(k)?'?v=portraits26':['Julia','JuliaLoop'].includes(k)?'?v=frames35':k==='BellatrixLoop'?'?v=bella32':k==='HestiaLoop'?'?v=flight29':k==='AlexandriteLoop'?'?v=avery13':['KissLucilla','KissRose','HelbertLoop'].includes(k)?'?v=banter1':['NearLucilla','NearRose'].includes(k)?'?v=likeness1':k==='PetuniaLoop'?'?v=petunia53':k==='Lucilla'?'?v=healers2':'')]));
+const assets=Object.fromEntries([...ids.filter(id=>!HEALERS[id]),...healerIds.map(healerArt),...[...new Set(healerIds.filter(id=>HEALERS[id].partner).map(coupleArt))].flatMap(id=>['Near'+id,'Kiss'+id]),...banterArt.filter(k=>k!=='CaradocReact'),'LeanRose','LeanLucilla','RoseLoop','LucillaLoop','JanusLoop','ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','HelbertLoop','HestiaLoop','GramLoop','GiselleLoop','JosephineLoop','HippolytusLoop','JosefLoop','CoriolanLoop','CoriolanGlass','ChristopherLoop','LuciusLoop','MollyLoop','MorvranLoop','NeftidaLoop','ObsidianLoop','PetuniaLoop','ElstanLoop','TayalaLoop','TikhonLoop','PhoebusLoop','FenrirLoop','FergusLoop','SeamusLoop','EvelynLoop','XenophiliusLoop','LarundaLoop','WardFaces','JuliaLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Rose','Lucilla','Janus','Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Helbert','Hestia','Gram','Giselle','Josephine','Hippolytus','Josef','Coriolan','Christopher','Lucius','Molly','Morvran','Neftida','Obsidian','Petunia','Elstan','Tayala','Tikhon','Phoebus','Fenrir','Fergus','Seamus','Evelyn','Xenophilius','Larunda','Julia','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(['JanusHalf','JanusFold','JanusWait','JanusRoll'].includes(k)?'?v=portraits26':['Julia','JuliaLoop'].includes(k)?'?v=frames35':k==='BellatrixLoop'?'?v=bella32':k==='HestiaLoop'?'?v=flight29':k==='AlexandriteLoop'?'?v=avery13':['KissLucilla','KissRose','HelbertLoop'].includes(k)?'?v=banter1':['NearLucilla','NearRose'].includes(k)?'?v=likeness1':k==='PetuniaLoop'?'?v=petunia53':k==='Lucilla'?'?v=healers2':'')]));
 assets.Janus=assets.Doctor;
 const glyphs={
  people:'M4 20a8 7 0 0116 0zM12 3a4 4 0 100 8 4 4 0 000-8zM3 3v18h18V3Z',
@@ -143,7 +143,7 @@ function prepareVisitor(c){
   image.id=id;image.alt=id==='face'?CAST[c.id].name:'';image.draggable=false;
   const badge=assets[c.id+'Pass'];
   if((badge||assets[c.id+'Loop'])&&id==='face')image.className='painted-guest';
-  if(id==='face'&&(c.id==='Christopher'||c.id==='Lucius'||c.id==='Molly'||c.id==='Morvran'||c.id==='Neftida'||c.id==='Obsidian'||c.id==='Petunia'||c.id==='Elstan'||c.id==='Tayala'||c.id==='Tikhon'||c.id==='Phoebus'||c.id==='Fenrir'||c.id==='Fergus'||c.id==='Seamus'||c.id==='Evelyn'))image.className+=' letter-guest';
+  if(id==='face'&&(c.id==='Christopher'||c.id==='Lucius'||c.id==='Molly'||c.id==='Morvran'||c.id==='Neftida'||c.id==='Obsidian'||c.id==='Petunia'||c.id==='Elstan'||c.id==='Tayala'||c.id==='Tikhon'||c.id==='Phoebus'||c.id==='Fenrir'||c.id==='Fergus'||c.id==='Seamus'||c.id==='Evelyn'||c.id==='Xenophilius'||c.id==='Larunda'))image.className+=' letter-guest';
   if(id==='face'&&c.id==='Lucius')image.dataset.gesture='bow';
   if(id==='face'&&c.id==='Molly')image.dataset.gesture='clock';
   if(id==='face'&&c.id==='Morvran')image.dataset.gesture='raven';
@@ -158,6 +158,8 @@ function prepareVisitor(c){
   if(id==='face'&&c.id==='Fergus')image.dataset.gesture='lantern';
   if(id==='face'&&c.id==='Seamus')image.dataset.gesture='notes';
   if(id==='face'&&c.id==='Evelyn')image.dataset.gesture='wand';
+  if(id==='face'&&c.id==='Xenophilius')image.dataset.gesture='butterfly';
+  if(id==='face'&&c.id==='Larunda')image.dataset.gesture='sailboat';
   if(id==='face')Robe.fit(image,c.id);
   image.src=badge||assets[c.id];
   return image
@@ -242,6 +244,20 @@ function speechSlip(c,k){
 }
 // Inflect the known spoken forms without guessing unknown or future answers.
 const spokenForms=new Map([
+ ["Заказать портключ на аукцион",["Хочу заказать портключ на благотворительный аукцион","Хочу заказать портключ на благотворительный аукциону"]],
+ ["Оформить поездку для сирот",["Оформляю поездку для сирот"]],
+ ["Камбрия",["В Камбрии, в Озёрном крае","В Камбрие, в Озёрном крае"]],
+ ["Суррей",["В графстве Суррей"]],
+ ["Художники и музыканты",["Мы помогаем художникам и музыкантам","Мы помогаем художникам и музыкантов"]],
+ ["Актёры и драматурги",["Мы помогаем актёрам и драматургам"]],
+ ["Запросить сведения о нарглах",["Хочу запросить сведения о нарглах","Хочу запросить сведения о нарглам"]],
+ ["Оформить пропуск для «Придиры»",["Хочу оформить пропуск для «Придиры»"]],
+ ["Владелец и редактор",["Я владелец и редактор журнала","Я владелец и редактор журналу"]],
+ ["Внештатный автор",["Я внештатный автор"]],
+ ["Журнал «Придира»",["Я из редакции журнала «Придира»","Я из редакцие журнала «Придира»"]],
+ ["Газета «Ежедневный пророк»",["Я из газеты «Ежедневный пророк»"]],
+ ["Английский и корнский",["На английском и корнском","На английском и корнским"]],
+ ["Английский и валлийский",["На английском и валлийском"]],
  ["Подключить камин за кулисами",["Хочу подключить камин за кулисами","Хочу подключить камин за кулисах"]],
  ["Закрыть доступ в гримёрную",["Мне нужно закрыть доступ в гримёрную"]],
  ["Певица",["Я певица. Сама пишу песни","Я певица. Сама пишу песня"]],
@@ -797,7 +813,7 @@ function portrait(id){
  const photo=img(v.id,'portrait');
  const details=v.registry?registryLine(v)+'<p class="registry-history">Фамилия при рождении — '+v.facts[1].truth+'.<br>'+v.facts[2].truth+' · Владелец сети магических магазинов в Париже.</p>':'';
  panel('portrait',title(v.name,v.office?'Разовый пропуск · '+v.office:'Архив Министерства')+
-  (id==='Evelyn'||id==='Seamus'||id==='Fergus'||id==='Fenrir'||id==='Phoebus'?'<div class="registry-portrait draped">'+photo+'</div>':v.registry||id==='Christopher'?'<div class="registry-portrait">'+photo+'</div>':photo)+details+
+  (id==='Larunda'||id==='Xenophilius'||id==='Evelyn'||id==='Seamus'||id==='Fergus'||id==='Fenrir'||id==='Phoebus'?'<div class="registry-portrait draped">'+photo+'</div>':v.registry||id==='Christopher'?'<div class="registry-portrait">'+photo+'</div>':photo)+details+
   '<p>'+v.facts[0].truth+'</p>'+(guest?'<p>Приходит по разовому пропуску в свободные от дежурства дни.</p>':'')+footer)
  if(id==='Fenrir'||id==='Phoebus')Robe.fit(document.querySelector('.portrait'),id);
  if(!HEALERS[id])Film.preview(id)
