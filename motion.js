@@ -143,12 +143,14 @@ const Film=(()=>{
  const clamp=x=>Math.min(1,Math.max(0,x));
  function fade(x,a=0,b=1){let u=clamp((x-a)/(b-a));return u*u*(3-2*u)}
  const mix=(a,b,t)=>a+(b-a)*t;
- function picture(k){
-  if(!cache.has(k)){const im=new Image();im.src=assets[k];cache.set(k,im)}
+ function picture(k,priority='auto'){
+  if(!cache.has(k)){
+   const im=new Image();im.fetchPriority=priority;im.src=assets[k];cache.set(k,im)
+  }
   return cache.get(k)
  }
  function prime(){
-  ['hall','OfficerL','OfficerR','Doctor','DoctorCast','Coat','GloveL','GloveR','PalmL','PalmR','Walk',...maskArt].forEach(picture)
+  ['hall','OfficerL','OfficerR','Doctor','DoctorCast','Coat','GloveL','GloveR','PalmL','PalmR','Walk',...maskArt].forEach(key=>picture(key,'low'))
  }
  // Each sheet has a standing, an anticipation, and an action drawing.
  // Delay, transition, hold, release (ms), torso angle and vertical shift.
@@ -191,17 +193,18 @@ const Film=(()=>{
  // Only the active portrait plays. The pass, mirror and cutscenes use the still.
  function facialLoop(id,face){
   const media=matchMedia('(prefers-reduced-motion: reduce)');
-  const still=assets[id+'Pass']||assets[id],loop=assets[id+'Loop'];
+  const still=face.getAttribute('src')||assets[id+'Pass']||assets[id],loop=assets[id+'Loop'];
   // Each arrival at the gate starts its own animation clock.
   const independent=(id==='Julia'||id==='Lucius'||id==='Molly'||id==='Morvran'||id==='Neftida'||id==='Obsidian'||id==='Petunia'||id==='Elstan'||id==='Tayala'||id==='Tikhon'||id==='Phoebus'||id==='Fenrir'||id==='Fergus'||id==='Seamus'||id==='Evelyn'||id==='Xenophilius'||id==='Larunda'||id==='Poppy'||id==='Raymond'||id==='Tilda'||id==='Tristian'||id==='EmmaVanity'||id==='EmmaSquiggle'||id==='Orla'||id==='Esmer')&&typeof fetch==='function'&&typeof URL.createObjectURL==='function'&&
    (location.protocol!=='file:'||loop.startsWith('data:'));
+  const controller=independent&&typeof AbortController==='function'?new AbortController():null;
   let active=true,broken=false,pending=false,playback=independent?null:loop;
   const refresh=()=>{
    if(!active)return;
    const play=!media.matches&&!document.hidden&&!broken;
    if(play&&!playback&&!pending){
     pending=true;
-    fetch(loop).then(r=>{
+    fetch(loop,{signal:controller?.signal}).then(r=>{
      if(!r.ok)throw Error('Loop unavailable');
      return r.blob()
     }).then(data=>{
@@ -222,6 +225,7 @@ const Film=(()=>{
   refresh();
   return ()=>{
    active=false;
+   controller?.abort();
    media.removeEventListener?.('change',refresh);
    document.removeEventListener('visibilitychange',refresh);
    face.removeEventListener('error',recover);
@@ -275,11 +279,13 @@ const Film=(()=>{
   if(!acting[id])return ()=>{};
   const [delay,inTime,hold,outTime,angle,lift,sound]=acting[id];
   const frames=id==='Simona'?[id,id+'Mid',id+'Watch']:[id,id+'Turn',id+'React'];
-  const shots=frames.map(picture);
+  // Keep the still that actually loaded, including a successful retry.
+  const shots=frames.map((key,i)=>i?picture(key):{src:face.src,complete:true,naturalWidth:face.naturalWidth});
   let timer=0,alive=true,cycle;
   function show(n){
    if(!alive||!face.isConnected)return;
    if(document.hidden||modal.open||!shots[n].complete){timer=setTimeout(()=>show(n),220);return}
+   if(!shots[n].naturalWidth){face.src=shots[0].src;return}
    face.src=shots[n].src;
    if(n===1){
     const paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -297,7 +303,10 @@ const Film=(()=>{
    }else timer=setTimeout(()=>show(1),delay+3200+rand(3100))
   }
   timer=setTimeout(()=>show(1),delay+rand(550));
-  return ()=>{alive=false;clearTimeout(timer);cycle?.cancel()}
+  return ()=>{
+   alive=false;clearTimeout(timer);cycle?.cancel();
+   if(face.isConnected&&face.src!==shots[0].src)face.src=shots[0].src
+  }
  }
  let idle;
  function rest(){idle?.();idle=null}
@@ -864,13 +873,14 @@ const Film=(()=>{
    [[.08,'step'],[.36,'step'],[.71,'step'],[1.03,'step'],[1.22,c.mask?'reveal':'paper'],[2.84,'chain'],[3.49,'cuff'],[4.11,'cuff'],[4.37,'chain'],[5.02,'step'],[5.39,'step'],[5.76,'step'],[6.13,'step'],[6.5,'step'],[6.87,'step']];
   if(k==='heal'&&hasBanter(c))cues.push([9.82,'step'],[10.2,'step'],[10.61,'step']);
   let lastCaption='';
-  let raf,started=false,t=-.34,last=0;
+  let raf,loadLimit,skipDelay,started=false,t=-.34,last=0;
   let alive=true;
   const resetClock=()=>{last=0};
   document.addEventListener('visibilitychange',resetClock);
   function end(){
    if(!alive)return;
    alive=false;cancelAnimationFrame(raf);
+   clearTimeout(loadLimit);clearTimeout(skipDelay);
    document.removeEventListener('visibilitychange',resetClock);
    stop=null;
    // The old DOM portrait must stay hidden even when the film is skipped.
@@ -936,8 +946,15 @@ const Film=(()=>{
    if(hasBanter(c))cues.splice(5);
    c={...c,omitCloseUp:true};duration=3.76
   }));
-  Promise.all(ready).then(()=>{if(alive)raf=requestAnimationFrame(frame)}).catch(()=>end());
-  if(!simple)setTimeout(()=>{if(alive)skipButton.hidden=false},1400)
+  // A decision was already recorded. Slow artwork can delay only its movie.
+  if(!simple){
+   skipDelay=setTimeout(()=>{if(alive)skipButton.hidden=false},1400);
+   loadLimit=setTimeout(end,8000)
+  }
+  Promise.all(ready).then(()=>{
+   clearTimeout(loadLimit);
+   if(alive)raf=requestAnimationFrame(frame)
+  }).catch(()=>end())
  }
  return {wait,rest,prime,play,skip(){if(stop)stop()}}
 })();

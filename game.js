@@ -132,11 +132,10 @@ function setBusy(on){
  locked=on;
  for(const el of document.querySelectorAll('header button:not(#audio), footer,.pass'))el.inert=on;
 }
-// Changing src on an existing <img> keeps the last decoded image on screen.
-// Prepare a fresh pair offstage, and hold only the next pair in advance.
-let upcoming=null;
-function prepareVisitor(c){
- const images=['face','passportPhoto'].map(id=>{
+// The pass and controls are independent of portrait loading.
+// Only the current visitor can replace a preview or start a gesture.
+let upcoming=null,stopPortraits=null;
+function visitorImage(c,id){
   const image=new Image();
   image.id=id;image.alt=id==='face'?CAST[c.id].name:'';image.draggable=false;
   const badge=assets[c.id+'Pass'];
@@ -167,26 +166,100 @@ function prepareVisitor(c){
   if(id==='face'&&c.id==='Poppy')image.dataset.gesture='owlet';
   if(id==='face'&&c.id==='Larunda')image.dataset.gesture='sailboat';
   if(id==='face')Robe.fit(image,c.id);
-  image.src=badge||assets[c.id];
+  return image
+}
+function prepareVisitor(c){
+ const images=['face','passportPhoto'].map(id=>{
+  const image=visitorImage(c,id);
+  image.fetchPriority='high';
+  image.src=assets[c.id+'Pass']||assets[c.id];
   return image
  });
- const ready=Promise.all(images.map(async image=>{
-  try{if(image.decode)await image.decode()}catch(_){}
-  if(!image.complete)await new Promise(resolve=>{image.onload=image.onerror=resolve});
+ return {c,images}
+}
+function miniature(id){
+ return typeof smallPortraits!=='undefined'&&smallPortraits[id]?'data:image/webp;base64,'+smallPortraits[id]:''
+}
+// The small portrait bundle is optional and may arrive after the visitor.
+function mountPortraits(pair){
+ const {c,images}=pair,pack=$('miniatures'),retry=$('retryPortrait');
+ let live=true,timer;
+ const pending=new Map();
+ function preview(){
+  const url=miniature(c.id);
+  if(!live||!url)return;
+  for(const image of pending.values()){
+   image.onload=()=>{
+    if(!live||!pending.has(image.id))return;
+    image.hidden=false;
+    if(image.id==='face')retry.hidden=true
+   };
+   image.onerror=()=>{
+    if(live&&image.id==='face'&&pending.has('face'))retry.hidden=false
+   };
+   image.src=url
+  }
+ }
+ function finish(image){
+  if(!live||!image.naturalWidth)return;
   image.onload=image.onerror=null;
-  if(!image.naturalWidth)image.removeAttribute('src');
- }));
- return {c,images,ready}
+  const small=pending.get(image.id);
+  if(small)small.onload=small.onerror=null;
+  pending.delete(image.id);
+  $(image.id).replaceWith(image);
+  if(image.id==='face'){
+   retry.hidden=true;
+   if(!gameOver)Film.wait(c.id)
+  }
+ }
+ for(const image of images){
+  if(image.complete&&image.naturalWidth){finish(image);continue}
+  const small=visitorImage(c,image.id);
+  small.hidden=true;
+  $(image.id).replaceWith(small);
+  pending.set(image.id,small);
+  image.onload=()=>finish(image);
+  image.onerror=()=>{
+   image.onerror=null;
+   const src=assets[c.id+'Pass']||assets[c.id];
+   if(live&&!src.startsWith('data:'))image.src=src+(src.includes('?')?'&':'?')+'retry=1'
+  };
+  if(image.complete)image.onerror()
+ }
+ if(pending.size){
+  preview();
+  pack?.addEventListener('load',preview);
+  timer=setTimeout(()=>{
+   if(live&&pending.get('face')?.hidden)retry.hidden=false
+  },2200)
+ }
+ return ()=>{
+  live=false;
+  clearTimeout(timer);
+  retry.hidden=true;
+  pack?.removeEventListener?.('load',preview);
+  for(const image of images){
+   const small=pending.get(image.id);
+   if(!small)continue;
+   image.onload=image.onerror=small.onload=small.onerror=null;
+   image.removeAttribute('src')
+  }
+ }
+}
+function stopVisit(){
+ stopPortraits?.();stopPortraits=null;
+ Film.rest()
+}
+function retryPortrait(){
+ if(locked||gameOver||scene.log.length!==scene.at)return;
+ stopVisit();
+ stopPortraits=mountPortraits(prepareVisitor(now()))
 }
 async function showVisitor(i=scene.at){
- clearMagic();
+ clearMagic();stopVisit();
  const c=scene.cases[i],who=CAST[c.id];
- Film.rest();setBusy(true);stage.classList.add('vacant');
- const pair=upcoming?.c===c?upcoming:prepareVisitor(c);
+ const pair=upcoming?.c===c?upcoming:null;
  upcoming=null;
- await pair.ready;
- const [face,photo]=pair.images;
- $('face').replaceWith(face);$('passportPhoto').replaceWith(photo);
  $('actor').classList.remove('depart','redirect');
  $('serial').textContent='№ '+c.serial;
  if(who.registry)$('serial').innerHTML='№ '+c.serial+registrySeal(who.registry);
@@ -203,12 +276,12 @@ async function showVisitor(i=scene.at){
  paintScore();updateTools(c);
  animate($('actor'),'arrive');animate($('pass'),'deal');
  stage.classList.remove('vacant');
+ setBusy(false);
+ stopPortraits=mountPortraits(pair||prepareVisitor(c));
  if(!gameOver){
-  if(window.self===window.top)$('actor').scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'});
-  Film.wait(c.id);
   if(scene.cases[i+1])upcoming=prepareVisitor(scene.cases[i+1]);
+  if(window.self===window.top)$('actor').scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'})
  }
- setBusy(false)
 }
 let magicTimer;
 function clearMagic(){
@@ -768,8 +841,8 @@ function help(){
 }
 function playChoice(c,choice,done){
  clearMagic();
- setBusy(true);Film.rest();
- $('face').src=assets[c.id];$('actor').classList.remove('arrive');
+ setBusy(true);stopVisit();
+ $('actor').classList.remove('arrive');
  $('stamp').dataset.verdict=choice;$('stamp').textContent=stamp[choice];
  stage.classList.add('attending');foley('approve');
  Film.play({...c,healer:scene.healer},choice,()=>{
@@ -885,7 +958,7 @@ document.addEventListener('click',e=>{
   close();return decide('heal')
  }
  if(a==='ask')return question(Number(b.dataset.key));
- const handler={journal,scan,dossier,questions:interview,antidote:potionPrompt,drink,help}[a];
+ const handler={journal,scan,dossier,questions:interview,antidote:potionPrompt,drink,help,retryPortrait}[a];
  if(handler)return handler();
  if(Object.hasOwn(verbs,a))decide(a);
 });

@@ -43,6 +43,7 @@ h1{font:normal clamp(1.5rem,min(2.56vw,4.2vh),3rem)/1.01 var(--serif);color:#ffe
 .visitor{container-type:size;position:absolute;left:var(--guest-x);bottom:0;height:100%;width:57%;isolation:isolate}
 #actor{position:absolute;width:100%;height:86%;bottom:-1%;left:0;display:flex;justify-content:center;align-items:end;transform-origin:50% 100%}
 #face{height:100%;max-width:100%;object-fit:contain;object-position:50% 100%;transform-origin:bottom;animation:breathe 5s ease-in-out infinite;filter:drop-shadow(0 10px 12px #160a0455)}
+#retryPortrait{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);white-space:nowrap;padding:.55em .9em;border-radius:4px;color:#ffe9ba;border:1px solid #d5b987b0;background:#10171bea;box-shadow:0 3px 16px #21120770}
 @keyframes breathe{50%{transform:scale(1.003,1.007)}}
 .arrive{animation:walk .68s ease-out}
 @keyframes walk{0%{opacity:0;filter:brightness(.5) blur(4px);transform:translate(-9%,-1%) scale(.82)}45%{opacity:.95;transform:translate(-3%,1%) scale(.935)}70%{transform:translate(-1%,0%) scale(.975)}100%{transform:none}}

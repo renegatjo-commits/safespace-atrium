@@ -498,9 +498,27 @@ function holdMirror(c){
  modal.addEventListener('keydown',keys);
  const observer=new ResizeObserver(layout);
  observer.observe(field);
+ // Use the same small still if the player opens the mirror before the
+ // full portrait has arrived. A fresh visit to the mirror retries the original.
+ const pack=$('miniatures');
+ function backup(){
+  if(!live||face.naturalWidth)return;
+  const url=miniature(c.id);
+  if(url&&face.getAttribute('src')!==url)face.src=url
+ }
  face.addEventListener('load',queue);
+ face.addEventListener('error',backup);
+ pack?.addEventListener('load',backup);
+ if(!$('passportPhoto').naturalWidth||$('passportPhoto').getAttribute('src')?.startsWith('data:')||face.complete)backup();
+ const stillTimer=setTimeout(backup,1200);
  layout();sync();
- return ()=>{live=false;reflection?.removeEventListener('load',queue);observer.disconnect();cancelAnimationFrame(raf);clearTimeout(hold);modal.removeEventListener('keydown',keys)}
+ return ()=>{
+  live=false;clearTimeout(stillTimer);
+  pack?.removeEventListener('load',backup);
+  face.removeEventListener('error',backup);
+  reflection?.removeEventListener('load',queue);observer.disconnect();
+  cancelAnimationFrame(raf);clearTimeout(hold);modal.removeEventListener('keydown',keys)
+ }
 }
 
 function drawHousehold(g,kind,x,y,t){
