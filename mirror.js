@@ -14,6 +14,7 @@ const guide=[
 ];
 // Coordinates are fixed to the painted neutral portrait, not the viewport.
 const mirrorPoints={
+  Orla:[[48.18,30.30],[48.52,42.66],[49.84,64.04],[75.36,78.06]],
   EmmaSquiggle:[[49.86,30.95],[51.52,45.30],[51.75,64.56],[71.54,73.75]],
   EmmaVanity:[[50.0,29.9],[50.4,44.1],[51.3,70.3],[72.6,82.2]],
   Tristian:[[50.5,25.1],[50.1,37.7],[24.4,71.4],[76.9,74.3]],
@@ -98,6 +99,7 @@ const mirrorPoints={
   "Millicent":[[49.3,28.3],[49.7,40.7],[49.7,61.7],[66.3,80.3]]
 };
 const pupilPair={
+  Orla:[[42.02,31.02],[54.23,29.52]],
   EmmaSquiggle:[[43.44,31.45],[56.30,30.42]],
   EmmaVanity:[[43.46,30.46],[56.54,29.5]],
   Tristian:[[44.42,25.04],[56.54,25.28]],
@@ -432,8 +434,8 @@ function holdMirror(c){
   const oldX=(dx-ox)/side,oldY=(dy-oy)/side;
   width=field.clientWidth;height=field.clientHeight;
   if(!width||!height)return;
-  const wideTargets=c.id==='Coriolan'||c.id==='Christopher'||c.id==='Lucius'||c.id==='Molly'||c.id==='Morvran'||c.id==='Neftida'||c.id==='Obsidian'||c.id==='Petunia'||c.id==='Elstan'||c.id==='Tayala'||c.id==='Tikhon'||c.id==='Phoebus'||c.id==='Fenrir'||c.id==='Fergus'||c.id==='Seamus'||c.id==='Evelyn'||c.id==='Xenophilius'||c.id==='Larunda'||c.id==='Poppy'||c.id==='Raymond'||c.id==='Tilda'||c.id==='Tristian'||c.id==='EmmaVanity'||c.id==='EmmaSquiggle';
-  const fullShoulders=c.id==='Phoebus'||c.id==='Fenrir'||c.id==='Fergus'||c.id==='Seamus'||c.id==='Evelyn'||c.id==='Xenophilius'||c.id==='Larunda'||c.id==='Poppy'||c.id==='Raymond'||c.id==='Tilda'||c.id==='Tristian'||c.id==='EmmaVanity'||c.id==='EmmaSquiggle';
+  const wideTargets=c.id==='Coriolan'||c.id==='Christopher'||c.id==='Lucius'||c.id==='Molly'||c.id==='Morvran'||c.id==='Neftida'||c.id==='Obsidian'||c.id==='Petunia'||c.id==='Elstan'||c.id==='Tayala'||c.id==='Tikhon'||c.id==='Phoebus'||c.id==='Fenrir'||c.id==='Fergus'||c.id==='Seamus'||c.id==='Evelyn'||c.id==='Xenophilius'||c.id==='Larunda'||c.id==='Poppy'||c.id==='Raymond'||c.id==='Tilda'||c.id==='Tristian'||c.id==='EmmaVanity'||c.id==='EmmaSquiggle'||c.id==='Orla';
+  const fullShoulders=c.id==='Phoebus'||c.id==='Fenrir'||c.id==='Fergus'||c.id==='Seamus'||c.id==='Evelyn'||c.id==='Xenophilius'||c.id==='Larunda'||c.id==='Poppy'||c.id==='Raymond'||c.id==='Tilda'||c.id==='Tristian'||c.id==='EmmaVanity'||c.id==='EmmaSquiggle'||c.id==='Orla';
   side=Math.min(height*.988,width*(fullShoulders ? .98 : wideTargets?1.24:1.72));
   field.classList.toggle('spaceAbove',fullShoulders&&height-side>116);
   // In portrait mode centre the strip covering all four anatomical targets.
