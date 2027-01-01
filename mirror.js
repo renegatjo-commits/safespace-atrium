@@ -14,6 +14,7 @@ const guide=[
 ];
 // Coordinates are fixed to the painted neutral portrait, not the viewport.
 const mirrorPoints={
+  Raymond:[[50.84,40.04],[50.18,54.15],[49.52,73.68],[80.52,84.69]],
   Poppy:[[46.41,29.03],[48.88,43.06],[52.95,62.36],[75.04,72.89]],
   Larunda:[[50.91,30.36],[52.00,43.38],[51.75,67.70],[75.85,75.2]],
   Xenophilius:[[48.65,27.50],[49.92,42.26],[50.50,80.45],[72.57,77.07]],
@@ -93,6 +94,7 @@ const mirrorPoints={
   "Millicent":[[49.3,28.3],[49.7,40.7],[49.7,61.7],[66.3,80.3]]
 };
 const pupilPair={
+  Raymond:[[44.75,39.76],[56.93,40.33]],
   Poppy:[[39.95,29.90],[52.87,28.07]],
   Larunda:[[44.29,30.82],[57.53,29.91]],
   Xenophilius:[[42.19,27.95],[55.12,27.01]],
@@ -416,8 +418,8 @@ function holdMirror(c){
   const oldX=(dx-ox)/side,oldY=(dy-oy)/side;
   width=field.clientWidth;height=field.clientHeight;
   if(!width||!height)return;
-  const wideTargets=c.id==='Coriolan'||c.id==='Christopher'||c.id==='Lucius'||c.id==='Molly'||c.id==='Morvran'||c.id==='Neftida'||c.id==='Obsidian'||c.id==='Petunia'||c.id==='Elstan'||c.id==='Tayala'||c.id==='Tikhon'||c.id==='Phoebus'||c.id==='Fenrir'||c.id==='Fergus'||c.id==='Seamus'||c.id==='Evelyn'||c.id==='Xenophilius'||c.id==='Larunda'||c.id==='Poppy';
-  const fullShoulders=c.id==='Phoebus'||c.id==='Fenrir'||c.id==='Fergus'||c.id==='Seamus'||c.id==='Evelyn'||c.id==='Xenophilius'||c.id==='Larunda'||c.id==='Poppy';
+  const wideTargets=c.id==='Coriolan'||c.id==='Christopher'||c.id==='Lucius'||c.id==='Molly'||c.id==='Morvran'||c.id==='Neftida'||c.id==='Obsidian'||c.id==='Petunia'||c.id==='Elstan'||c.id==='Tayala'||c.id==='Tikhon'||c.id==='Phoebus'||c.id==='Fenrir'||c.id==='Fergus'||c.id==='Seamus'||c.id==='Evelyn'||c.id==='Xenophilius'||c.id==='Larunda'||c.id==='Poppy'||c.id==='Raymond';
+  const fullShoulders=c.id==='Phoebus'||c.id==='Fenrir'||c.id==='Fergus'||c.id==='Seamus'||c.id==='Evelyn'||c.id==='Xenophilius'||c.id==='Larunda'||c.id==='Poppy'||c.id==='Raymond';
   side=Math.min(height*.988,width*(fullShoulders ? .98 : wideTargets?1.24:1.72));
   field.classList.toggle('spaceAbove',fullShoulders&&height-side>116);
   // In portrait mode centre the strip covering all four anatomical targets.
