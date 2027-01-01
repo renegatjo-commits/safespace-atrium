@@ -118,6 +118,7 @@ footer{display:grid;grid-template-columns:50% 1px 1fr;position:relative;align-it
 #tools button:hover:not(:disabled) img{transform:translateY(-4px) scale(1.06);filter:drop-shadow(0 0 8px #f4ba5070) brightness(1.12)}
 #tools button:hover div:before{opacity:1}}
 .spell{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.spell b,.spell.cast:before,.spell.cast:after{opacity:0}
 .spell b{position:absolute;left:50%;top:48%;color:var(--fx);text-shadow:0 0 10px var(--fx);font-size:1.3rem;animation:sparks 1.15s ease-out both}
 @keyframes sparks{0%{opacity:0;transform:translate(0,0) scale(.1)}28%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.9) rotate(140deg)}}
 .spell.cast:before,.spell.cast:after{content:'';position:absolute;inset:0;margin:auto;width:min(42vw,60vh);aspect-ratio:1;max-height:93%;border:2px solid var(--fx);border-radius:50%;box-shadow:inset 0 0 30px var(--fx),0 0 30px var(--fx);animation:pulse .9s ease-out both}

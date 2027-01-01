@@ -179,6 +179,7 @@ function prepareVisitor(c){
  return {c,images,ready}
 }
 async function showVisitor(i=scene.at){
+ clearMagic();
  const c=scene.cases[i],who=CAST[c.id];
  Film.rest();setBusy(true);stage.classList.add('vacant');
  const pair=upcoming?.c===c?upcoming:prepareVisitor(c);
@@ -194,7 +195,7 @@ async function showVisitor(i=scene.at){
  $('passKind').textContent=who.office?'Разовый пропуск':'Служебный пропуск';
  $('pass').classList.toggle('guest',!!who.office);
  $('fields').innerHTML=c.fields.map(k=>{const val=printFact(c,k);return '<dt>'+who.facts[k].label+'</dt><dd class="'+(val.length>30?'longer':val.length>22?'long':'')+'">'+val+'</dd>'}).join('');
- $('pass').classList.remove('sendBack');$('stamp').textContent='';$('actor').classList.remove('reveal');$('spell').classList.remove('cast');
+ $('pass').classList.remove('sendBack');$('stamp').textContent='';$('actor').classList.remove('reveal');
  if(c.tested)sayTest(c);
  else if(c.casts||examined(c).length)say(readSpell(c)[1],'detection');
  else if(c.mask==='Serpent'||c.serial%7===0)say('Молча протягивает пропуск.');
@@ -209,10 +210,23 @@ async function showVisitor(i=scene.at){
  }
  setBusy(false)
 }
+let magicTimer;
+function clearMagic(){
+ clearTimeout(magicTimer);
+ const spell=$('spell');
+ spell.classList.remove('cast');
+ spell.textContent='';
+ spell.style.removeProperty('--fx')
+}
 function magic(color){
+ clearMagic();
+ if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const spell=$('spell');spell.style.setProperty('--fx',color);
  spell.innerHTML=Array.from({length:26},()=>{let a=Math.random()*2*Math.PI,r=50+rand(235);return '<b style="--x:'+Math.round(Math.cos(a)*r)+'px;--y:'+Math.round(Math.sin(a)*r)+'px;animation-delay:'+rand(150)+'ms">✦</b>'}).join('');
  animate(spell,'cast');
+ // Sparks last 1150 ms with up to 150 ms of stagger. An animationend event
+ // may never fire if the motion preference changes during the spell.
+ magicTimer=setTimeout(clearMagic,1350);
 }
 function scan(){
  if(!takeMirror(scene))return;
@@ -753,6 +767,7 @@ function help(){
  actions(btn('close','К проверке')))
 }
 function playChoice(c,choice,done){
+ clearMagic();
  setBusy(true);Film.rest();
  $('face').src=assets[c.id];$('actor').classList.remove('arrive');
  $('stamp').dataset.verdict=choice;$('stamp').textContent=stamp[choice];
