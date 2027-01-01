@@ -244,8 +244,14 @@ function everydayRow(w){
 let releaseGlass=null;
 function putAwayGlass(){releaseGlass?.();releaseGlass=null}
 // A physical observation, independent of the four marks and the decision.
+const usualReply='Ничего страшного, я приболел, но мне уже легче';
+const warmReplies=new Map([
+ ['Phoebus',usualReply],['Fenrir',usualReply],['Fergus',usualReply],
+ ['Remus','Спасибо, я немного приболел. Мне уже гораздо лучше'],
+ ['Petunia','Я приболела. Уже выпила зелье, мне легче']
+]);
 function hasWarmReflection(c){
- return (c.id==='Phoebus'||c.id==='Fenrir'||c.id==='Fergus')&&!c.mask&&c.kind!=='double'
+ return !c.mask&&c.kind!=='double'&&warmReplies.has(c.id)
 }
 function renderMirror(c){
  const label=CAST[c.id].name;
@@ -407,7 +413,7 @@ function holdMirror(c){
   if(heat&&next!==active){
    const warm=next===0||next===1;
    field.classList.toggle('warmReading',warm);
-   if(warm&&!heat.innerHTML)heat.innerHTML='<b>38,6 °C</b> <span>Хм… У вас температура?</span><br>«Ничего страшного, я приболел, но мне уже легче».';
+   if(warm&&!heat.innerHTML)heat.innerHTML='<b>38,6 °C</b> <span>Хм… У вас температура?</span><br>«'+warmReplies.get(c.id)+'».';
    else if(!warm)heat.innerHTML='';
   }
   if(next!==active){
