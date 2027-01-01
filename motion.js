@@ -39,6 +39,7 @@ const Robe=(()=>{
  const royal=[64,618,48,634,37,652,33,677,29,700,34,729,40,749,43,760,43,770,39,782,29,816,23,852,22,870,21,882,23,891,22,900,20,925,7,960,5,1000];
  const royalR=[65,619,46,637,34,662,30,681,25,705,33,726,39,749,45,770,40,776,35,788,28,807,25,832,25,850,24,870,27,882,25,892,19,923,7,960,5,1000];
  const profiles={
+  Tilda:[null,null],
   Raymond:[null,null],
   Poppy:[null,null],
   Larunda:[null,null],
@@ -179,7 +180,7 @@ const Film=(()=>{
   const still=assets[id+'Pass']||assets[id],loop=assets[id+'Loop'];
   // A portrait opened while the visitor is at the gate must start at its first
   // drawing too. A separate URL gives each view its own animation clock.
-  const independent=(id==='Julia'||id==='Lucius'||id==='Molly'||id==='Morvran'||id==='Neftida'||id==='Obsidian'||id==='Petunia'||id==='Elstan'||id==='Tayala'||id==='Tikhon'||id==='Phoebus'||id==='Fenrir'||id==='Fergus'||id==='Seamus'||id==='Evelyn'||id==='Xenophilius'||id==='Larunda'||id==='Poppy'||id==='Raymond')&&typeof fetch==='function'&&typeof URL.createObjectURL==='function'&&
+  const independent=(id==='Julia'||id==='Lucius'||id==='Molly'||id==='Morvran'||id==='Neftida'||id==='Obsidian'||id==='Petunia'||id==='Elstan'||id==='Tayala'||id==='Tikhon'||id==='Phoebus'||id==='Fenrir'||id==='Fergus'||id==='Seamus'||id==='Evelyn'||id==='Xenophilius'||id==='Larunda'||id==='Poppy'||id==='Raymond'||id==='Tilda')&&typeof fetch==='function'&&typeof URL.createObjectURL==='function'&&
    (location.protocol!=='file:'||loop.startsWith('data:'));
   let active=true,broken=false,pending=false,playback=independent?null:loop;
   const refresh=()=>{
