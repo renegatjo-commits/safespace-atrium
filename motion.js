@@ -893,7 +893,7 @@ const Film=(()=>{
      else if(k==='allow')$('actor').classList.add('depart');
      else{
       canvas.hidden=false;skipButton.hidden=false;stage.classList.add('cinematic');
-      canvas.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'});
+      if(window.self===window.top)canvas.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'});
       stage.classList.toggle('treating',k==='heal');
       canvas.setAttribute('aria-label',k==='heal'?HEALERS[c.healer].name+' осматривает посетителя.':serpent?'Личина спадает. Авроры заключают змею в магические кольца и уносят её.':'Двое авроров надевают на посетителя наручники и уводят его.');
      }

@@ -203,7 +203,7 @@ async function showVisitor(i=scene.at){
  animate($('actor'),'arrive');animate($('pass'),'deal');
  stage.classList.remove('vacant');
  if(!gameOver){
-  $('actor').scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'});
+  if(window.self===window.top)$('actor').scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'});
   Film.wait(c.id);
   if(scene.cases[i+1])upcoming=prepareVisitor(scene.cases[i+1]);
  }
