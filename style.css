@@ -167,14 +167,11 @@ dialog p{margin:12px auto;font:normal 1.1rem/1.38 var(--body);max-width:60ch;tex
 .failure{background:#81352c}
 .stats{gap:8px;justify-content:space-around;align-items:stretch;margin-top:16px}.stats div{flex:1;background:#f7ecd178;border:1px solid #78522459;padding:10px 4px;font-size:.95rem}.stats b{font:normal 2.3rem/1 var(--serif);display:block;color:#1f463a}
 .log{margin-top:15px;text-align:left}.log details{border-bottom:1px solid #91683c70;padding:10px 4px}.log summary{cursor:pointer}.log p{font-size:1rem;margin:10px auto 4px}.log em{float:right;color:#1d5640;font-style:normal}.log em.miss{color:#922b25}
+.log mark{padding:0 .06em;border-radius:.15em;font-weight:600;background:#f6c6a9;color:#7e2719;box-shadow:inset 0 -2px #aa4732}
+.log mark.correct{background:#d6e0ba;color:#174e3c;box-shadow:inset 0 -2px #34745d}
 
 
 /* In the journal the original drawing stays visible at full size. */
-.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
-.gallery button{border:1px solid #55432e;background:#112728;color:#fff4d9;border-radius:4px;box-shadow:0 2px 6px #66402150;overflow:hidden;font:normal 1.15rem/1.05 var(--serif);padding-bottom:10px}
-.gallery button:hover{filter:brightness(1.16)}
-.gallery img{width:100%;aspect-ratio:1;object-fit:cover;margin-bottom:8px;background:radial-gradient(ellipse at 42% 42%,#c2af8a,#695241 80%,#37211c)}
-.portrait{width:min(100%,54vh);margin:12px auto;border:1px solid #715628;background:radial-gradient(#ffe8bc,#bd9460)}
 @media(max-aspect-ratio:5/4) and (min-width:801px){
  #stage{grid-template-rows:9% 1fr 22%}
  .scene .hall{background-size:140% 111%;background-position:58% top}
@@ -223,7 +220,6 @@ dialog p{margin:12px auto;font:normal 1.1rem/1.38 var(--body);max-width:60ch;tex
  .deal{animation:open .3s ease-out}
  dialog{padding:30px 19px 23px}.dialog-head{gap:0}.dialog-head img{display:none}.eyebrow{font-size:.78rem}
  dialog .dialog-head .eyebrow,dialog>.close+.eyebrow{padding-inline:34px;text-wrap:balance}
- .gallery{grid-template-columns:repeat(2,1fr)}
  .dossier-table,.dossier-table tbody,.dossier-table tr{display:block;width:100%}.dossier-table thead{display:none}
  .dossier-table tr{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #8e6537ab;padding:6px 0;gap:3px 8px;align-items:center}
  .dossier-table tbody th{grid-column:span 2;color:#745634;font-size:.81rem;text-transform:uppercase;letter-spacing:.08em}
@@ -263,7 +259,6 @@ dialog p{margin:12px auto;font:normal 1.1rem/1.38 var(--body);max-width:60ch;tex
  .pass h2{font-size:6.25cqw}.caption{font-size:7.5cqw}.entries dd{font-size:3.96cqw}
  .entries dt{font-size:2.95cqw}.compare{font-size:4.85cqw;margin-bottom:6cqw}
 }
-.gallery button{min-width:0}
 @media(min-width:801px) and (max-width:940px){.entries dt{font-size:2.98cqw}.entries dd{font-size:3.91cqw}.compare{font-size:4.61cqw}}
 
 
@@ -359,7 +354,6 @@ footer{transition:filter .25s}.attending footer{filter:brightness(.62)}
  #choices button.renew span:first-child{display:none}
  #choices .renew span:last-child{font-size:.93em;line-height:1}
  footer{grid-template-rows:47% 53%}
- #album{display:none}
 }
 @media(max-width:350px){
  #choices .renew span:last-child{font-size:.84em}
@@ -516,7 +510,6 @@ dialog.scope{
 .healer-name{display:none;pointer-events:none}
 .treating .healer-name{display:block;position:absolute;z-index:21;left:2.5%;bottom:3.1%;padding:.55em 1.1em;background:linear-gradient(100deg,#081b1bf5,#0d241fee);border-left:3px solid #ecbd58;color:#e3c994;font:normal clamp(.85rem,1.3vw,1.12rem)/1.25 var(--body);box-shadow:0 6px 15px #1009005e;animation:open .3s ease-out}
 .healer-name strong{display:block;font:normal 1.74em/1.1 var(--serif);color:#fff3d4}
-#healerPreview{display:block;margin:18px auto 0;width:min(100%,84dvh);aspect-ratio:1180/760;box-shadow:0 0 0 1px #88572f,0 2px 6px #57342066;border-radius:4px;background:#1a2b24}
 @media(max-width:600px){
  .treating .healer-name{top:3%;bottom:auto;left:50%;transform:translateX(-50%);animation:none;text-align:center;min-width:max-content;border:1px solid #bb9459;border-radius:3px}
  .healer-name strong{font-size:1.55em}
@@ -558,13 +551,10 @@ dialog.scope{
 @keyframes brushshine{0%,15%,45%,100%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(10deg)}26%{opacity:1;transform:translate(-50%,-50%) scale(1.46) rotate(66deg)}38%{opacity:.55;transform:translate(-50%,-50%) scale(.72) rotate(98deg)}}
 
 #face.painted-guest{animation:none}
-.registry-portrait{position:relative;width:min(100%,49vh);margin:12px auto;border:1px solid #715628;background:radial-gradient(#ffe8bc,#bd9460)}
-.registry-portrait .portrait{width:100%;margin:0;display:block;border:none;background:none;aspect-ratio:1}
 .familiar{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
 .registry-seal{display:inline-block;text-transform:uppercase;white-space:nowrap;letter-spacing:.08em;font:normal .85em/1.05 var(--body);color:#882e3d;border:3px double currentColor;border-radius:.22em;padding:.23em .6em;transform:rotate(-5deg);mix-blend-mode:multiply}
 .number .registry-seal{position:absolute;z-index:2;bottom:19%;left:55%;transform:translateX(-40%) rotate(-7deg);color:#791429;letter-spacing:.1em;background:#f9e9c2f2;mix-blend-mode:normal;box-shadow:0 0 0 1px #ffedc9;font-size:2.68cqw}
 .registry-line{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.45em 1em;color:#58362c;font:normal 1rem/1.2 var(--body);text-align:center;margin:.55em auto .75em;text-wrap:balance}
-.registry-history{line-height:1.35}
 #pulseLine:not(:empty){position:absolute;z-index:3;pointer-events:none;inset:auto 3% 3%;width:fit-content;margin-inline:auto;border:1px solid #ceab6d;background:#0b211ef5;color:#ffebc8;padding:.45em .95em;border-radius:4px;text-align:center;text-wrap:balance;font:normal clamp(1rem,1.58vw,1.42rem)/1.12 var(--serif);box-shadow:0 2px 6px #03050556}
 @media(max-height:500px){#pulseLine:not(:empty){font-size:.87rem;bottom:1%;padding:.28em .6em}}
 @media(prefers-reduced-motion:reduce){.familiar{display:none}}
@@ -628,7 +618,6 @@ dialog.scope{
  margin:calc(-1 * min(5cqh,var(--room) / 18)) 0 3px
 }
 
-.registry-portrait.draped{width:min(100%,54vh)}
 #actor:has([data-gesture="wolf"],[data-gesture="lantern"],[data-gesture="notes"],[data-gesture="wand"],[data-gesture="butterfly"],[data-gesture="sailboat"],[data-gesture="owlet"],[data-gesture="caramel"],[data-gesture="goggles"],[data-gesture="pegasus"],[data-gesture="snitch"],[data-gesture="quill"],[data-gesture="dragon"],[data-gesture="tarot"]) ~ .quote{margin-top:-.6cqh}
 
 /* Keep the glass free to move and preserve the healer's separate verdict. */

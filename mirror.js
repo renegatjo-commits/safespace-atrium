@@ -354,7 +354,9 @@ function holdMirror(c){
  }
  const positions=mirrorPoints[c.id],curse=CURSES.indexOf(c.spell),clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
  const ward=household(c),wardIndex=wards.indexOf(c.spell);
- let width,height,side,ox,oy,dx,dy,mw,zoom,first=true,
+ const columns=positions.map(([x])=>x/100);
+ const left=Math.min(...columns),right=Math.max(...columns);
+ let width,height,side,ox,oy,dx,dy,mw,zoom,minLensX,maxLensX,first=true,
   active=-1,hold=0,raf=0,live=true,grab=null,stamp=0;
  const tracked=(i)=>examined(c).includes(i);
  function sync(){
@@ -401,7 +403,7 @@ function holdMirror(c){
  }
  function queue(){if(!raf&&live)raf=requestAnimationFrame(paint)}
  function position(x,y,inspect=true,instant=false){
-  dx=clamp(x,.372*mw,width-.372*mw);dy=clamp(y,.386*mw,height-.371*mw);
+  dx=clamp(x,minLensX,maxLensX);dy=clamp(y,.386*mw,height-.371*mw);
   glass.style.transform='translate3d('+(dx-.5*mw)+'px,'+(dy-.522*mw)+'px,0)';
   const px=(dx-ox)*100/side,py=(dy-oy)*100/side;
   let next=-1,dist=1;
@@ -436,14 +438,20 @@ function holdMirror(c){
   const oldX=(dx-ox)/side,oldY=(dy-oy)/side;
   width=field.clientWidth;height=field.clientHeight;
   if(!width||!height)return;
-  const wideTargets=c.id==='Coriolan'||c.id==='Christopher'||c.id==='Lucius'||c.id==='Molly'||c.id==='Morvran'||c.id==='Neftida'||c.id==='Obsidian'||c.id==='Petunia'||c.id==='Elstan'||c.id==='Tayala'||c.id==='Tikhon'||c.id==='Phoebus'||c.id==='Fenrir'||c.id==='Fergus'||c.id==='Seamus'||c.id==='Evelyn'||c.id==='Xenophilius'||c.id==='Larunda'||c.id==='Poppy'||c.id==='Raymond'||c.id==='Tilda'||c.id==='Tristian'||c.id==='EmmaVanity'||c.id==='EmmaSquiggle'||c.id==='Orla'||c.id==='Esmer';
-  const fullShoulders=c.id==='Phoebus'||c.id==='Fenrir'||c.id==='Fergus'||c.id==='Seamus'||c.id==='Evelyn'||c.id==='Xenophilius'||c.id==='Larunda'||c.id==='Poppy'||c.id==='Raymond'||c.id==='Tilda'||c.id==='Tristian'||c.id==='EmmaVanity'||c.id==='EmmaSquiggle'||c.id==='Orla'||c.id==='Esmer';
-  side=Math.min(height*.988,width*(fullShoulders ? .98 : wideTargets?1.24:1.72));
-  field.classList.toggle('spaceAbove',fullShoulders&&height-side>116);
-  // In portrait mode centre the strip covering all four anatomical targets.
-  ox=(width-side)/2-(wideTargets?0:Math.max(0,side-width)*.12);oy=height-side;
+  // One scale for all portraits. The widest pair of marks spans 52.5%
+  // of the painting. Keep another 8% on either side for the visible sigils.
+  side=Math.min(height*.988,width*1.46);
+  oy=height-side;ox=(width-side)/2;
+  if(side>width){
+   // Centre the eyes unless that would hide a shoulder or a sleeve.
+   ox=clamp(width/2-columns[0]*side,(.08-left)*side,width-(right+.08)*side);
+  }
+  field.classList.toggle('spaceAbove',oy>116);
   patient.style.cssText='left:'+ox+'px;top:'+oy+'px;width:'+side+'px;height:'+side+'px';
-  mw=clamp(side*.48,Math.min(126,width*.57,height*.51),Math.min(268,width*.66));
+  mw=clamp(side*.48,Math.min(126,width*.57,height*.51),Math.min(268,width*.61));
+  // Let the rim cross the frame only as far as needed to inspect edge marks.
+  minLensX=Math.min(.372*mw,ox+left*side);
+  maxLensX=Math.max(width-.372*mw,ox+right*side);
   glass.style.width=mw+'px';
   zoom=clamp(mw*.718/(side*.245),1.25,1.66);
   canvas.width=canvas.height=Math.round(mw*.718*Math.min(2,window.devicePixelRatio||1.5));

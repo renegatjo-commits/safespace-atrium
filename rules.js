@@ -185,9 +185,13 @@ function newShift(last){
  const previousMasks=last?.cases.filter(c=>c.mask).map(c=>c.mask)||[];
  return {...duty,cases,previous,older:recent,previousMasks,maskEdition:3,at:0,phials:3,log:[],read:[]}
 }
-const expected=c=>c.kind==='curse'?'heal':c.kind==='double'?'aurors':c.kind==='stale'?'renew':'allow';
-const rightCount=s=>s.log.reduce((n,e,i)=>n+(expected(s.cases[i])===e.choice),0);
 const printFact=(c,k)=>CAST[c.id].facts[k][c.mismatch===k?'fake':'truth'];
+// Read only the entries the player can actually compare, including in older saves.
+function passMismatch(c){
+ return c.fields.find(k=>printFact(c,k)!==CAST[c.id].facts[k].truth)
+}
+const expected=c=>c.kind==='curse'?'heal':c.kind==='double'?'aurors':passMismatch(c)!==undefined?'renew':'allow';
+const rightCount=s=>s.log.reduce((n,e,i)=>n+(expected(s.cases[i])===e.choice),0);
 const answer=(c,k)=>c.mask==='Serpent'?hiss:CAST[c.id].facts[k][c.lies.includes(k)?'fake':'truth'];
 function ask(c,k){
  if(!Number.isInteger(k)||c.asked.length>=3||c.asked.includes(k)||!CAST[c.id].facts[k])return false;
@@ -198,17 +202,20 @@ function detect(s){
  if(!c||s.phials<1||c.tested||s.log.length!==s.at)return false;
  c.tested=true;s.phials--;return true
 }
-function rationale(c){
+function rationale(c,highlight){
  const result=diagnosis(c);
- return c.kind==='curse'?result+passNote(c):identityNote(c)+' '+result
+ return c.kind==='curse'?result+passNote(c,highlight):identityNote(c,highlight)+' '+result
 }
-function passNote(c){
- const facts=CAST[c.id].facts,wrong=facts[c.mismatch];
- return wrong?' В пропуске указано «'+wrong.fake+'», в досье — «'+wrong.truth+'».':'';
+function passNote(c,highlight){
+ const k=passMismatch(c);
+ if(k===undefined)return '';
+ const values=[printFact(c,k),CAST[c.id].facts[k].truth];
+ const [printed,record]=highlight?highlight(...values):values;
+ return ' В пропуске указано «'+printed+'», в досье — «'+record+'».'
 }
-function identityNote(c){
- const facts=CAST[c.id].facts,wrong=facts[c.mismatch],note=passNote(c);
- if(c.kind==='stale')return 'Владелец настоящий. В бюро пропусков надо было исправить графу «'+wrong.label+'».'+note;
+function identityNote(c,highlight){
+ const facts=CAST[c.id].facts,wrong=facts[passMismatch(c)],note=passNote(c,highlight);
+ if(wrong&&c.kind!=='double')return 'Владелец настоящий. В бюро пропусков надо было исправить графу «'+wrong.label+'».'+note;
  if(c.kind==='double'){
   if(c.mask==='Serpent'){
    const clue=c.asked.length?'В ответ вы услышали только «'+hiss+'».':'Стоило задать любой вопрос, и змея выдала бы себя шипением.';
@@ -341,9 +348,9 @@ function letters(s){
    body='К окошку подошёл посетитель с пропуском № '+c.serial+'. Пока сверяли подпись, зелье перестало действовать. Перед нами '+(c.mask==='Crone'?'оказалась ':'оказался ')+identities[c.mask]+'. На будущее прошу вызывать патруль прямо к арке.'
   }else if(choice==='renew'&&c.kind!=='curse'){
    subject='Лишняя поездка в бюро';body=RETURN_MAIL[c.id]
-  }else if(c.kind==='stale'&&choice==='allow'){
+  }else if(want==='renew'&&choice==='allow'){
    from='Бюро пропусков';subject='Пропуск требует обновления';
-   body='По устаревшему пропуску № '+c.serial+' прошли через вашу арку. Владелец застрял у лифта, пока мы меняли запись в графе «'+person.facts[c.mismatch].label+'». В следующий раз направьте посетителя к нам сразу.'
+   body='По устаревшему пропуску № '+c.serial+' прошли через вашу арку. Владелец застрял у лифта, пока мы меняли запись в графе «'+person.facts[passMismatch(c)].label+'». В следующий раз направьте посетителя к нам сразу.'
   }else if(c.mask){
    from='Дежурный аврор';
    subject='Проникновение в Министерство';

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0e2222">
 <title>Атриум Министерства · Safe Space</title>
 <link rel="icon" href="art/crest.webp">
-<link rel="stylesheet" href="style.css?v=esmer85">
+<link rel="stylesheet" href="style.css?v=gate86">
 <style id="ward-style">
 /* Keep the lower seam under the counter even on a leaning pose.
    Cast the shadow after cutting the outline so it follows the cloth. */
@@ -16,7 +16,6 @@
 @media(min-width:801px),(min-width:681px) and (orientation:landscape){
  #actor{bottom:-3.25%}
 }
-.gallery img{object-fit:contain;object-position:50% 100%}
 .cinematic .scene{align-self:end;height:100%;max-height:100dvh}
 @media(max-height:480px){
  .cinematic #skip{font-size:.87rem;padding:5px 9px;bottom:2%}
@@ -27,18 +26,9 @@
  .treating .healer-name{font-size:0;padding:6px}
  .treating .healer-name strong{font-size:.9rem}
 }
-.ward button{position:relative;display:flex;flex-direction:column;align-items:center;gap:.3rem;border:1px solid #604222}
-.ward button img{margin:0 0 .31rem;background:radial-gradient(ellipse at 48% 40%,#938363,#304c46 69%,#142728)}
-.ward button span{flex:1;margin:0 4px}
-.ward button em{position:absolute;top:.45rem;left:.45rem;color:#ffeaac;font:.84rem/1.15 var(--body);background:#103a32f2;border:1px solid #d4ae65;padding:.23rem .55rem;border-radius:3px;box-shadow:0 2px 5px #0004}
-.ward button:first-child{box-shadow:0 0 0 2px #c49643,0 3px 6px #66402150}
 .duty{margin:1rem auto;padding:.62em 0;border-block:1px solid #925b2b59;color:#674124}
 .duty b{color:#21443f}
 .treating.after-cure .healer-name{display:none}
-@media(max-width:600px){
- .ward{gap:9px}.ward button span{font-size:1.05rem}
- .ward button em{top:.21rem;left:.21rem;font-size:.72rem}
-}
 </style>
 </head>
 <body>
@@ -48,7 +38,6 @@
   <div class="progress"><div><span class="visitor-label">Посетитель </span><strong id="index">1</strong><span> / <span id="total">12</span></span></div><div id="steps"></div></div>
   <div class="manage">
     <button id="journal" data-action="journal" aria-label="Журнал смены" title="Журнал смены"><span data-icon="ledger"></span><span class="score-text">Журнал</span></button>
-    <button id="album" class="round" data-action="gallery" title="Портреты игроков" aria-label="Портреты игроков"><span data-icon="people"></span></button>
     <button id="audio" data-action="audio" class="round" title="Выключить звук" aria-label="Выключить звук"><span data-icon="sound"></span></button>
     <button class="round" data-action="help" title="Правила игры" aria-label="Правила игры"><span class="qm">?</span></button>
   </div>
@@ -101,9 +90,9 @@
 <script src="cast.js?v=records30"></script>
 <script src="foley.js"></script>
 <script src="mail.js?v=mungo27"></script>
-<script src="extra.js?v=esmer85"></script>
-<script src="rules.js?v=tristian80"></script>
-<script src="mirror.js?v=esmer85"></script>
-<script src="motion.js?v=esmer85"></script>
-<script src="game.js?v=esmer85"></script>
+<script src="extra.js?v=gate86"></script>
+<script src="rules.js?v=gate86"></script>
+<script src="mirror.js?v=gate86"></script>
+<script src="motion.js?v=gate86"></script>
+<script src="game.js?v=gate86"></script>
 </body></html>

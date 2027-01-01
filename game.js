@@ -2,7 +2,6 @@
 const assets=Object.fromEntries([...ids.filter(id=>!HEALERS[id]),...healerIds.map(healerArt),...[...new Set(healerIds.filter(id=>HEALERS[id].partner).map(coupleArt))].flatMap(id=>['Near'+id,'Kiss'+id]),...banterArt.filter(k=>k!=='CaradocReact'),'LeanRose','LeanLucilla','RoseLoop','LucillaLoop','JanusLoop','ArseniusLoop','AulusLoop','BellatrixLoop','ValdesLoop','VanessaLoop','VivienneLoop','VirsaviaLoop','GabrielLoop','GwendolynLoop','HelbertLoop','HestiaLoop','GramLoop','GiselleLoop','JosephineLoop','HippolytusLoop','JosefLoop','CoriolanLoop','CoriolanGlass','ChristopherLoop','LuciusLoop','MollyLoop','MorvranLoop','NeftidaLoop','ObsidianLoop','PetuniaLoop','ElstanLoop','TayalaLoop','TikhonLoop','PhoebusLoop','FenrirLoop','FergusLoop','SeamusLoop','EvelynLoop','XenophiliusLoop','LarundaLoop','PoppyLoop','RaymondLoop','TildaLoop','TristianLoop','EmmaVanityLoop','EmmaSquiggleLoop','OrlaLoop','EsmerLoop','WardFaces','JuliaLoop','AntoninLoop','ArmanLoop','AlexandriteLoop','AuroraLoop','AuroraPass','AlexandritePass',...ids.filter(x=>!['Rose','Lucilla','Janus','Arsenius','Aulus','Bellatrix','Valdes','Vanessa','Vivienne','Virsavia','Gabriel','Gwendolyn','Helbert','Hestia','Gram','Giselle','Josephine','Hippolytus','Josef','Coriolan','Christopher','Lucius','Molly','Morvran','Neftida','Obsidian','Petunia','Elstan','Tayala','Tikhon','Phoebus','Fenrir','Fergus','Seamus','Evelyn','Xenophilius','Larunda','Poppy','Raymond','Tilda','Tristian','EmmaVanity','EmmaSquiggle','Orla','Esmer','Julia','Antonin','Arman','Simona','Aurora','Alexandrite'].includes(x)).flatMap(x=>[x+'React',x+'Turn']),'SimonaMid','SimonaWatch',...maskArt,'OfficerL','OfficerR','Doctor','DoctorCast','Coat','PalmL','PalmR','GloveL','GloveR','Walk','book','ink','lookingglass','antidote','crest','hall','seal'].map(k=>[k,'art/'+({Aurora:'AuroraGate',AuroraPass:'Aurora'}[k]||k)+'.webp'+(['JanusHalf','JanusFold','JanusWait','JanusRoll'].includes(k)?'?v=portraits26':['Julia','JuliaLoop'].includes(k)?'?v=frames35':k==='BellatrixLoop'?'?v=bella32':k==='HestiaLoop'?'?v=flight29':k==='AlexandriteLoop'?'?v=avery13':['KissLucilla','KissRose','HelbertLoop'].includes(k)?'?v=banter1':['NearLucilla','NearRose'].includes(k)?'?v=likeness1':k==='PetuniaLoop'?'?v=petunia53':k==='Lucilla'?'?v=healers2':'')]));
 assets.Janus=assets.Doctor;
 const glyphs={
- people:'M4 20a8 7 0 0116 0zM12 3a4 4 0 100 8 4 4 0 000-8zM3 3v18h18V3Z',
  renew:'M16 3H4Q2 3 2 5V19Q2 21 4 21H18Q20 21 20 19V12M6 8H11M6 12H8M10 17L11 13L20 4L23 7L14 16Z',
  heal:'M9 2h6v7h7v6h-7v7H9v-7H2V9h7z',
  book:'M12 6C8 3 4 3 1.8 4v15c3-1 6-1 10.2 1.6C16 18 19 18 22.2 19V4C19 3 16 3 12 6v14.6M5 8l3 1M5 12l3 1M19 8l-3 1m3 3-3 1',
@@ -30,14 +29,13 @@ const escapeAllowed=()=>view!=='end';
 function panel(k,html,wide=false,keep=false){
  putAwayGlass();
  const scroll=modal.scrollTop;
- if(view==='portrait'||view==='healer')Film.preview();
  view=k;modal.className=wide?'wide':'';
  modal.innerHTML=(escapeAllowed()?closeBtn:'')+html;
  if(!modal.open)modal.showModal();
  modal.scrollTop=keep?scroll:0;
  if(!keep){let heading=$('modalTitle');heading.tabIndex=-1;heading.focus({preventScroll:true})}
 }
-function close(){putAwayGlass();if(view==='portrait')Film.preview();modal.close();view='';if(location.hash.startsWith('#portraits')){try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}}}
+function close(){putAwayGlass();modal.close();view=''}
 function save(){
  try{localStorage.setItem(settingsKey,JSON.stringify({scene,quiet}))}catch(_){}
 }
@@ -698,7 +696,7 @@ function answered(c,k){
 }
 function checkedAnswer(c,k){
  const agrees=answer(c,k)===CAST[c.id].facts[k].truth;
- return '<i class="'+(agrees?'match':'mismatch')+'">'+answered(c,k)+' <small>'+(agrees?'Совпадает':'Расхождение')+'</small></i>'
+ return '<i class="'+(agrees?'match':'mismatch')+'">'+answered(c,k)+' <small>'+(agrees?'Ответ верный':'Ошибка в ответе')+'</small></i>'
 }
 function askButton(c,k,detail){
  const seen=c.asked.includes(k);
@@ -732,7 +730,7 @@ function dossier(keep=false){
  const rows=fileOrder(v).map(k=>{const f=v.facts[k];return '<tr><th scope="row">'+f.label+'</th><td data-caption="Досье">'+f.truth+'</td><td data-caption="Пропуск">'+(c.fields.includes(k)?printFact(c,k):'<span class="empty">—</span>')+'</td><td data-caption="'+(c.asked.includes(k)?'Ответ · ':'')+'">'+askButton(c,k,false)+'</td></tr>'}).join('');
  const last=c.asked.at(-1),spoken=keep&&last!==undefined;
  panel('dossier','<div class="dialog-head">'+img('book','')+'<div>'+title(v.name,(v.office?'Разовый пропуск · '+v.office:'Личное дело')+' · № '+c.serial)+'</div></div>'+registryLine(v)+
- '<div class="notice'+(spoken?' said':'')+'" role="status">'+(spoken?v.facts[last].question+' '+answered(c,last):'Сверьте три записи на пропуске. Можно задать до трёх вопросов по любым из семи строк.')+'</div>'+
+ '<div class="notice'+(spoken?' said':'')+'" role="status">'+(spoken?v.facts[last].question+' '+answered(c,last):'Сверьте три записи пропуска с досье. Задать можно до трёх вопросов. Отметки рядом с ответами относятся только к словам посетителя.')+'</div>'+
  '<table class="dossier-table"><thead><tr><th>Сведения</th><th>Досье</th><th>Пропуск</th><th>Вопросы · '+c.asked.length+'/3</th></tr></thead><tbody>'+rows+'</tbody></table>'+
  adviceLine(c)+
  actions(btn('questions','К вопросам','secondary'),mirrorButton(c,'secondary'),clues(c).key==='test'?btn('antidote','Проверить облик'):'',btn('close','К арке',clues(c).key==='test'?'secondary':'primary')),true,keep)
@@ -749,10 +747,10 @@ function help(){
  '<div class="rules"><p>За смену к арке подойдут 12 разных посетителей. В следующую смену придут другие. Спешить не нужно. Разбор решений и совиная почта появятся в конце смены.</p>'+
  '<div class="rule">'+img('lookingglass','mini-mirror')+'<p><b>Восемь зарядов на 12 посетителей.</b> Первый вызов зеркала для каждого человека стоит один заряд. Пока человек у арки, возвращайтесь к осмотру бесплатно. Ведите зеркало мышью, пальцем или стрелками. Сверяйте признаки с памяткой. При проклятии зовите дежурного целителя. Бытовые чары безопасны.</p></div>'+
  '<div class="rule">'+img('book','')+'<p><b>Откройте досье.</b> В каждом досье семь записей. У сотрудников служебный пропуск. У гостей на разовом пропуске указаны отдел и цель визита. Сверьте с досье все три записи на пропуске, включая цель визита у гостей. Из-за устаревшей записи человека придётся направить в бюро, но сначала убедитесь, что перед вами владелец.</p></div>'+
- '<div class="rule">'+img('ink','')+'<p><b>Задайте до трёх вопросов.</b> Игра отметит расхождения с досье. Три точных ответа подтверждают личность. Две ошибки выдают двойника. Если в ответ слышно только змеиное шипение, сразу зовите авроров.</p></div>'+
+ '<div class="rule">'+img('ink','')+'<p><b>Задайте до трёх вопросов.</b> Игра сверит ответы с досье. Три точных ответа подтверждают личность. Пропуск всё равно нужно проверить отдельно. Две ошибки выдают двойника. Если в ответ слышно только змеиное шипение, сразу зовите авроров.</p></div>'+
  '<div class="rule">'+img('antidote','')+'<p><b>Берегите три флакона.</b> Один неверный ответ из трёх может означать оговорку, подмену или проклятие. Антидот проверяет только личность. Лиловая капля выдаст Оборотное зелье. Даже верные ответы не исключают проклятие.</p></div>'+
  '<div class="policies"><div><b>Вызвать целителя</b> — в зеркале виден признак проклятия. Лечение важнее исправления пропуска. За смену отвечает один целитель. Некоторые его коллеги могут прийти к арке как посетители. Сегодня дежурит '+HEALERS[scene.healer].name+'.</div><div><b>Вызвать авроров</b> — посетитель выдаёт себя за другого.</div><div><b>Отправить актуализировать пропуск</b> — владелец настоящий, проклятий нет, но запись расходится с досье.</div><div><b>Пропустить</b> — личность подтверждена, пропуск в порядке, проклятий нет.</div></div></div>'+
- actions(btn('gallery','Портреты','secondary'),btn('close','К проверке')))
+ actions(btn('close','К проверке')))
 }
 function playChoice(c,choice,done){
  setBusy(true);Film.rest();
@@ -778,13 +776,26 @@ async function revisit(i){
  if(!gameOver||!scene.log[i])return;
  close();await showVisitor(i);playChoice(scene.cases[i],scene.log[i].choice,()=>report())
 }
+// Reveal the difference only in the review, after all decisions are final.
+function highlightChanges(printed,record){
+ let start=0,end=0;
+ const n=Math.min(printed.length,record.length);
+ while(start<n&&printed[start]===record[start])start++;
+ while(end<n-start&&printed.at(-1-end)===record.at(-1-end))end++;
+ const mark=(text,style)=>{
+  const last=text.length-end;
+  if(start===last)return text;
+  return text.slice(0,start)+'<mark'+style+'>'+text.slice(start,last)+'</mark>'+text.slice(last)
+ };
+ return [mark(printed,''),mark(record,' class="correct"')]
+}
 function journalRows(){
  return scene.log.length?'<div class="log">'+scene.log.map((e,i)=>{
   const c=scene.cases[i],name=CAST[c.id].name;
   if(!gameOver)return '<div class="record"><span>'+name+'</span><span>'+stamp[e.choice]+'</span></div>';
   const ok=expected(c)===e.choice;
   return '<details><summary><em class="'+(ok?'':'miss')+'">'+(ok?'Верно':'Ошибка')+'</em>'+name+'</summary>'+
-   '<p>Выбрано «'+verbs[e.choice]+'».'+(ok?'':' Следовало выбрать «'+verbs[expected(c)]+'».')+' '+rationale(c)+'</p>'+
+   '<p>Выбрано «'+verbs[e.choice]+'».'+(ok?'':' Следовало выбрать «'+verbs[expected(c)]+'».')+' '+rationale(c,highlightChanges)+'</p>'+
    '<div class="revisit">'+btn('scene-'+i,'Повторить сцену','ask')+(ok?'':btn('letter-'+i,'Открыть письмо','ask'))+'</div></details>'
  }).join('')+'</div>':'<p>Пока записей нет.</p>'
 }
@@ -799,7 +810,7 @@ function report(arrival=false){
  panel('end',img('crest')+title(n===scene.cases.length?'Безупречная смена':n>=scene.cases.length*.75?'Успешная смена':'Смена окончена','Журнал дежурного')+
  '<p>'+(n===scene.cases.length?'Все решения верны. Жалоб нет, а из Мунго уже прилетела сова.':'Откройте запись в журнале, чтобы узнать, что случилось с посетителем.')+'</p>'+
  (mail.length?btn('mail',envelope()+'<span>Совиная почта<small>'+(unread?'Непрочитанных писем — '+unread:'Все письма прочитаны')+'</small></span><b>›</b>','post'+(arrival?' delivery':'')):'')+
- logBook()+actions(btn('gallery','Портреты','secondary'),btn('replay','Начать новую смену')));
+ logBook()+actions(btn('replay','Начать новую смену')));
  if(arrival&&mail.length)setTimeout(()=>{if(view==='end')foley('mail')},420)
 }
 function mailbox(){
@@ -821,53 +832,14 @@ function readLetter(i){
 }
 function journal(){
  foley('paper');panel('journal',title('Журнал смены','Министерство магии')+'<p>Разбор решений и письма появятся после последней проверки.</p>'+logBook()+
- actions(btn('gallery','Портреты','secondary'),btn('close','К арке'))+actions(btn('restart','Новая смена','secondary')))
+ actions(btn('close','К арке'))+actions(btn('restart','Новая смена','secondary')))
 }
 
-const visitors=ids.filter(id=>!HEALERS[id]).concat(healerIds.filter(id=>HEALERS[id].offDutyGuest));
-function gallery(){
- foley('paper');panel('gallery',title('Посетители','Архив Министерства · '+visitors.length+' досье')+
- '<p>Выберите портрет, чтобы узнать цель визита.</p>'+actions(btn('healers','Целители Мунго · '+healerIds.length,'secondary'))+
- '<div class="gallery">'+visitors.map(id=>btn('portrait-'+id,img(id,'')+CAST[id].name,'')).join('')+'</div>'+actions(btn('close',gameOver?'К итогам':'К арке')),true)
-}
-function staff(){
- foley('paper');
- const roster=[scene.healer,...healerIds.filter(k=>k!==scene.healer)];
- panel('staff',title('Целители Мунго','Больница Святого Мунго')+
- '<p class="schedule">На каждую смену назначают одного целителя. В свободные дни некоторые из них сами приходят к арке.</p>'+
- '<div class="gallery ward">'+roster.map(id=>
-   btn('healer-'+id,img(healerArt(id),'')+'<span>'+HEALERS[id].name+'</span>'+(id===scene.healer?'<em>Дежурит</em>':''),'')
- ).join('')+'</div>'+actions(btn('gallery','Посетители','secondary'),btn('close',gameOver?'К итогам':'К арке')),true)
-}
-function healerPortrait(id){
- const medic=HEALERS[id];
- foley('paper');
- panel('healer',title(medic.name,'Больница Святого Мунго'+(id===scene.healer?' · На дежурстве':''))+
-  img(healerArt(id),'portrait')+
-  actions(btn('healers','Все целители','secondary'),
-   CAST[id]?btn('portrait-'+id,'Досье посетителя','secondary'):'',
-   btn('healer-'+healerIds[(healerIds.indexOf(id)+1)%healerIds.length],'Дальше')))
-}
-function portrait(id){
- const v=CAST[id];foley('paper');
- const guest=HEALERS[id]?.offDutyGuest;
- const footer=actions(btn('gallery','Все портреты','secondary'),guest?btn('healer-'+id,'В Мунго','secondary'):'',
-   btn('portrait-'+visitors[(visitors.indexOf(id)+1)%visitors.length],'Дальше'));
- const photo=img(v.id,'portrait');
- const details=v.registry?registryLine(v)+'<p class="registry-history">Фамилия при рождении — '+v.facts[1].truth+'.<br>'+v.facts[2].truth+' · Владелец сети магических магазинов в Париже.</p>':'';
- panel('portrait',title(v.name,v.office?'Разовый пропуск · '+v.office:'Архив Министерства')+
-  (id==='Esmer'||id==='Orla'||id==='EmmaSquiggle'||id==='EmmaVanity'||id==='Tristian'||id==='Tilda'||id==='Raymond'||id==='Poppy'||id==='Larunda'||id==='Xenophilius'||id==='Evelyn'||id==='Seamus'||id==='Fergus'||id==='Fenrir'||id==='Phoebus'?'<div class="registry-portrait draped">'+photo+'</div>':v.registry||id==='Christopher'?'<div class="registry-portrait">'+photo+'</div>':photo)+details+
-  '<p>'+v.facts[0].truth+'</p>'+(guest?'<p>Приходит по разовому пропуску в свободные от дежурства дни.</p>':'')+footer)
- if(id==='Fenrir'||id==='Phoebus')Robe.fit(document.querySelector('.portrait'),id);
- if(!HEALERS[id])Film.preview(id)
-}
 function replay(){
  scene=newShift(scene);gameOver=false;close();save();foley('next');showVisitor();
 }
 function dismiss(){
  if(!escapeAllowed())return;
- if(view==='healer'){staff();return}
- if(view==='portrait'){gallery();return}
  if(view==='letter'){mailbox();return}
  if(gameOver){report();return}
  close()
@@ -891,10 +863,6 @@ document.addEventListener('click',e=>{
   if(a.startsWith('letter-'))return readLetter(+a.slice(7));
   if(a.startsWith('scene-'))return revisit(+a.slice(6));
  }
- if(a==='gallery')return gallery();
- if(a==='healers')return staff();
- if(a.startsWith('healer-'))return healerPortrait(a.slice(7));
- if(a.startsWith('portrait-'))return portrait(a.slice(9));
  if(a==='restart')return panel('restart',title('Новая смена')+'<p>Дежурство примет другой целитель. У арки соберутся 12 других посетителей. Вы получите три флакона антидота. Записи текущей смены будут потеряны.</p>'+actions(btn('journal','Назад','secondary'),btn('replay','Начать новую смену')));
  if(a==='replay'&&['end','restart'].includes(view))return replay();
  if(gameOver||scene.log.length!==scene.at)return;
@@ -906,16 +874,4 @@ document.addEventListener('click',e=>{
  if(handler)return handler();
  if(Object.hasOwn(verbs,a))decide(a);
 });
-function showArchive(){
- if(locked)return;
- if(location.hash==='#portraits')gallery();
- else if(location.hash.startsWith('#portraits/')){
-  const id=location.hash.slice('#portraits/'.length);
-  if(id==='healers')staff();
-  else if(id.startsWith('guest/')&&ids.includes(id.slice(6)))portrait(id.slice(6));
-  else if(healerIds.includes(id))healerPortrait(id);
-  else if(visitors.includes(id))portrait(id);
-  else gallery()
- }
-}
-window.addEventListener('hashchange',showArchive);init().then(showArchive);
+init();

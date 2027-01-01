@@ -183,8 +183,7 @@ const Film=(()=>{
  function facialLoop(id,face){
   const media=matchMedia('(prefers-reduced-motion: reduce)');
   const still=assets[id+'Pass']||assets[id],loop=assets[id+'Loop'];
-  // A portrait opened while the visitor is at the gate must start at its first
-  // drawing too. A separate URL gives each view its own animation clock.
+  // Each arrival at the gate starts its own animation clock.
   const independent=(id==='Julia'||id==='Lucius'||id==='Molly'||id==='Morvran'||id==='Neftida'||id==='Obsidian'||id==='Petunia'||id==='Elstan'||id==='Tayala'||id==='Tikhon'||id==='Phoebus'||id==='Fenrir'||id==='Fergus'||id==='Seamus'||id==='Evelyn'||id==='Xenophilius'||id==='Larunda'||id==='Poppy'||id==='Raymond'||id==='Tilda'||id==='Tristian'||id==='EmmaVanity'||id==='EmmaSquiggle'||id==='Orla'||id==='Esmer')&&typeof fetch==='function'&&typeof URL.createObjectURL==='function'&&
    (location.protocol!=='file:'||loop.startsWith('data:'));
   let active=true,broken=false,pending=false,playback=independent?null:loop;
@@ -241,7 +240,7 @@ const Film=(()=>{
    light.remove()
   }
  }
- function rehearsal(id,face,preview=false){
+ function rehearsal(id,face){
   if(id==='Coriolan'||id==='Christopher')return animatedLayer(id,face);
   if(assets[id+'Loop']){
    const stopFace=facialLoop(id,face);
@@ -271,7 +270,7 @@ const Film=(()=>{
   let timer=0,alive=true,cycle;
   function show(n){
    if(!alive||!face.isConnected)return;
-   if(document.hidden||(!preview&&modal.open)||!shots[n].complete){timer=setTimeout(()=>show(n),220);return}
+   if(document.hidden||modal.open||!shots[n].complete){timer=setTimeout(()=>show(n),220);return}
    face.src=shots[n].src;
    if(n===1){
     const paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -286,19 +285,14 @@ const Film=(()=>{
      if(!alive)return;
      face.src=shots[1].src;timer=setTimeout(()=>show(0),outTime)
     },hold)
-   }else timer=setTimeout(()=>show(1),preview?1700:delay+3200+rand(3100))
+   }else timer=setTimeout(()=>show(1),delay+3200+rand(3100))
   }
-  timer=setTimeout(()=>show(1),preview?540:delay+rand(550));
+  timer=setTimeout(()=>show(1),delay+rand(550));
   return ()=>{alive=false;clearTimeout(timer);cycle?.cancel()}
  }
- let idle,posePreview;
+ let idle;
  function rest(){idle?.();idle=null}
  function wait(id){rest();idle=rehearsal(id,$('face'))}
- function preview(id){
-  posePreview?.();posePreview=null;
-  if(id&&!HEALERS[id])posePreview=rehearsal(id,document.querySelector('.portrait'),true)
- }
-
  function plate(k,x,y,h,opacity=1){
   if(opacity<=0)return;
   const im=picture(k),w=h*im.naturalWidth/im.naturalHeight;
@@ -575,7 +569,13 @@ const Film=(()=>{
   const px=dx-h*.253,py=dy+h*(.822*arm+.015+.007*Math.cos(t*4.8));
   const size=h*.79,wide=size*2/3;
   if(a>0){
-   g.save();g.translate(px,py);g.rotate(tilt);
+   g.save();
+   // On tall screens the portraits end above the bottom of the canvas.
+   // Reveal the sleeve through their shaded hem as the wand rises and falls.
+   if(base<H){
+    g.beginPath();g.rect(0,0,W,Math.floor(base));g.clip()
+   }
+   g.translate(px,py);g.rotate(tilt);
    g.drawImage(picture('DoctorCast'),-wide*.53,-size,wide,size);
    g.restore()
   }
@@ -930,5 +930,5 @@ const Film=(()=>{
   Promise.all(ready).then(()=>{if(alive)raf=requestAnimationFrame(frame)}).catch(()=>end());
   if(!simple)setTimeout(()=>{if(alive)skipButton.hidden=false},1400)
  }
- return {wait,rest,prime,play,preview,skip(){if(stop)stop()}}
+ return {wait,rest,prime,play,skip(){if(stop)stop()}}
 })();
