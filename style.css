@@ -617,19 +617,19 @@ dialog.scope{
 @media(max-width:800px) and (orientation:portrait),(max-width:680px){
  #actor:has(.letter-guest){--room:97%;--edge:98.5cqw}
 }
-.scene:has([data-gesture="dragon"],[data-gesture="snowflake"],[data-gesture="ace"],[data-gesture="wolf"],[data-gesture="lantern"],[data-gesture="notes"],[data-gesture="wand"],[data-gesture="butterfly"],[data-gesture="sailboat"],[data-gesture="owlet"],[data-gesture="caramel"],[data-gesture="goggles"]) .pass.guest .ministry{font-size:2.9cqw;letter-spacing:.02em;text-transform:none}
-/* Keep the dragon, potion bottle, cards, wolf clasp, lantern, notes, wand, butterfly, sailboat, owlet, lollipop and goggles visible above the dialogue. */
-#actor:has([data-gesture="dragon"],[data-gesture="snowflake"],[data-gesture="ace"],[data-gesture="wolf"],[data-gesture="lantern"],[data-gesture="notes"],[data-gesture="wand"],[data-gesture="butterfly"],[data-gesture="sailboat"],[data-gesture="owlet"],[data-gesture="caramel"],[data-gesture="goggles"]){
+.scene:has([data-gesture="dragon"],[data-gesture="snowflake"],[data-gesture="ace"],[data-gesture="wolf"],[data-gesture="lantern"],[data-gesture="notes"],[data-gesture="wand"],[data-gesture="butterfly"],[data-gesture="sailboat"],[data-gesture="owlet"],[data-gesture="caramel"],[data-gesture="goggles"],[data-gesture="pegasus"]) .pass.guest .ministry{font-size:2.9cqw;letter-spacing:.02em;text-transform:none}
+/* Keep the dragon, potion bottle, cards, wolf clasp, lantern, notes, wand, butterfly, sailboat, owlet, lollipop, goggles and pegasus visible above the dialogue. */
+#actor:has([data-gesture="dragon"],[data-gesture="snowflake"],[data-gesture="ace"],[data-gesture="wolf"],[data-gesture="lantern"],[data-gesture="notes"],[data-gesture="wand"],[data-gesture="butterfly"],[data-gesture="sailboat"],[data-gesture="owlet"],[data-gesture="caramel"],[data-gesture="goggles"],[data-gesture="pegasus"]){
  position:relative;bottom:0;min-height:0;margin-top:2cqh;
  width:var(--room);left:min(50cqw - var(--room) / 2,var(--edge) - var(--room))
 }
-#actor:has([data-gesture="dragon"],[data-gesture="snowflake"],[data-gesture="ace"],[data-gesture="wolf"],[data-gesture="lantern"],[data-gesture="notes"],[data-gesture="wand"],[data-gesture="butterfly"],[data-gesture="sailboat"],[data-gesture="owlet"],[data-gesture="caramel"],[data-gesture="goggles"]) ~ .quote{
+#actor:has([data-gesture="dragon"],[data-gesture="snowflake"],[data-gesture="ace"],[data-gesture="wolf"],[data-gesture="lantern"],[data-gesture="notes"],[data-gesture="wand"],[data-gesture="butterfly"],[data-gesture="sailboat"],[data-gesture="owlet"],[data-gesture="caramel"],[data-gesture="goggles"],[data-gesture="pegasus"]) ~ .quote{
  position:relative;flex:none;width:var(--room);bottom:0;
  margin:calc(-1 * min(5cqh,var(--room) / 18)) 0 3px
 }
 
 .registry-portrait.draped{width:min(100%,54vh)}
-#actor:has([data-gesture="wolf"],[data-gesture="lantern"],[data-gesture="notes"],[data-gesture="wand"],[data-gesture="butterfly"],[data-gesture="sailboat"],[data-gesture="owlet"],[data-gesture="caramel"],[data-gesture="goggles"]) ~ .quote{margin-top:-.6cqh}
+#actor:has([data-gesture="wolf"],[data-gesture="lantern"],[data-gesture="notes"],[data-gesture="wand"],[data-gesture="butterfly"],[data-gesture="sailboat"],[data-gesture="owlet"],[data-gesture="caramel"],[data-gesture="goggles"],[data-gesture="pegasus"]) ~ .quote{margin-top:-.6cqh}
 
 /* Keep the glass free to move and preserve the healer's separate verdict. */
 #heatLine:not(:empty){
